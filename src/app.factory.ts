@@ -1,8 +1,9 @@
 import { ValidationPipe } from '@nestjs/common';
 import { NestFactory } from '@nestjs/core';
-import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger';
+import { SwaggerModule } from '@nestjs/swagger';
 import { AppModule } from './app.module';
 import { APP_CONFIG, AppConfig } from './config/config.types';
+import { buildOpenApiDocument } from './openapi/openapi-document';
 import { ApiExceptionFilter } from './shared/cross-cutting/api-exception.filter';
 import { EnvelopeInterceptor } from './shared/cross-cutting/envelope.interceptor';
 
@@ -38,24 +39,16 @@ export async function createApp() {
   app.useGlobalInterceptors(new EnvelopeInterceptor());
   app.useGlobalFilters(new ApiExceptionFilter());
 
-  // Swagger at /docs (gated by SWAGGER_ENABLED).
-  if (config.swaggerEnabled) {
-    const document = new DocumentBuilder()
-      .setTitle('ruby-veterinary API')
-      .setDescription(
-        'Modular monolith API for the ruby-veterinary clinic platform.',
-      )
-      .setVersion('1.0.0')
-      .addBearerAuth()
-      .build();
-    const swaggerDocument = SwaggerModule.createDocument(app, document);
-    SwaggerModule.setup('docs', app, swaggerDocument);
-  }
-
   // Register routes, guards, filters, and middleware on the HTTP adapter.
-  // Required before handing the server to supertest; listen() re-running
-  // init() is a no-op (guarded), so main.ts is unaffected.
+  // Required before handing the server to supertest and before DiscoveryService
+  // can enumerate controllers for the contract metadata pass.
   await app.init();
+
+  // Swagger at /docs (gated by SWAGGER_ENABLED). The same builder feeds the
+  // committed export, so the served docs and contract cannot drift.
+  if (config.swaggerEnabled) {
+    SwaggerModule.setup('docs', app, buildOpenApiDocument(app));
+  }
 
   return app;
 }

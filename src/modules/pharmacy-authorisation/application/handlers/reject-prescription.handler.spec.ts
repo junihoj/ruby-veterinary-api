@@ -71,7 +71,10 @@ describe('pharmacy/RejectPrescriptionHandler (M5)', () => {
         jest.fn() as jest.MockedFunction<
           PrescriptionRequestRepository['recordDecision']
         >
-      ).mockResolvedValue(true);
+      ).mockImplementation(async (_input, afterClaim) => {
+        await afterClaim?.({} as never);
+        return true;
+      });
     const cancelSiblings =
       overrides.cancelSiblings ??
       (
@@ -139,7 +142,11 @@ describe('pharmacy/RejectPrescriptionHandler (M5)', () => {
       },
     });
     // Sibling open requests of the same order are cancelled (no dangling hold).
-    expect(cancelSiblings).toHaveBeenCalledWith(REQUEST_UUID, ORDER_UUID);
+    expect(cancelSiblings).toHaveBeenCalledWith(
+      REQUEST_UUID,
+      ORDER_UUID,
+      expect.anything(),
+    );
     expect(dto.status).toBe('rejected');
 
     expect(publish).toHaveBeenCalledTimes(1);

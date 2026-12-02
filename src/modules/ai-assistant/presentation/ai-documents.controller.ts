@@ -69,7 +69,10 @@ export class AiDocumentsController {
   constructor(@Inject(AiAssistantPort) private readonly ai: AiAssistantPort) {}
 
   @Get()
-  @ApiOperation({ operationId: 'listDocuments', summary: 'List documents' })
+  @ApiOperation({
+    operationId: 'listAiDocuments',
+    summary: 'List knowledge-base documents',
+  })
   @ApiQuery({ name: 'status', required: false, enum: DOCUMENT_STATUSES })
   @ApiQuery({ name: 'category', required: false, enum: DOCUMENT_CATEGORIES })
   @ApiQuery({ name: 'limit', required: false, type: Number })

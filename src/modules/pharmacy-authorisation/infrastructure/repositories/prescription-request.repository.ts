@@ -45,15 +45,19 @@ export class PrescriptionRequestRepository {
   }
 
   /** Checkout hold: one pending request per order + pet group. */
-  async create(input: {
-    orderId: string;
-    orderItemIds: string[];
-    userId: string;
-    petId: string;
-    veterinarianUserId: string;
-    ownerNote: string | null;
-  }) {
-    return this.prisma.prescriptionRequest.create({
+  async create(
+    input: {
+      orderId: string;
+      orderItemIds: string[];
+      userId: string;
+      petId: string;
+      veterinarianUserId: string;
+      ownerNote: string | null;
+    },
+    tx?: Prisma.TransactionClient,
+  ) {
+    const db = tx ?? this.prisma;
+    return db.prescriptionRequest.create({
       data: {
         orderId: input.orderId,
         orderItemIds: input.orderItemIds,
@@ -85,13 +89,16 @@ export class PrescriptionRequestRepository {
    * Returns false when the request is terminal or moved concurrently —
    * the handler maps that to 409 STATE_CONFLICT.
    */
-  async recordDecision(input: {
-    requestId: string;
-    allowedFrom: string[];
-    to: string;
-    decision: DecisionRowInput;
-    audit: AuditRowInput;
-  }): Promise<boolean> {
+  async recordDecision(
+    input: {
+      requestId: string;
+      allowedFrom: string[];
+      to: string;
+      decision: DecisionRowInput;
+      audit: AuditRowInput;
+    },
+    afterClaim?: (tx: Prisma.TransactionClient) => Promise<void>,
+  ): Promise<boolean> {
     return this.prisma.$transaction(async (tx) => {
       const claimed = await tx.prescriptionRequest.updateMany({
         where: { id: input.requestId, status: { in: input.allowedFrom } },
@@ -115,6 +122,7 @@ export class PrescriptionRequestRepository {
           requestId: input.audit.requestId ?? undefined,
         },
       });
+      if (afterClaim) await afterClaim(tx);
       return true;
     });
   }
@@ -124,8 +132,13 @@ export class PrescriptionRequestRepository {
    * requests of the same order are cancelled too, so the order never keeps a
    * live hold. Uses the documented `cancelled` status (enum member, no API).
    */
-  async cancelSiblings(requestId: string, orderId: string): Promise<number> {
-    const cancelled = await this.prisma.prescriptionRequest.updateMany({
+  async cancelSiblings(
+    requestId: string,
+    orderId: string,
+    tx?: Prisma.TransactionClient,
+  ): Promise<number> {
+    const db = tx ?? this.prisma;
+    const cancelled = await db.prescriptionRequest.updateMany({
       where: {
         orderId,
         id: { not: requestId },

@@ -1,4 +1,5 @@
 import { Injectable } from '@nestjs/common';
+import type { Prisma } from '../../../../generated/prisma/client';
 import { PrismaService } from '../../../../prisma/prisma.service';
 
 /**
@@ -9,19 +10,23 @@ import { PrismaService } from '../../../../prisma/prisma.service';
 export class AppointmentRequestRepository {
   constructor(private readonly prisma: PrismaService) {}
 
-  async create(input: {
-    userId: string | null;
-    contactName: string;
-    contactPhone: string;
-    contactEmail: string;
-    petName: string;
-    petSpecies: string | null;
-    reason: string;
-    preferredWindowStart: Date | null;
-    preferredWindowEnd: Date | null;
-    urgency: string;
-  }) {
-    return this.prisma.appointmentRequest.create({
+  async create(
+    input: {
+      userId: string | null;
+      contactName: string;
+      contactPhone: string;
+      contactEmail: string;
+      petName: string;
+      petSpecies: string | null;
+      reason: string;
+      preferredWindowStart: Date | null;
+      preferredWindowEnd: Date | null;
+      urgency: string;
+    },
+    tx?: Prisma.TransactionClient,
+  ) {
+    const db = tx ?? this.prisma;
+    return db.appointmentRequest.create({
       data: {
         userId: input.userId,
         contactName: input.contactName,

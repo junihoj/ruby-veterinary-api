@@ -218,8 +218,10 @@ export class ArticleRepository {
   async updateArticle(
     id: string,
     data: Prisma.ArticleUpdateInput,
+    tx?: Prisma.TransactionClient,
   ): Promise<ArticleDetailRow> {
-    return this.prisma.article.update({
+    const db = tx ?? this.prisma;
+    return db.article.update({
       where: { id },
       data,
       include: detailInclude,

@@ -2,6 +2,7 @@ import { CommandHandler, ICommandHandler } from '@nestjs/cqrs';
 import { Prisma } from '../../../../generated/prisma/client';
 import { PrefixedId } from '../../../../shared/kernel/domain/prefixed-id';
 import { IntegrationEventPublisher } from '../../../../shared/integration/integration-event-publisher';
+import { UnitOfWork } from '../../../../shared/kernel/unit-of-work';
 import { SubscribeNewsletterCommand } from '../commands/subscribe-newsletter.command';
 import { NewsletterSubscriptionDto } from '../dto/publishing.responses.dto';
 import { NewsletterSubscribed } from '../events/newsletter-subscribed.event';
@@ -12,6 +13,7 @@ export class SubscribeNewsletterHandler implements ICommandHandler<SubscribeNews
   constructor(
     private readonly subscribers: NewsletterRepository,
     private readonly events: IntegrationEventPublisher,
+    private readonly uow: UnitOfWork,
   ) {}
 
   async execute(
@@ -25,19 +27,32 @@ export class SubscribeNewsletterHandler implements ICommandHandler<SubscribeNews
       if (existing.status !== 'unsubscribed') {
         return { email: existing.email, status: existing.status };
       }
-      const row = await this.subscribers.reactivate(existing.id, source);
-      this.raise(row.id, source);
+      const row = await this.uow.run(async (tx) => {
+        const reactivated = await this.subscribers.reactivate(
+          existing.id,
+          source,
+          tx,
+        );
+        await this.raise(reactivated.id, source, tx);
+        return reactivated;
+      });
       return { email: row.email, status: row.status };
     }
 
     try {
-      const row = await this.subscribers.create({
-        email,
-        status: 'pending',
-        consentedAt: new Date(),
-        source,
+      const row = await this.uow.run(async (tx) => {
+        const created = await this.subscribers.create(
+          {
+            email,
+            status: 'pending',
+            consentedAt: new Date(),
+            source,
+          },
+          tx,
+        );
+        await this.raise(created.id, source, tx);
+        return created;
       });
-      this.raise(row.id, source);
       return { email: row.email, status: row.status };
     } catch (error) {
       // Concurrent duplicate: the unique email constraint wins; return the
@@ -53,12 +68,17 @@ export class SubscribeNewsletterHandler implements ICommandHandler<SubscribeNews
     }
   }
 
-  private raise(id: string, source: string | null): void {
-    this.events.publish(
+  private raise(
+    id: string,
+    source: string | null,
+    tx: Prisma.TransactionClient,
+  ): Promise<void> {
+    return this.events.publish(
       new NewsletterSubscribed({
         subscriberId: PrefixedId.format('newsletterSubscriber', id),
         source,
       }),
+      tx,
     );
   }
 }

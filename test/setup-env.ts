@@ -8,3 +8,6 @@
 process.env.SUBSCRIPTIONS_TICK_MS = '0';
 process.env.CHAT_SWEEPER_TICK_MS = '0';
 process.env.AI_INGESTION_TICK_MS = '0';
+// Tests drive the outbox explicitly; no background claim loop.
+process.env.OUTBOX_POLL_MS = '0';
+process.env.JOBS_ENABLED = 'false';

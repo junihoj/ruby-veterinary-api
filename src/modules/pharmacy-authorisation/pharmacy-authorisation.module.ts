@@ -1,8 +1,6 @@
 import { Module } from '@nestjs/common';
 import { CqrsModule } from '@nestjs/cqrs';
 import { IdempotencyStore } from '../../shared/idempotency/idempotency.store';
-import { IntegrationEventPublisher } from '../../shared/integration/integration-event-publisher';
-import { InProcessEventPublisher } from '../../shared/integration/in-process-event-publisher';
 import { ClientPatientRecordsModule } from '../client-patient-records/client-patient-records.module';
 import { PharmacyAuthorisationFacade } from './application/facades/pharmacy-authorisation-facade';
 import { PharmacyFacadePort } from './application/facades/pharmacy-facade-port';
@@ -46,7 +44,6 @@ export const pharmacyHandlers = [
     RxAuditRepository,
     PatientAssociationRepository,
     IdempotencyStore,
-    { provide: IntegrationEventPublisher, useClass: InProcessEventPublisher },
   ],
   exports: [PharmacyFacadePort],
 })

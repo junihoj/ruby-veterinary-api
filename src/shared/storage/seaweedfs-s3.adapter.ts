@@ -3,6 +3,7 @@ import {
   S3Client,
   PutObjectCommand,
   GetObjectCommand,
+  HeadBucketCommand,
   HeadObjectCommand,
 } from '@aws-sdk/client-s3';
 import { getSignedUrl } from '@aws-sdk/s3-request-presigner';
@@ -15,6 +16,7 @@ import {
   ObjectStoragePort,
   PresignedDownloadUrl,
   PresignedUploadUrl,
+  StorageHealth,
 } from './object-storage.port';
 
 /**
@@ -76,6 +78,28 @@ export class SeaweedFsS3Adapter implements ObjectStoragePort {
       expiresIn: 300,
     });
     return { url, expiresIn: 300 };
+  }
+
+  async health(): Promise<StorageHealth> {
+    if (!this.s3) {
+      return {
+        status: 'up',
+        configured: false,
+        message: 'S3 storage is not configured.',
+      };
+    }
+    try {
+      await this.requireClient().send(
+        new HeadBucketCommand({ Bucket: 'ruby-veterinary' }),
+      );
+      return { status: 'up', configured: true };
+    } catch (error) {
+      return {
+        status: 'down',
+        configured: true,
+        message: error instanceof Error ? error.message : 'S3 probe failed.',
+      };
+    }
   }
 
   async exists(key: string): Promise<boolean> {

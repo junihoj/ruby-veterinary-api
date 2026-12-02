@@ -66,6 +66,7 @@ describe('identity/domain', () => {
       expect(permissionsForRoles(['practice_manager']).sort()).toEqual(
         [
           'ai:admin',
+          'audit:read',
           'catalog:write',
           'care:write',
           'content:write',
@@ -108,6 +109,7 @@ describe('identity/domain', () => {
       expect(permissions.sort()).toEqual(
         [
           'ai:admin',
+          'audit:read',
           'catalog:write',
           'care:write',
           'content:write',

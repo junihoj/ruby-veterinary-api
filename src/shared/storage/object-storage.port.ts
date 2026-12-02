@@ -34,4 +34,16 @@ export abstract class ObjectStoragePort {
    * complete the upload (ADR-0016).
    */
   abstract exists(key: string): Promise<boolean>;
+
+  /**
+   * Readiness probe. Unconfigured storage is reported as up+configured:false
+   * so the API can boot without object storage while making the gap visible.
+   */
+  abstract health(): Promise<StorageHealth>;
+}
+
+export interface StorageHealth {
+  status: 'up' | 'down';
+  configured: boolean;
+  message?: string;
 }

@@ -2,8 +2,6 @@ import { Module } from '@nestjs/common';
 import { CqrsModule } from '@nestjs/cqrs';
 import { IdempotencyStore } from '../../shared/idempotency/idempotency.store';
 import { StorageModule } from '../../shared/storage/storage.module';
-import { IntegrationEventPublisher } from '../../shared/integration/integration-event-publisher';
-import { InProcessEventPublisher } from '../../shared/integration/in-process-event-publisher';
 import { ClientPatientRecordsModule } from '../client-patient-records/client-patient-records.module';
 import { CareCoordinationFacade } from './application/facades/care-coordination-facade';
 import { CareCoordinationFacadePort } from './application/facades/care-coordination-facade-port';
@@ -73,7 +71,6 @@ const HANDLERS = [
     FormSubmissionAlertRepository,
     FormAlertService,
     { provide: EmailPort, useClass: ConsoleEmailAdapter },
-    { provide: IntegrationEventPublisher, useClass: InProcessEventPublisher },
     IdempotencyStore,
     ...HANDLERS,
     CareCoordinationFacade,

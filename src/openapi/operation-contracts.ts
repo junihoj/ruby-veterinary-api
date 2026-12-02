@@ -1,0 +1,268 @@
+import type { Type } from '@nestjs/common';
+import {
+  AcceptIntakeResultResponse,
+  AiDocumentPageResponse,
+  AiDocumentSummaryResponse,
+  AppointmentRequestResponse,
+  ArticleDetailResponse,
+  ArticleSummaryResponse,
+  AuditLogEntryResponse,
+  AuthTokensResponse,
+  AuthUserResponse,
+  CartResponse,
+  CategoryResponse,
+  ChatMessagesResponse,
+  ChatMobileSessionResponse,
+  ChatRefreshResponse,
+  ChatWebSessionResponse,
+  ClinicContactResponse,
+  ClinicDocumentDownloadResponse,
+  ClinicDocumentSummaryResponse,
+  ClinicHoursResponse,
+  ClientDetailResponse,
+  ClientResponse,
+  CreateAppointmentRequestResultResponse,
+  CreateIntakeSubmissionResultResponse,
+  DownloadFileGrantResponse,
+  DownloadFileUploadResponse,
+  DownloadUrlResponse,
+  HealthLiveResponse,
+  HealthReadyResponse,
+  HistoryUploadResponse,
+  IntakeStatusResponse,
+  IntakeSubmissionResponse,
+  MedicalHistoryRecordResponse,
+  MedicalHistoryRecordUploadResponse,
+  NewsletterSubscriptionResponse,
+  OrderResponse,
+  OwnerPetSummaryResponse,
+  PaymentWebhookAckResponse,
+  PetResponse,
+  PrescriptionQueueItemResponse,
+  PrescriptionRequestDetailResponse,
+  PrescriptionRequestResponse,
+  PrimaryVeterinarianLinkResponse,
+  ProductDetailResponse,
+  ProductSummaryResponse,
+  QuoteResponse,
+  ServiceDetailResponse,
+  ServiceSummaryResponse,
+  SignUploadResultResponse,
+  StaffProfileResponse,
+  SubscriptionResponse,
+  TagResponse,
+  TelegramAckResponse,
+  UploadUrlResponse,
+} from './response-models';
+
+/**
+ * Shape of the `data` member for a documented 2xx response.
+ *
+ * - single:    `data` is one model
+ * - array:     `data` is an array of the model
+ * - paginated: `data` is an array and `meta.pagination` is present
+ * - page:      `data` is the model's own page envelope (`{ items, cursor }`)
+ * - none:      no response body (204)
+ */
+export type ResponseShape = 'single' | 'array' | 'paginated' | 'page' | 'none';
+
+export interface OperationContract {
+  readonly model?: Type<unknown>;
+  readonly shape: ResponseShape;
+}
+
+/**
+ * The canonical operationId -> response contract map.
+ *
+ * Every route in the application must appear here. The contract gate fails if
+ * a live operation is missing, or if a mapped operation disappears from the
+ * live export.
+ */
+export const OPERATION_CONTRACTS: Readonly<Record<string, OperationContract>> =
+  {
+    // Health
+    healthLive: { model: HealthLiveResponse, shape: 'single' },
+    healthReady: { model: HealthReadyResponse, shape: 'single' },
+
+    // Identity
+    registerClient: { model: AuthUserResponse, shape: 'single' },
+    login: { model: AuthTokensResponse, shape: 'single' },
+    refreshToken: { model: AuthTokensResponse, shape: 'single' },
+    logout: { shape: 'none' },
+    getCurrentUser: { model: AuthUserResponse, shape: 'single' },
+
+    // Clinic content
+    getClinicHours: { model: ClinicHoursResponse, shape: 'single' },
+    getClinicContact: { model: ClinicContactResponse, shape: 'single' },
+    listServices: { model: ServiceSummaryResponse, shape: 'paginated' },
+    getService: { model: ServiceDetailResponse, shape: 'single' },
+    listStaff: { model: StaffProfileResponse, shape: 'paginated' },
+    listDocuments: {
+      model: ClinicDocumentSummaryResponse,
+      shape: 'paginated',
+    },
+    getDocumentDownload: {
+      model: ClinicDocumentDownloadResponse,
+      shape: 'single',
+    },
+
+    // Commerce
+    listProducts: { model: ProductSummaryResponse, shape: 'paginated' },
+    getProduct: { model: ProductDetailResponse, shape: 'single' },
+    getCart: { model: CartResponse, shape: 'single' },
+    ensureCart: { model: CartResponse, shape: 'single' },
+    clearCart: { shape: 'none' },
+    addCartItem: { model: CartResponse, shape: 'single' },
+    updateCartItem: { model: CartResponse, shape: 'single' },
+    removeCartItem: { shape: 'none' },
+    checkoutQuote: { model: QuoteResponse, shape: 'single' },
+    checkout: { model: OrderResponse, shape: 'single' },
+    listOrders: { model: OrderResponse, shape: 'paginated' },
+    getOrder: { model: OrderResponse, shape: 'single' },
+    listOrderDownloads: {
+      model: DownloadFileGrantResponse,
+      shape: 'array',
+    },
+    issueDownloadUrl: { model: DownloadUrlResponse, shape: 'single' },
+    listSubscriptions: { model: SubscriptionResponse, shape: 'array' },
+    createSubscription: { model: SubscriptionResponse, shape: 'single' },
+    updateSubscription: { model: SubscriptionResponse, shape: 'single' },
+    cancelSubscription: { shape: 'none' },
+    adminCreateProduct: { model: ProductDetailResponse, shape: 'single' },
+    adminUpdateProduct: { model: ProductDetailResponse, shape: 'single' },
+    adminCreateDownloadFile: {
+      model: DownloadFileUploadResponse,
+      shape: 'single',
+    },
+    receivePaymentWebhook: {
+      model: PaymentWebhookAckResponse,
+      shape: 'single',
+    },
+
+    // Intake / care coordination
+    createAppointmentRequest: {
+      model: CreateAppointmentRequestResultResponse,
+      shape: 'single',
+    },
+    createIntakeSubmission: {
+      model: CreateIntakeSubmissionResultResponse,
+      shape: 'single',
+    },
+    signUpload: { model: SignUploadResultResponse, shape: 'single' },
+    getIntakeStatus: { model: IntakeStatusResponse, shape: 'single' },
+    listAppointmentRequests: {
+      model: AppointmentRequestResponse,
+      shape: 'paginated',
+    },
+    triageAppointmentRequest: {
+      model: AppointmentRequestResponse,
+      shape: 'single',
+    },
+    listIntakeSubmissions: {
+      model: IntakeSubmissionResponse,
+      shape: 'paginated',
+    },
+    updateIntakeSubmission: {
+      model: IntakeSubmissionResponse,
+      shape: 'single',
+    },
+    acceptIntakeSubmission: {
+      model: AcceptIntakeResultResponse,
+      shape: 'single',
+    },
+    listHistoryUploads: { model: HistoryUploadResponse, shape: 'paginated' },
+    getHistoryUploadUrl: { model: UploadUrlResponse, shape: 'single' },
+    updateHistoryUpload: { model: HistoryUploadResponse, shape: 'single' },
+
+    // Client & patient records
+    listMyPets: { model: OwnerPetSummaryResponse, shape: 'array' },
+    listClients: { model: ClientResponse, shape: 'paginated' },
+    createClient: { model: ClientResponse, shape: 'single' },
+    getClient: { model: ClientDetailResponse, shape: 'single' },
+    updateClient: { model: ClientResponse, shape: 'single' },
+    listClientPets: { model: PetResponse, shape: 'array' },
+    createPet: { model: PetResponse, shape: 'single' },
+    getPet: { model: PetResponse, shape: 'single' },
+    updatePet: { model: PetResponse, shape: 'single' },
+    listMedicalHistory: {
+      model: MedicalHistoryRecordResponse,
+      shape: 'array',
+    },
+    createMedicalHistoryRecord: {
+      model: MedicalHistoryRecordUploadResponse,
+      shape: 'single',
+    },
+    listPrimaryVeterinarians: {
+      model: PrimaryVeterinarianLinkResponse,
+      shape: 'array',
+    },
+    setPrimaryVeterinarian: {
+      model: PrimaryVeterinarianLinkResponse,
+      shape: 'single',
+    },
+
+    // Pharmacy
+    listPrescriptionQueue: {
+      model: PrescriptionQueueItemResponse,
+      shape: 'paginated',
+    },
+    getPrescriptionRequest: {
+      model: PrescriptionRequestDetailResponse,
+      shape: 'single',
+    },
+    approvePrescription: {
+      model: PrescriptionRequestResponse,
+      shape: 'single',
+    },
+    rejectPrescription: {
+      model: PrescriptionRequestResponse,
+      shape: 'single',
+    },
+    queryPrescription: {
+      model: PrescriptionRequestResponse,
+      shape: 'single',
+    },
+
+    // Messaging
+    createWebChatSession: { model: ChatWebSessionResponse, shape: 'single' },
+    createMobileChatSession: {
+      model: ChatMobileSessionResponse,
+      shape: 'single',
+    },
+    refreshMobileToken: { model: ChatRefreshResponse, shape: 'single' },
+    getChatMessages: { model: ChatMessagesResponse, shape: 'single' },
+    listAiDocuments: { model: AiDocumentPageResponse, shape: 'page' },
+    ingestDocument: { model: AiDocumentSummaryResponse, shape: 'single' },
+    getDocument: { model: AiDocumentSummaryResponse, shape: 'single' },
+    updateDocument: { model: AiDocumentSummaryResponse, shape: 'single' },
+    deleteDocument: { shape: 'none' },
+    approveDocument: { model: AiDocumentSummaryResponse, shape: 'single' },
+    reindexDocument: { model: AiDocumentSummaryResponse, shape: 'single' },
+    archiveDocument: { model: AiDocumentSummaryResponse, shape: 'single' },
+    telegramWebhook: { model: TelegramAckResponse, shape: 'single' },
+
+    // Publishing
+    listArticles: { model: ArticleSummaryResponse, shape: 'paginated' },
+    getArticle: { model: ArticleDetailResponse, shape: 'single' },
+    createArticle: { model: ArticleDetailResponse, shape: 'single' },
+    updateArticle: { model: ArticleDetailResponse, shape: 'single' },
+    publishArticle: { model: ArticleDetailResponse, shape: 'single' },
+    listAdminArticles: {
+      model: ArticleSummaryResponse,
+      shape: 'paginated',
+    },
+    getAdminArticle: { model: ArticleDetailResponse, shape: 'single' },
+    listCategories: { model: CategoryResponse, shape: 'array' },
+    createCategory: { model: CategoryResponse, shape: 'single' },
+    updateCategory: { model: CategoryResponse, shape: 'single' },
+    listTags: { model: TagResponse, shape: 'array' },
+    createTag: { model: TagResponse, shape: 'single' },
+    updateTag: { model: TagResponse, shape: 'single' },
+    subscribeNewsletter: {
+      model: NewsletterSubscriptionResponse,
+      shape: 'single',
+    },
+
+    // Operations
+    listAuditLog: { model: AuditLogEntryResponse, shape: 'paginated' },
+  };

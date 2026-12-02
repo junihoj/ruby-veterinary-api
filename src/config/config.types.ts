@@ -228,6 +228,64 @@ export class EnvVariables {
   @IsOptional()
   @IsString()
   TURNSTILE_SECRET_KEY?: string;
+
+  // -------------------------------------------------------------------------
+  // M8 — platform foundation
+  // -------------------------------------------------------------------------
+
+  @IsOptional()
+  @IsIn(['true', 'false'])
+  JOBS_ENABLED: string = 'true';
+
+  @IsOptional()
+  @Matches(/^\d+$/, {
+    message: 'OUTBOX_POLL_MS must be a non-negative integer.',
+  })
+  OUTBOX_POLL_MS: string = '1000';
+
+  @IsOptional()
+  @Matches(/^\d+$/, {
+    message: 'OUTBOX_BATCH_SIZE must be a positive integer.',
+  })
+  OUTBOX_BATCH_SIZE: string = '25';
+
+  @IsOptional()
+  @Matches(/^\d+$/, {
+    message: 'OUTBOX_MAX_ATTEMPTS must be a positive integer.',
+  })
+  OUTBOX_MAX_ATTEMPTS: string = '10';
+
+  @IsOptional()
+  @Matches(/^\d+$/, {
+    message: 'AUDIT_MAX_DIFF_BYTES must be a non-negative integer.',
+  })
+  AUDIT_MAX_DIFF_BYTES: string = '8192';
+
+  @IsOptional()
+  @IsIn(['true', 'false'])
+  METRICS_ENABLED: string = 'true';
+
+  @IsOptional()
+  @IsString()
+  METRICS_TOKEN?: string;
+
+  @IsOptional()
+  @Matches(/^\d+$/, {
+    message: 'CACHE_TTL_SECONDS must be a non-negative integer.',
+  })
+  CACHE_TTL_SECONDS: string = '60';
+
+  @IsOptional()
+  @Matches(/^\d+$/, {
+    message: 'CACHE_MAX_ENTRIES must be a positive integer.',
+  })
+  CACHE_MAX_ENTRIES: string = '1000';
+
+  @IsOptional()
+  @Matches(/^\d+$/, {
+    message: 'IDEMPOTENCY_RETENTION_HOURS must be a positive integer.',
+  })
+  IDEMPOTENCY_RETENTION_HOURS: string = '24';
 }
 
 export interface S3Config {
@@ -275,6 +333,23 @@ export interface TelegramConfig {
   apiBaseUrl: string;
 }
 
+export interface JobsConfig {
+  enabled: boolean;
+  pollMs: number;
+  batchSize: number;
+  maxAttempts: number;
+}
+
+export interface MetricsConfig {
+  enabled: boolean;
+  token?: string;
+}
+
+export interface CacheConfig {
+  ttlSeconds: number;
+  maxEntries: number;
+}
+
 export interface AppConfig {
   databaseUrl: string;
   nodeEnv: 'development' | 'test' | 'production';
@@ -295,6 +370,11 @@ export interface AppConfig {
   telegram?: TelegramConfig;
   trustProxy: boolean;
   turnstileSecret?: string;
+  jobs: JobsConfig;
+  metrics: MetricsConfig;
+  cache: CacheConfig;
+  auditMaxDiffBytes: number;
+  idempotencyRetentionHours: number;
 }
 
 export function buildAppConfig(env: EnvVariables): AppConfig {
@@ -374,6 +454,22 @@ export function buildAppConfig(env: EnvVariables): AppConfig {
     ...(env.TURNSTILE_SECRET_KEY
       ? { turnstileSecret: env.TURNSTILE_SECRET_KEY }
       : {}),
+    jobs: {
+      enabled: env.JOBS_ENABLED === 'true',
+      pollMs: Number(env.OUTBOX_POLL_MS),
+      batchSize: Number(env.OUTBOX_BATCH_SIZE),
+      maxAttempts: Number(env.OUTBOX_MAX_ATTEMPTS),
+    },
+    metrics: {
+      enabled: env.METRICS_ENABLED === 'true',
+      ...(env.METRICS_TOKEN ? { token: env.METRICS_TOKEN } : {}),
+    },
+    cache: {
+      ttlSeconds: Number(env.CACHE_TTL_SECONDS),
+      maxEntries: Number(env.CACHE_MAX_ENTRIES),
+    },
+    auditMaxDiffBytes: Number(env.AUDIT_MAX_DIFF_BYTES),
+    idempotencyRetentionHours: Number(env.IDEMPOTENCY_RETENTION_HOURS),
   });
 }
 

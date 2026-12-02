@@ -1,4 +1,5 @@
 import { Injectable } from '@nestjs/common';
+import type { Prisma } from '../../../../generated/prisma/client';
 import { PrismaService } from '../../../../prisma/prisma.service';
 
 /** intake.history_uploads persistence (object-storage references only). */
@@ -55,7 +56,9 @@ export class HistoryUploadRepository {
   async update(
     id: string,
     data: { status: string; rejectionReason?: string | null },
+    tx?: Prisma.TransactionClient,
   ) {
-    return this.prisma.historyUpload.update({ where: { id }, data });
+    const db = tx ?? this.prisma;
+    return db.historyUpload.update({ where: { id }, data });
   }
 }

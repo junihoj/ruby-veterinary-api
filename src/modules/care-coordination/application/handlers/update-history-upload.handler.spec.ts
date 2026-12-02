@@ -61,6 +61,7 @@ describe('UpdateHistoryUploadHandler', () => {
       { findById, update } as unknown as HistoryUploadRepository,
       { exists } as unknown as ObjectStoragePort,
       { publish } as unknown as IntegrationEventPublisher,
+      { run: (work: (tx: never) => unknown) => work({} as never) } as never,
     );
   });
 

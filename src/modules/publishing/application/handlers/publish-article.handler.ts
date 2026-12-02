@@ -1,6 +1,7 @@
 import { CommandHandler, ICommandHandler } from '@nestjs/cqrs';
 import { PrefixedId } from '../../../../shared/kernel/domain/prefixed-id';
 import { IntegrationEventPublisher } from '../../../../shared/integration/integration-event-publisher';
+import { UnitOfWork } from '../../../../shared/kernel/unit-of-work';
 import { PublishArticleCommand } from '../commands/publish-article.command';
 import { ArticlePresenter } from '../dto/article.presenter';
 import { ArticleDetailDto } from '../dto/publishing.responses.dto';
@@ -14,6 +15,7 @@ export class PublishArticleHandler implements ICommandHandler<PublishArticleComm
     private readonly articles: ArticleRepository,
     private readonly presenter: ArticlePresenter,
     private readonly events: IntegrationEventPublisher,
+    private readonly uow: UnitOfWork,
   ) {}
 
   async execute(command: PublishArticleCommand): Promise<ArticleDetailDto> {
@@ -27,24 +29,31 @@ export class PublishArticleHandler implements ICommandHandler<PublishArticleComm
       return this.presenter.presentRow(article);
     }
 
-    const row = await this.articles.updateArticle(id, {
-      status: 'published',
-      ...(article.publishedAt === null ? { publishedAt: new Date() } : {}),
+    const row = await this.uow.run(async (tx) => {
+      const updated = await this.articles.updateArticle(
+        id,
+        {
+          status: 'published',
+          ...(article.publishedAt === null ? { publishedAt: new Date() } : {}),
+        },
+        tx,
+      );
+      await this.events.publish(
+        new ArticlePublished({
+          articleId: PrefixedId.format('article', updated.id),
+          authorId: updated.authorProfileId
+            ? PrefixedId.format('staffProfile', updated.authorProfileId)
+            : null,
+          categoryId: updated.categoryId
+            ? PrefixedId.format('category', updated.categoryId)
+            : null,
+          categorySlug: updated.category?.slug ?? null,
+          slug: updated.slug,
+        }),
+        tx,
+      );
+      return updated;
     });
-
-    this.events.publish(
-      new ArticlePublished({
-        articleId: PrefixedId.format('article', row.id),
-        authorId: row.authorProfileId
-          ? PrefixedId.format('staffProfile', row.authorProfileId)
-          : null,
-        categoryId: row.categoryId
-          ? PrefixedId.format('category', row.categoryId)
-          : null,
-        categorySlug: row.category?.slug ?? null,
-        slug: row.slug,
-      }),
-    );
 
     return this.presenter.presentRow(row);
   }

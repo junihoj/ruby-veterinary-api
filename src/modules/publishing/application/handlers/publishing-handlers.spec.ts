@@ -12,6 +12,10 @@ import { NewsletterSubscribed } from '../events/newsletter-subscribed.event';
 
 const ARTICLE_UUID = '00000000-0000-4000-8000-000000000001';
 
+const uow = {
+  run: (work: (tx: never) => unknown) => work({} as never),
+} as never;
+
 function articleRow(
   overrides: Record<string, unknown> = {},
 ): Record<string, unknown> {
@@ -29,11 +33,15 @@ function articleRow(
 }
 
 function makeEvents(): {
-  publish: jest.Mock<void, [IntegrationEvent<unknown>]>;
+  publish: jest.Mock<Promise<void>, [IntegrationEvent<unknown>]>;
   publisher: IntegrationEventPublisher;
 } {
-  const publish = jest.fn<void, [IntegrationEvent<unknown>]>();
-  const publishAll = jest.fn<void, [IntegrationEvent<unknown>[]]>();
+  const publish = jest
+    .fn<Promise<void>, [IntegrationEvent<unknown>]>()
+    .mockResolvedValue(undefined);
+  const publishAll = jest
+    .fn<Promise<void>, [IntegrationEvent<unknown>[]]>()
+    .mockResolvedValue(undefined);
   return {
     publish,
     publisher: { publish, publishAll },
@@ -55,7 +63,12 @@ describe('publishing handlers', () => {
         updateArticle,
       } as unknown as ArticleRepository;
       const { publish, publisher } = makeEvents();
-      const handler = new PublishArticleHandler(articles, presenter, publisher);
+      const handler = new PublishArticleHandler(
+        articles,
+        presenter,
+        publisher,
+        uow,
+      );
 
       const result = await handler.execute(
         new PublishArticleCommand('art_' + ARTICLE_UUID),
@@ -70,24 +83,27 @@ describe('publishing handlers', () => {
       const findAdminById = jest
         .fn()
         .mockResolvedValue(articleRow({ status: 'draft', publishedAt: null }));
-      const updateArticle = jest
-        .fn<unknown, [string, Record<string, unknown>]>()
-        .mockResolvedValue(
-          articleRow({
-            publishedAt: new Date('2026-04-01T12:00:00.000Z'),
-          }),
-        );
+      const updateArticle = jest.fn().mockResolvedValue(
+        articleRow({
+          publishedAt: new Date('2026-04-01T12:00:00.000Z'),
+        }),
+      );
       const articles = {
         findAdminById,
         updateArticle,
       } as unknown as ArticleRepository;
       const { publish, publisher } = makeEvents();
-      const handler = new PublishArticleHandler(articles, presenter, publisher);
+      const handler = new PublishArticleHandler(
+        articles,
+        presenter,
+        publisher,
+        uow,
+      );
 
       await handler.execute(new PublishArticleCommand('art_' + ARTICLE_UUID));
 
       expect(updateArticle).toHaveBeenCalledTimes(1);
-      const update = updateArticle.mock.calls[0]?.[1] as {
+      const update = (updateArticle.mock.calls as unknown[][])[0]?.[1] as {
         status?: string;
         publishedAt?: Date;
       };
@@ -107,7 +123,12 @@ describe('publishing handlers', () => {
       const findAdminById = jest.fn().mockResolvedValue(null);
       const articles = { findAdminById } as unknown as ArticleRepository;
       const { publisher } = makeEvents();
-      const handler = new PublishArticleHandler(articles, presenter, publisher);
+      const handler = new PublishArticleHandler(
+        articles,
+        presenter,
+        publisher,
+        uow,
+      );
 
       await expect(
         handler.execute(new PublishArticleCommand('not-a-prefixed-id')),
@@ -135,7 +156,11 @@ describe('publishing handlers', () => {
         reactivate,
       } as unknown as NewsletterRepository;
       const { publish, publisher } = makeEvents();
-      const handler = new SubscribeNewsletterHandler(subscribers, publisher);
+      const handler = new SubscribeNewsletterHandler(
+        subscribers,
+        publisher,
+        uow,
+      );
 
       await expect(
         handler.execute(
@@ -158,7 +183,11 @@ describe('publishing handlers', () => {
         create,
       } as unknown as NewsletterRepository;
       const { publish, publisher } = makeEvents();
-      const handler = new SubscribeNewsletterHandler(subscribers, publisher);
+      const handler = new SubscribeNewsletterHandler(
+        subscribers,
+        publisher,
+        uow,
+      );
 
       await expect(
         handler.execute(
@@ -173,6 +202,7 @@ describe('publishing handlers', () => {
           email: 'new@example.com',
           status: 'pending',
         }),
+        expect.anything(),
       );
       const event = publish.mock.calls[0]?.[0];
       expect(event).toBeInstanceOf(NewsletterSubscribed);
@@ -200,7 +230,11 @@ describe('publishing handlers', () => {
         reactivate,
       } as unknown as NewsletterRepository;
       const { publish, publisher } = makeEvents();
-      const handler = new SubscribeNewsletterHandler(subscribers, publisher);
+      const handler = new SubscribeNewsletterHandler(
+        subscribers,
+        publisher,
+        uow,
+      );
 
       await expect(
         handler.execute(
@@ -210,6 +244,7 @@ describe('publishing handlers', () => {
       expect(reactivate).toHaveBeenCalledWith(
         '00000000-0000-4000-8000-000000000010',
         null,
+        expect.anything(),
       );
       expect(publish).toHaveBeenCalledTimes(1);
     });

@@ -1,4 +1,5 @@
 import { Injectable } from '@nestjs/common';
+import type { Prisma } from '../../../../generated/prisma/client';
 import { PrismaService } from '../../../../prisma/prisma.service';
 
 /**
@@ -33,34 +34,56 @@ export class IntakeSubmissionRepository {
       notes: string | null;
     },
     uploadIds: string[],
+    tx?: Prisma.TransactionClient,
   ) {
+    if (tx) return this.createWithClient(tx, input, uploadIds);
     if (uploadIds.length === 0) {
-      return this.prisma.intakeSubmission.create({
-        data: { ...input, status: 'received' },
-        include: { uploads: { select: { id: true } } },
-      });
+      return this.createWithClient(this.prisma, input, uploadIds);
     }
-    return this.prisma.$transaction(async (tx) => {
-      const submission = await tx.intakeSubmission.create({
-        data: { ...input, status: 'received' },
-        include: { uploads: { select: { id: true } } },
-      });
-      const linked = await tx.historyUpload.updateMany({
-        where: {
-          id: { in: uploadIds },
-          status: 'pending',
-          appointmentRequestId: null,
-          intakeSubmissionId: null,
-        },
-        data: { intakeSubmissionId: submission.id },
-      });
-      if (linked.count !== uploadIds.length) {
-        throw new Error('INTAKE_UPLOAD_LINK_CONFLICT');
-      }
-      return tx.intakeSubmission.findUniqueOrThrow({
-        where: { id: submission.id },
-        include: { uploads: { select: { id: true } } },
-      });
+    return this.prisma.$transaction((inner) =>
+      this.createWithClient(inner, input, uploadIds),
+    );
+  }
+
+  private async createWithClient(
+    db: Prisma.TransactionClient | PrismaService,
+    input: {
+      userId: string | null;
+      contactName: string;
+      contactPhone: string;
+      contactEmail: string;
+      addressLine1: string | null;
+      addressLine2: string | null;
+      city: string | null;
+      postalCode: string | null;
+      country: string | null;
+      existingClient: boolean;
+      preferredVetUserId: string | null;
+      notes: string | null;
+    },
+    uploadIds: string[],
+  ) {
+    const submission = await db.intakeSubmission.create({
+      data: { ...input, status: 'received' },
+      include: { uploads: { select: { id: true } } },
+    });
+    if (uploadIds.length === 0) return submission;
+
+    const linked = await db.historyUpload.updateMany({
+      where: {
+        id: { in: uploadIds },
+        status: 'pending',
+        appointmentRequestId: null,
+        intakeSubmissionId: null,
+      },
+      data: { intakeSubmissionId: submission.id },
+    });
+    if (linked.count !== uploadIds.length) {
+      throw new Error('INTAKE_UPLOAD_LINK_CONFLICT');
+    }
+    return db.intakeSubmission.findUniqueOrThrow({
+      where: { id: submission.id },
+      include: { uploads: { select: { id: true } } },
     });
   }
 
@@ -98,8 +121,13 @@ export class IntakeSubmissionRepository {
   }
 
   /** Conditional accept claim; count 0 means a concurrent accept won. */
-  async claimAcceptance(id: string, fromStatuses: string[]): Promise<boolean> {
-    const claimed = await this.prisma.intakeSubmission.updateMany({
+  async claimAcceptance(
+    id: string,
+    fromStatuses: string[],
+    tx?: Prisma.TransactionClient,
+  ): Promise<boolean> {
+    const db = tx ?? this.prisma;
+    const claimed = await db.intakeSubmission.updateMany({
       where: { id, status: { in: fromStatuses } },
       data: { status: 'accepted' },
     });
@@ -107,10 +135,23 @@ export class IntakeSubmissionRepository {
   }
 
   /** Revert a failed acceptance so the staff can retry (see accept handler). */
-  async revertStatus(id: string, status: string): Promise<void> {
-    await this.prisma.intakeSubmission.update({
+  async revertStatus(
+    id: string,
+    status: string,
+    tx?: Prisma.TransactionClient,
+  ): Promise<void> {
+    const db = tx ?? this.prisma;
+    await db.intakeSubmission.update({
       where: { id },
       data: { status },
+    });
+  }
+
+  /** Idempotently re-assert accepted while committing the completion event. */
+  async markAccepted(id: string, tx: Prisma.TransactionClient): Promise<void> {
+    await tx.intakeSubmission.update({
+      where: { id },
+      data: { status: 'accepted' },
     });
   }
 }

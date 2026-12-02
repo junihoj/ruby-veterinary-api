@@ -36,40 +36,48 @@ export class QueryPrescriptionHandler implements ICommandHandler<QueryPrescripti
 
     const actorUuid =
       PrefixedId.tryAnyToUuid(command.actor.id) ?? command.actor.id;
-    const claimed = await this.requests.recordDecision({
-      requestId: uuid,
-      allowedFrom: ['pending'],
-      to: 'queried',
-      decision: {
-        prescriptionRequestId: uuid,
-        decision: 'query',
-        reasonCode: command.reasonCode,
-        reasonText: command.reasonText,
-        decidedBy: actorUuid,
-        decidedAt: new Date(),
+    const claimed = await this.requests.recordDecision(
+      {
+        requestId: uuid,
+        allowedFrom: ['pending'],
+        to: 'queried',
+        decision: {
+          prescriptionRequestId: uuid,
+          decision: 'query',
+          reasonCode: command.reasonCode,
+          reasonText: command.reasonText,
+          decidedBy: actorUuid,
+          decidedAt: new Date(),
+        },
+        audit: {
+          prescriptionRequestId: uuid,
+          actorUserId: actorUuid,
+          action: 'decision_recorded',
+          detailJson: { decision: 'query', reasonCode: command.reasonCode },
+          requestId: command.requestId,
+        },
       },
-      audit: {
-        prescriptionRequestId: uuid,
-        actorUserId: actorUuid,
-        action: 'decision_recorded',
-        detailJson: { decision: 'query', reasonCode: command.reasonCode },
-        requestId: command.requestId,
+      async (tx) => {
+        await this.events.publish(
+          new PrescriptionQueried({
+            prescriptionRequestId: PrefixedId.format(
+              'prescriptionRequest',
+              uuid,
+            ),
+            orderId: PrefixedId.format('order', row.orderId),
+            veterinarianUserId: command.actor.id,
+            reasonCode: command.reasonCode,
+            question: command.reasonText,
+          }),
+          tx,
+        );
       },
-    });
+    );
     if (!claimed) {
       throw stateConflict('This prescription request is already decided.');
     }
 
     const updated = await this.requests.findById(uuid);
-    this.events.publish(
-      new PrescriptionQueried({
-        prescriptionRequestId: PrefixedId.format('prescriptionRequest', uuid),
-        orderId: PrefixedId.format('order', row.orderId),
-        veterinarianUserId: command.actor.id,
-        reasonCode: command.reasonCode,
-        question: command.reasonText,
-      }),
-    );
     return toPrescriptionRequestDto(updated ?? row);
   }
 }

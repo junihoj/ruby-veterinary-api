@@ -103,6 +103,7 @@ describe('pharmacy/SubmitPrescriptionHoldHandler (M5)', () => {
         requests,
         clientRecords,
         events,
+        { run: (work: (tx: never) => unknown) => work({} as never) } as never,
       ),
       create,
       publish,

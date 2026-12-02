@@ -1,11 +1,24 @@
+import type { Prisma } from '../../generated/prisma/client';
 import { IntegrationEvent } from './integration-event';
+
+export type OutboxTransaction = Prisma.TransactionClient;
 
 /**
  * Outbound port for publishing cross-context integration events (§6.2, §7).
- * In-process only (ADR Rule 7.4 gates any external broker). Handlers call this
- * after their database transaction commits.
+ *
+ * M8: callers pass the transaction client that wrote the aggregate so the
+ * outbox row commits atomically. Passing no transaction is allowed for
+ * read-only tests and one-off tooling, but production write handlers must
+ * supply one.
  */
 export abstract class IntegrationEventPublisher {
-  abstract publish(event: IntegrationEvent<unknown>): void;
-  abstract publishAll(events: IntegrationEvent<unknown>[]): void;
+  abstract publish(
+    event: IntegrationEvent<unknown>,
+    tx?: OutboxTransaction,
+  ): Promise<void>;
+
+  abstract publishAll(
+    events: IntegrationEvent<unknown>[],
+    tx?: OutboxTransaction,
+  ): Promise<void>;
 }

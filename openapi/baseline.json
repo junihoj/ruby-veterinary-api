@@ -1,0 +1,1417 @@
+{
+  "operations": {
+    "GET /health/live": {
+      "operationId": "healthLive",
+      "statuses": [
+        "200",
+        "500"
+      ],
+      "responseProperties": {
+        "200": [
+          "data",
+          "meta"
+        ]
+      }
+    },
+    "GET /health/ready": {
+      "operationId": "healthReady",
+      "statuses": [
+        "200",
+        "500",
+        "503"
+      ],
+      "responseProperties": {
+        "200": [
+          "data",
+          "meta"
+        ]
+      }
+    },
+    "POST /auth/register": {
+      "operationId": "registerClient",
+      "statuses": [
+        "201",
+        "400",
+        "409",
+        "429",
+        "500"
+      ],
+      "responseProperties": {
+        "201": [
+          "data",
+          "meta"
+        ]
+      }
+    },
+    "POST /auth/login": {
+      "operationId": "login",
+      "statuses": [
+        "200",
+        "401",
+        "429",
+        "500"
+      ],
+      "responseProperties": {
+        "200": [
+          "data",
+          "meta"
+        ]
+      }
+    },
+    "POST /auth/refresh": {
+      "operationId": "refreshToken",
+      "statuses": [
+        "200",
+        "401",
+        "500"
+      ],
+      "responseProperties": {
+        "200": [
+          "data",
+          "meta"
+        ]
+      }
+    },
+    "POST /auth/logout": {
+      "operationId": "logout",
+      "statuses": [
+        "204",
+        "401",
+        "500"
+      ],
+      "responseProperties": {}
+    },
+    "GET /auth/me": {
+      "operationId": "getCurrentUser",
+      "statuses": [
+        "200",
+        "401",
+        "500"
+      ],
+      "responseProperties": {
+        "200": [
+          "data",
+          "meta"
+        ]
+      }
+    },
+    "GET /clinic/hours": {
+      "operationId": "getClinicHours",
+      "statuses": [
+        "200",
+        "500"
+      ],
+      "responseProperties": {
+        "200": [
+          "data",
+          "meta"
+        ]
+      }
+    },
+    "GET /clinic/contact": {
+      "operationId": "getClinicContact",
+      "statuses": [
+        "200",
+        "500"
+      ],
+      "responseProperties": {
+        "200": [
+          "data",
+          "meta"
+        ]
+      }
+    },
+    "GET /services": {
+      "operationId": "listServices",
+      "statuses": [
+        "200",
+        "500"
+      ],
+      "responseProperties": {
+        "200": [
+          "data",
+          "meta"
+        ]
+      }
+    },
+    "GET /services/{slug}": {
+      "operationId": "getService",
+      "statuses": [
+        "200",
+        "404",
+        "500"
+      ],
+      "responseProperties": {
+        "200": [
+          "data",
+          "meta"
+        ]
+      }
+    },
+    "GET /staff": {
+      "operationId": "listStaff",
+      "statuses": [
+        "200",
+        "500"
+      ],
+      "responseProperties": {
+        "200": [
+          "data",
+          "meta"
+        ]
+      }
+    },
+    "GET /documents": {
+      "operationId": "listDocuments",
+      "statuses": [
+        "200",
+        "500"
+      ],
+      "responseProperties": {
+        "200": [
+          "data",
+          "meta"
+        ]
+      }
+    },
+    "GET /documents/{id}": {
+      "operationId": "getDocumentDownload",
+      "statuses": [
+        "200",
+        "404",
+        "500"
+      ],
+      "responseProperties": {
+        "200": [
+          "data",
+          "meta"
+        ]
+      }
+    },
+    "GET /articles": {
+      "operationId": "listArticles",
+      "statuses": [
+        "200",
+        "500"
+      ],
+      "responseProperties": {
+        "200": [
+          "data",
+          "meta"
+        ]
+      }
+    },
+    "POST /articles": {
+      "operationId": "createArticle",
+      "statuses": [
+        "201",
+        "400",
+        "401",
+        "403",
+        "500"
+      ],
+      "responseProperties": {
+        "201": [
+          "data",
+          "meta"
+        ]
+      }
+    },
+    "GET /articles/{slug}": {
+      "operationId": "getArticle",
+      "statuses": [
+        "200",
+        "404",
+        "500"
+      ],
+      "responseProperties": {
+        "200": [
+          "data",
+          "meta"
+        ]
+      }
+    },
+    "PATCH /articles/{id}": {
+      "operationId": "updateArticle",
+      "statuses": [
+        "200",
+        "400",
+        "401",
+        "403",
+        "404",
+        "500"
+      ],
+      "responseProperties": {
+        "200": [
+          "data",
+          "meta"
+        ]
+      }
+    },
+    "POST /articles/{id}/publish": {
+      "operationId": "publishArticle",
+      "statuses": [
+        "200",
+        "401",
+        "403",
+        "404",
+        "500"
+      ],
+      "responseProperties": {
+        "200": [
+          "data",
+          "meta"
+        ]
+      }
+    },
+    "GET /admin/articles": {
+      "operationId": "listAdminArticles",
+      "statuses": [
+        "200",
+        "400",
+        "401",
+        "403",
+        "500"
+      ],
+      "responseProperties": {
+        "200": [
+          "data",
+          "meta"
+        ]
+      }
+    },
+    "GET /admin/articles/{id}": {
+      "operationId": "getAdminArticle",
+      "statuses": [
+        "200",
+        "401",
+        "403",
+        "404",
+        "500"
+      ],
+      "responseProperties": {
+        "200": [
+          "data",
+          "meta"
+        ]
+      }
+    },
+    "GET /categories": {
+      "operationId": "listCategories",
+      "statuses": [
+        "200",
+        "500"
+      ],
+      "responseProperties": {
+        "200": [
+          "data",
+          "meta"
+        ]
+      }
+    },
+    "POST /categories": {
+      "operationId": "createCategory",
+      "statuses": [
+        "201",
+        "400",
+        "401",
+        "403",
+        "500"
+      ],
+      "responseProperties": {
+        "201": [
+          "data",
+          "meta"
+        ]
+      }
+    },
+    "PATCH /categories/{id}": {
+      "operationId": "updateCategory",
+      "statuses": [
+        "200",
+        "400",
+        "401",
+        "403",
+        "404",
+        "500"
+      ],
+      "responseProperties": {
+        "200": [
+          "data",
+          "meta"
+        ]
+      }
+    },
+    "GET /tags": {
+      "operationId": "listTags",
+      "statuses": [
+        "200",
+        "500"
+      ],
+      "responseProperties": {
+        "200": [
+          "data",
+          "meta"
+        ]
+      }
+    },
+    "POST /tags": {
+      "operationId": "createTag",
+      "statuses": [
+        "201",
+        "400",
+        "401",
+        "403",
+        "500"
+      ],
+      "responseProperties": {
+        "201": [
+          "data",
+          "meta"
+        ]
+      }
+    },
+    "PATCH /tags/{id}": {
+      "operationId": "updateTag",
+      "statuses": [
+        "200",
+        "400",
+        "401",
+        "403",
+        "404",
+        "500"
+      ],
+      "responseProperties": {
+        "200": [
+          "data",
+          "meta"
+        ]
+      }
+    },
+    "POST /newsletter/subscribe": {
+      "operationId": "subscribeNewsletter",
+      "statuses": [
+        "201",
+        "400",
+        "429",
+        "500"
+      ],
+      "responseProperties": {
+        "201": [
+          "data",
+          "meta"
+        ]
+      }
+    },
+    "POST /appointment-requests": {
+      "operationId": "createAppointmentRequest",
+      "statuses": [
+        "201",
+        "400",
+        "409",
+        "429",
+        "500"
+      ],
+      "responseProperties": {
+        "201": [
+          "data",
+          "meta"
+        ]
+      }
+    },
+    "POST /clients/intake": {
+      "operationId": "createIntakeSubmission",
+      "statuses": [
+        "201",
+        "400",
+        "409",
+        "429",
+        "500"
+      ],
+      "responseProperties": {
+        "201": [
+          "data",
+          "meta"
+        ]
+      }
+    },
+    "GET /clients/intake/{id}/status": {
+      "operationId": "getIntakeStatus",
+      "statuses": [
+        "200",
+        "401",
+        "404",
+        "500"
+      ],
+      "responseProperties": {
+        "200": [
+          "data",
+          "meta"
+        ]
+      }
+    },
+    "POST /uploads/sign": {
+      "operationId": "signUpload",
+      "statuses": [
+        "200",
+        "400",
+        "401",
+        "413",
+        "500"
+      ],
+      "responseProperties": {
+        "200": [
+          "data",
+          "meta"
+        ]
+      }
+    },
+    "GET /admin/appointment-requests": {
+      "operationId": "listAppointmentRequests",
+      "statuses": [
+        "200",
+        "401",
+        "403",
+        "500"
+      ],
+      "responseProperties": {
+        "200": [
+          "data",
+          "meta"
+        ]
+      }
+    },
+    "PATCH /admin/appointment-requests/{id}": {
+      "operationId": "triageAppointmentRequest",
+      "statuses": [
+        "200",
+        "400",
+        "401",
+        "403",
+        "404",
+        "409",
+        "500"
+      ],
+      "responseProperties": {
+        "200": [
+          "data",
+          "meta"
+        ]
+      }
+    },
+    "GET /admin/clients/intake": {
+      "operationId": "listIntakeSubmissions",
+      "statuses": [
+        "200",
+        "401",
+        "403",
+        "500"
+      ],
+      "responseProperties": {
+        "200": [
+          "data",
+          "meta"
+        ]
+      }
+    },
+    "PATCH /admin/clients/intake/{id}": {
+      "operationId": "updateIntakeSubmission",
+      "statuses": [
+        "200",
+        "400",
+        "401",
+        "403",
+        "404",
+        "409",
+        "500"
+      ],
+      "responseProperties": {
+        "200": [
+          "data",
+          "meta"
+        ]
+      }
+    },
+    "POST /admin/clients/intake/{id}/accept": {
+      "operationId": "acceptIntakeSubmission",
+      "statuses": [
+        "201",
+        "400",
+        "401",
+        "403",
+        "404",
+        "409",
+        "422",
+        "500"
+      ],
+      "responseProperties": {
+        "201": [
+          "data",
+          "meta"
+        ]
+      }
+    },
+    "GET /admin/uploads": {
+      "operationId": "listHistoryUploads",
+      "statuses": [
+        "200",
+        "401",
+        "403",
+        "500"
+      ],
+      "responseProperties": {
+        "200": [
+          "data",
+          "meta"
+        ]
+      }
+    },
+    "GET /admin/uploads/{id}/url": {
+      "operationId": "getHistoryUploadUrl",
+      "statuses": [
+        "200",
+        "401",
+        "403",
+        "404",
+        "500"
+      ],
+      "responseProperties": {
+        "200": [
+          "data",
+          "meta"
+        ]
+      }
+    },
+    "PATCH /admin/uploads/{id}": {
+      "operationId": "updateHistoryUpload",
+      "statuses": [
+        "200",
+        "400",
+        "401",
+        "403",
+        "404",
+        "409",
+        "422",
+        "500"
+      ],
+      "responseProperties": {
+        "200": [
+          "data",
+          "meta"
+        ]
+      }
+    },
+    "GET /pets": {
+      "operationId": "listMyPets",
+      "statuses": [
+        "200",
+        "401",
+        "500"
+      ],
+      "responseProperties": {
+        "200": [
+          "data",
+          "meta"
+        ]
+      }
+    },
+    "GET /admin/clients": {
+      "operationId": "listClients",
+      "statuses": [
+        "200",
+        "401",
+        "403",
+        "500"
+      ],
+      "responseProperties": {
+        "200": [
+          "data",
+          "meta"
+        ]
+      }
+    },
+    "POST /admin/clients": {
+      "operationId": "createClient",
+      "statuses": [
+        "201",
+        "400",
+        "401",
+        "403",
+        "409",
+        "500"
+      ],
+      "responseProperties": {
+        "201": [
+          "data",
+          "meta"
+        ]
+      }
+    },
+    "GET /admin/clients/{id}": {
+      "operationId": "getClient",
+      "statuses": [
+        "200",
+        "401",
+        "403",
+        "404",
+        "500"
+      ],
+      "responseProperties": {
+        "200": [
+          "data",
+          "meta"
+        ]
+      }
+    },
+    "PATCH /admin/clients/{id}": {
+      "operationId": "updateClient",
+      "statuses": [
+        "200",
+        "400",
+        "401",
+        "403",
+        "404",
+        "500"
+      ],
+      "responseProperties": {
+        "200": [
+          "data",
+          "meta"
+        ]
+      }
+    },
+    "GET /admin/clients/{id}/pets": {
+      "operationId": "listClientPets",
+      "statuses": [
+        "200",
+        "401",
+        "403",
+        "404",
+        "500"
+      ],
+      "responseProperties": {
+        "200": [
+          "data",
+          "meta"
+        ]
+      }
+    },
+    "POST /admin/clients/{id}/pets": {
+      "operationId": "createPet",
+      "statuses": [
+        "201",
+        "400",
+        "401",
+        "403",
+        "404",
+        "500"
+      ],
+      "responseProperties": {
+        "201": [
+          "data",
+          "meta"
+        ]
+      }
+    },
+    "GET /admin/pets/{id}": {
+      "operationId": "getPet",
+      "statuses": [
+        "200",
+        "401",
+        "403",
+        "404",
+        "500"
+      ],
+      "responseProperties": {
+        "200": [
+          "data",
+          "meta"
+        ]
+      }
+    },
+    "PATCH /admin/pets/{id}": {
+      "operationId": "updatePet",
+      "statuses": [
+        "200",
+        "400",
+        "401",
+        "403",
+        "404",
+        "500"
+      ],
+      "responseProperties": {
+        "200": [
+          "data",
+          "meta"
+        ]
+      }
+    },
+    "GET /admin/pets/{id}/medical-history": {
+      "operationId": "listMedicalHistory",
+      "statuses": [
+        "200",
+        "401",
+        "403",
+        "404",
+        "500"
+      ],
+      "responseProperties": {
+        "200": [
+          "data",
+          "meta"
+        ]
+      }
+    },
+    "POST /admin/pets/{id}/medical-history": {
+      "operationId": "createMedicalHistoryRecord",
+      "statuses": [
+        "201",
+        "400",
+        "401",
+        "403",
+        "404",
+        "413",
+        "500"
+      ],
+      "responseProperties": {
+        "201": [
+          "data",
+          "meta"
+        ]
+      }
+    },
+    "GET /admin/pets/{id}/primary-vet": {
+      "operationId": "listPrimaryVeterinarians",
+      "statuses": [
+        "200",
+        "401",
+        "403",
+        "404",
+        "500"
+      ],
+      "responseProperties": {
+        "200": [
+          "data",
+          "meta"
+        ]
+      }
+    },
+    "POST /admin/pets/{id}/primary-vet": {
+      "operationId": "setPrimaryVeterinarian",
+      "statuses": [
+        "200",
+        "400",
+        "401",
+        "403",
+        "404",
+        "422",
+        "500"
+      ],
+      "responseProperties": {
+        "200": [
+          "data",
+          "meta"
+        ]
+      }
+    },
+    "GET /products": {
+      "operationId": "listProducts",
+      "statuses": [
+        "200",
+        "500"
+      ],
+      "responseProperties": {
+        "200": [
+          "data",
+          "meta"
+        ]
+      }
+    },
+    "GET /products/{slug}": {
+      "operationId": "getProduct",
+      "statuses": [
+        "200",
+        "404",
+        "500"
+      ],
+      "responseProperties": {
+        "200": [
+          "data",
+          "meta"
+        ]
+      }
+    },
+    "GET /cart": {
+      "operationId": "getCart",
+      "statuses": [
+        "200",
+        "401",
+        "500"
+      ],
+      "responseProperties": {
+        "200": [
+          "data",
+          "meta"
+        ]
+      }
+    },
+    "POST /cart": {
+      "operationId": "ensureCart",
+      "statuses": [
+        "200",
+        "401",
+        "500"
+      ],
+      "responseProperties": {
+        "200": [
+          "data",
+          "meta"
+        ]
+      }
+    },
+    "DELETE /cart": {
+      "operationId": "clearCart",
+      "statuses": [
+        "204",
+        "401",
+        "500"
+      ],
+      "responseProperties": {}
+    },
+    "POST /cart/items": {
+      "operationId": "addCartItem",
+      "statuses": [
+        "201",
+        "400",
+        "401",
+        "409",
+        "422",
+        "500"
+      ],
+      "responseProperties": {
+        "201": [
+          "data",
+          "meta"
+        ]
+      }
+    },
+    "PATCH /cart/items": {
+      "operationId": "updateCartItem",
+      "statuses": [
+        "200",
+        "400",
+        "401",
+        "500"
+      ],
+      "responseProperties": {
+        "200": [
+          "data",
+          "meta"
+        ]
+      }
+    },
+    "DELETE /cart/items": {
+      "operationId": "removeCartItem",
+      "statuses": [
+        "204",
+        "401",
+        "500"
+      ],
+      "responseProperties": {}
+    },
+    "POST /checkout/quote": {
+      "operationId": "checkoutQuote",
+      "statuses": [
+        "200",
+        "400",
+        "401",
+        "422",
+        "500"
+      ],
+      "responseProperties": {
+        "200": [
+          "data",
+          "meta"
+        ]
+      }
+    },
+    "POST /checkout": {
+      "operationId": "checkout",
+      "statuses": [
+        "201",
+        "400",
+        "401",
+        "409",
+        "422",
+        "500",
+        "503"
+      ],
+      "responseProperties": {
+        "201": [
+          "data",
+          "meta"
+        ]
+      }
+    },
+    "GET /orders": {
+      "operationId": "listOrders",
+      "statuses": [
+        "200",
+        "401",
+        "500"
+      ],
+      "responseProperties": {
+        "200": [
+          "data",
+          "meta"
+        ]
+      }
+    },
+    "GET /orders/{id}": {
+      "operationId": "getOrder",
+      "statuses": [
+        "200",
+        "401",
+        "404",
+        "500"
+      ],
+      "responseProperties": {
+        "200": [
+          "data",
+          "meta"
+        ]
+      }
+    },
+    "GET /orders/{id}/downloads": {
+      "operationId": "listOrderDownloads",
+      "statuses": [
+        "200",
+        "401",
+        "404",
+        "500"
+      ],
+      "responseProperties": {
+        "200": [
+          "data",
+          "meta"
+        ]
+      }
+    },
+    "POST /downloads/{grantId}/url": {
+      "operationId": "issueDownloadUrl",
+      "statuses": [
+        "200",
+        "401",
+        "403",
+        "404",
+        "500"
+      ],
+      "responseProperties": {
+        "200": [
+          "data",
+          "meta"
+        ]
+      }
+    },
+    "GET /subscriptions": {
+      "operationId": "listSubscriptions",
+      "statuses": [
+        "200",
+        "401",
+        "500"
+      ],
+      "responseProperties": {
+        "200": [
+          "data",
+          "meta"
+        ]
+      }
+    },
+    "POST /subscriptions": {
+      "operationId": "createSubscription",
+      "statuses": [
+        "201",
+        "400",
+        "401",
+        "422",
+        "500"
+      ],
+      "responseProperties": {
+        "201": [
+          "data",
+          "meta"
+        ]
+      }
+    },
+    "PATCH /subscriptions/{id}": {
+      "operationId": "updateSubscription",
+      "statuses": [
+        "200",
+        "400",
+        "401",
+        "404",
+        "500"
+      ],
+      "responseProperties": {
+        "200": [
+          "data",
+          "meta"
+        ]
+      }
+    },
+    "DELETE /subscriptions/{id}": {
+      "operationId": "cancelSubscription",
+      "statuses": [
+        "204",
+        "401",
+        "500"
+      ],
+      "responseProperties": {}
+    },
+    "POST /admin/products": {
+      "operationId": "adminCreateProduct",
+      "statuses": [
+        "201",
+        "401",
+        "403",
+        "500"
+      ],
+      "responseProperties": {
+        "201": [
+          "data",
+          "meta"
+        ]
+      }
+    },
+    "PATCH /admin/products/{id}": {
+      "operationId": "adminUpdateProduct",
+      "statuses": [
+        "200",
+        "401",
+        "403",
+        "404",
+        "500"
+      ],
+      "responseProperties": {
+        "200": [
+          "data",
+          "meta"
+        ]
+      }
+    },
+    "POST /admin/products/{id}/download-files": {
+      "operationId": "adminCreateDownloadFile",
+      "statuses": [
+        "201",
+        "400",
+        "401",
+        "403",
+        "404",
+        "500"
+      ],
+      "responseProperties": {
+        "201": [
+          "data",
+          "meta"
+        ]
+      }
+    },
+    "POST /webhooks/payments": {
+      "operationId": "receivePaymentWebhook",
+      "statuses": [
+        "200",
+        "401",
+        "500"
+      ],
+      "responseProperties": {
+        "200": [
+          "data",
+          "meta"
+        ]
+      }
+    },
+    "GET /prescriptions/queue": {
+      "operationId": "listPrescriptionQueue",
+      "statuses": [
+        "200",
+        "401",
+        "403",
+        "500"
+      ],
+      "responseProperties": {
+        "200": [
+          "data",
+          "meta"
+        ]
+      }
+    },
+    "GET /prescriptions/{id}": {
+      "operationId": "getPrescriptionRequest",
+      "statuses": [
+        "200",
+        "401",
+        "403",
+        "404",
+        "500"
+      ],
+      "responseProperties": {
+        "200": [
+          "data",
+          "meta"
+        ]
+      }
+    },
+    "POST /prescriptions/{id}/approve": {
+      "operationId": "approvePrescription",
+      "statuses": [
+        "200",
+        "400",
+        "401",
+        "403",
+        "404",
+        "409",
+        "500"
+      ],
+      "responseProperties": {
+        "200": [
+          "data",
+          "meta"
+        ]
+      }
+    },
+    "POST /prescriptions/{id}/reject": {
+      "operationId": "rejectPrescription",
+      "statuses": [
+        "200",
+        "400",
+        "401",
+        "403",
+        "404",
+        "409",
+        "500"
+      ],
+      "responseProperties": {
+        "200": [
+          "data",
+          "meta"
+        ]
+      }
+    },
+    "POST /prescriptions/{id}/query": {
+      "operationId": "queryPrescription",
+      "statuses": [
+        "200",
+        "400",
+        "401",
+        "403",
+        "404",
+        "409",
+        "500"
+      ],
+      "responseProperties": {
+        "200": [
+          "data",
+          "meta"
+        ]
+      }
+    },
+    "GET /admin/ai/documents": {
+      "operationId": "listAiDocuments",
+      "statuses": [
+        "200",
+        "403",
+        "500"
+      ],
+      "responseProperties": {
+        "200": [
+          "data",
+          "meta"
+        ]
+      }
+    },
+    "POST /admin/ai/documents": {
+      "operationId": "ingestDocument",
+      "statuses": [
+        "201",
+        "400",
+        "403",
+        "409",
+        "500"
+      ],
+      "responseProperties": {
+        "201": [
+          "data",
+          "meta"
+        ]
+      }
+    },
+    "GET /admin/ai/documents/{documentId}": {
+      "operationId": "getDocument",
+      "statuses": [
+        "200",
+        "404",
+        "500"
+      ],
+      "responseProperties": {
+        "200": [
+          "data",
+          "meta"
+        ]
+      }
+    },
+    "PUT /admin/ai/documents/{documentId}": {
+      "operationId": "updateDocument",
+      "statuses": [
+        "200",
+        "404",
+        "500"
+      ],
+      "responseProperties": {
+        "200": [
+          "data",
+          "meta"
+        ]
+      }
+    },
+    "DELETE /admin/ai/documents/{documentId}": {
+      "operationId": "deleteDocument",
+      "statuses": [
+        "204",
+        "404",
+        "500"
+      ],
+      "responseProperties": {}
+    },
+    "POST /admin/ai/documents/{documentId}/approve": {
+      "operationId": "approveDocument",
+      "statuses": [
+        "200",
+        "404",
+        "409",
+        "500"
+      ],
+      "responseProperties": {
+        "200": [
+          "data",
+          "meta"
+        ]
+      }
+    },
+    "POST /admin/ai/documents/{documentId}/reindex": {
+      "operationId": "reindexDocument",
+      "statuses": [
+        "202",
+        "404",
+        "500"
+      ],
+      "responseProperties": {
+        "202": [
+          "data",
+          "meta"
+        ]
+      }
+    },
+    "POST /admin/ai/documents/{documentId}/archive": {
+      "operationId": "archiveDocument",
+      "statuses": [
+        "200",
+        "404",
+        "500"
+      ],
+      "responseProperties": {
+        "200": [
+          "data",
+          "meta"
+        ]
+      }
+    },
+    "POST /chat/session": {
+      "operationId": "createWebChatSession",
+      "statuses": [
+        "200",
+        "403",
+        "429",
+        "500"
+      ],
+      "responseProperties": {
+        "200": [
+          "data",
+          "meta"
+        ]
+      }
+    },
+    "POST /chat/session/mobile": {
+      "operationId": "createMobileChatSession",
+      "statuses": [
+        "200",
+        "403",
+        "429",
+        "500"
+      ],
+      "responseProperties": {
+        "200": [
+          "data",
+          "meta"
+        ]
+      }
+    },
+    "POST /chat/token/refresh": {
+      "operationId": "refreshMobileToken",
+      "statuses": [
+        "200",
+        "401",
+        "500"
+      ],
+      "responseProperties": {
+        "200": [
+          "data",
+          "meta"
+        ]
+      }
+    },
+    "GET /chat/messages": {
+      "operationId": "getChatMessages",
+      "statuses": [
+        "200",
+        "401",
+        "500"
+      ],
+      "responseProperties": {
+        "200": [
+          "data",
+          "meta"
+        ]
+      }
+    },
+    "POST /webhooks/telegram": {
+      "operationId": "telegramWebhook",
+      "statuses": [
+        "200",
+        "401",
+        "500"
+      ],
+      "responseProperties": {
+        "200": [
+          "data",
+          "meta"
+        ]
+      }
+    },
+    "GET /admin/audit-log": {
+      "operationId": "listAuditLog",
+      "statuses": [
+        "200",
+        "400",
+        "401",
+        "403",
+        "500"
+      ],
+      "responseProperties": {
+        "200": [
+          "data",
+          "meta"
+        ]
+      }
+    }
+  }
+}

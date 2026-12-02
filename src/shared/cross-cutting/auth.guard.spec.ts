@@ -47,6 +47,11 @@ const config = {
     bookingUrl: 'https://calendly.com/ezeonyekachukwu97/30min',
   },
   trustProxy: false,
+  jobs: { enabled: false, pollMs: 0, batchSize: 10, maxAttempts: 5 },
+  metrics: { enabled: false },
+  cache: { ttlSeconds: 60, maxEntries: 100 },
+  auditMaxDiffBytes: 8192,
+  idempotencyRetentionHours: 24,
 };
 
 function httpContext(req: unknown): ExecutionContext {

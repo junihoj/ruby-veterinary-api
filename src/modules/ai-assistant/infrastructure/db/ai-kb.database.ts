@@ -36,6 +36,30 @@ export class AiKbDatabase implements OnModuleDestroy {
     return this.pool !== null;
   }
 
+  async health(): Promise<{
+    status: 'up' | 'down';
+    configured: boolean;
+    message?: string;
+  }> {
+    if (!this.pool) {
+      return {
+        status: 'up',
+        configured: false,
+        message: 'AI_KB_DATABASE_URL is not configured.',
+      };
+    }
+    try {
+      await this.pool.query('SELECT 1');
+      return { status: 'up', configured: true };
+    } catch (error) {
+      return {
+        status: 'down',
+        configured: true,
+        message: error instanceof Error ? error.message : 'AI KB probe failed.',
+      };
+    }
+  }
+
   async onModuleDestroy(): Promise<void> {
     await this.pool?.end();
   }

@@ -86,6 +86,7 @@ describe('AcceptIntakeSubmissionHandler (Flow 2)', () => {
   const revertStatus = jest.fn() as jest.MockedFunction<
     IntakeSubmissionRepository['revertStatus']
   >;
+  const markAccepted = jest.fn().mockResolvedValue(undefined);
   const fileIntake = jest.fn() as jest.MockedFunction<
     ClientRecordsFacadePort['fileIntake']
   >;
@@ -101,9 +102,11 @@ describe('AcceptIntakeSubmissionHandler (Flow 2)', () => {
         findById,
         claimAcceptance,
         revertStatus,
+        markAccepted,
       } as unknown as IntakeSubmissionRepository,
       { fileIntake } as unknown as ClientRecordsFacadePort,
       { publish } as unknown as IntegrationEventPublisher,
+      { run: (work: (tx: never) => unknown) => work({} as never) } as never,
     );
   });
 

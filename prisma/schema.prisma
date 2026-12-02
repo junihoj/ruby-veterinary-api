@@ -1430,5 +1430,42 @@ model IdempotencyKey {
   @@schema("operations")
 }
 
+/// operations.outbox_events - transactional outbox (M8). Business writes and
+/// event rows commit atomically; the dispatcher delivers with at-least-once
+/// semantics and consumers dedupe by event id.
+model OutboxEvent {
+  id            String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  eventName     String    @map("event_name") @db.Text
+  aggregateType String    @map("aggregate_type") @db.Text
+  aggregateId   String?   @map("aggregate_id") @db.Text
+  payload       Json
+  occurredAt    DateTime  @map("occurred_at") @db.Timestamptz
+  availableAt   DateTime  @default(now()) @map("available_at") @db.Timestamptz
+  status        String    @default("pending") @db.Text // pending | processing | processed | dead
+  attempts      Int       @default(0)
+  lastError     String?   @map("last_error") @db.Text
+  processedAt   DateTime? @map("processed_at") @db.Timestamptz
+  createdAt     DateTime  @default(now()) @map("created_at") @db.Timestamptz
+
+  @@index([status, availableAt], map: "ix_outbox_status_available")
+  @@index([eventName, occurredAt], map: "ix_outbox_event_time")
+  @@index([aggregateType, aggregateId], map: "ix_outbox_aggregate")
+  @@map("outbox_events")
+  @@schema("operations")
+}
+
+/// operations.event_consumptions - per-handler dedupe guard (M8).
+model EventConsumption {
+  id        String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  eventId   String   @map("event_id") @db.Uuid
+  consumer  String   @db.Text
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz
+
+  @@unique([eventId, consumer], map: "uq_event_consumption")
+  @@index([consumer, createdAt], map: "ix_event_consumption_consumer")
+  @@map("event_consumptions")
+  @@schema("operations")
+}
+
 // operations.dashboard_snapshots is deferred (no table) per data-model/operations.md;
 // creation requires an ADR touch in dashboard docs first.

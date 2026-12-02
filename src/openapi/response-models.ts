@@ -1,0 +1,1735 @@
+import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
+
+/**
+ * OpenAPI response models (M8).
+ *
+ * Runtime handlers return plain application DTOs; these classes exist purely
+ * to give Swagger a stable, named schema for every operation. The operation
+ * contract map in `operation-contracts.ts` binds each operationId to one of
+ * these models, so a missing route cannot silently ship without a response
+ * schema.
+ */
+
+export class PaginationMetaResponse {
+  @ApiPropertyOptional()
+  limit?: number;
+
+  @ApiPropertyOptional({ nullable: true })
+  cursor?: string | null;
+
+  @ApiPropertyOptional()
+  hasMore?: boolean;
+
+  @ApiPropertyOptional()
+  total?: number;
+}
+
+export class ResponseMetaResponse {
+  @ApiProperty()
+  requestId: string;
+
+  @ApiProperty()
+  timestamp: string;
+
+  @ApiPropertyOptional({ type: () => PaginationMetaResponse })
+  pagination?: PaginationMetaResponse;
+}
+
+export class ErrorDetailResponse {
+  @ApiPropertyOptional()
+  field?: string;
+
+  @ApiProperty()
+  issue: string;
+}
+
+export class ErrorBodyResponse {
+  @ApiProperty()
+  code: string;
+
+  @ApiProperty()
+  message: string;
+
+  @ApiPropertyOptional({ type: () => [ErrorDetailResponse] })
+  details?: ErrorDetailResponse[];
+
+  @ApiProperty()
+  requestId: string;
+}
+
+export class ErrorEnvelopeResponse {
+  @ApiProperty({ type: () => ErrorBodyResponse })
+  error: ErrorBodyResponse;
+}
+
+// ---------------------------------------------------------------------------
+// Identity
+// ---------------------------------------------------------------------------
+
+export class AuthUserResponse {
+  @ApiProperty()
+  id: string;
+
+  @ApiProperty()
+  email: string;
+
+  @ApiProperty({ nullable: true })
+  displayName: string | null;
+
+  @ApiProperty({ enum: ['client', 'staff'] })
+  kind: 'client' | 'staff';
+
+  @ApiProperty({ type: [String] })
+  roles: string[];
+}
+
+export class TokenPairResponse {
+  @ApiProperty()
+  accessToken: string;
+
+  @ApiProperty()
+  refreshToken: string;
+
+  @ApiProperty({ enum: ['Bearer'] })
+  tokenType: 'Bearer';
+
+  @ApiProperty()
+  expiresIn: number;
+}
+
+export class AuthTokensResponse {
+  @ApiProperty({ type: () => TokenPairResponse })
+  tokens: TokenPairResponse;
+
+  @ApiProperty({ type: () => AuthUserResponse })
+  user: AuthUserResponse;
+}
+
+// ---------------------------------------------------------------------------
+// Health
+// ---------------------------------------------------------------------------
+
+export class HealthLiveResponse {
+  @ApiProperty({ enum: ['ok'] })
+  status: 'ok';
+}
+
+export class HealthIndicatorResponse {
+  @ApiProperty({ enum: ['up', 'down'] })
+  status: 'up' | 'down';
+
+  @ApiPropertyOptional()
+  message?: string;
+
+  @ApiPropertyOptional()
+  configured?: boolean;
+}
+
+export class HealthReadyResponse {
+  @ApiProperty({ enum: ['ok', 'error', 'shutting_down'] })
+  status: 'ok' | 'error' | 'shutting_down';
+
+  @ApiPropertyOptional({ type: () => Object })
+  info?: Record<string, unknown>;
+
+  @ApiPropertyOptional({ type: () => Object })
+  error?: Record<string, unknown>;
+
+  @ApiPropertyOptional({ type: () => Object })
+  details?: Record<string, unknown>;
+}
+
+// ---------------------------------------------------------------------------
+// AI documents
+// ---------------------------------------------------------------------------
+
+export class AiFindingResponse {
+  @ApiProperty()
+  id: string;
+
+  @ApiProperty()
+  rule: string;
+
+  @ApiProperty({ nullable: true })
+  excerpt: string | null;
+
+  @ApiProperty()
+  severity: string;
+}
+
+export class AiDocumentSummaryResponse {
+  @ApiProperty()
+  id: string;
+
+  @ApiProperty()
+  title: string;
+
+  @ApiProperty()
+  category: string;
+
+  @ApiProperty({ nullable: true })
+  source: string | null;
+
+  @ApiProperty()
+  status: string;
+
+  @ApiProperty({ nullable: true })
+  effectiveDate: string | null;
+
+  @ApiProperty()
+  version: number;
+
+  @ApiProperty()
+  chunkCount: number;
+
+  @ApiProperty({ type: () => [AiFindingResponse] })
+  findings: AiFindingResponse[];
+
+  @ApiProperty()
+  createdAt: string;
+
+  @ApiProperty()
+  updatedAt: string;
+}
+
+export class AiDocumentPageResponse {
+  @ApiProperty({ type: () => [AiDocumentSummaryResponse] })
+  items: AiDocumentSummaryResponse[];
+
+  @ApiProperty({ nullable: true })
+  cursor: string | null;
+
+  @ApiProperty()
+  hasMore: boolean;
+}
+
+// ---------------------------------------------------------------------------
+// Care coordination / intake
+// ---------------------------------------------------------------------------
+
+export class AppointmentRequestResponse {
+  @ApiProperty()
+  id: string;
+
+  @ApiProperty({ nullable: true })
+  userId: string | null;
+
+  @ApiProperty()
+  contactName: string;
+
+  @ApiProperty()
+  contactPhone: string;
+
+  @ApiProperty()
+  contactEmail: string;
+
+  @ApiProperty()
+  petName: string;
+
+  @ApiPropertyOptional()
+  petSpecies?: string;
+
+  @ApiProperty()
+  reason: string;
+
+  @ApiPropertyOptional()
+  preferredWindowStart?: string;
+
+  @ApiPropertyOptional()
+  preferredWindowEnd?: string;
+
+  @ApiProperty()
+  urgency: string;
+
+  @ApiProperty()
+  status: string;
+
+  @ApiProperty()
+  createdAt: string;
+
+  @ApiProperty()
+  updatedAt: string;
+}
+
+export class IntakeSubmissionResponse {
+  @ApiProperty()
+  id: string;
+
+  @ApiProperty({ nullable: true })
+  userId: string | null;
+
+  @ApiProperty()
+  contactName: string;
+
+  @ApiProperty()
+  contactPhone: string;
+
+  @ApiProperty()
+  contactEmail: string;
+
+  @ApiPropertyOptional()
+  addressLine1?: string;
+
+  @ApiPropertyOptional()
+  addressLine2?: string;
+
+  @ApiPropertyOptional()
+  city?: string;
+
+  @ApiPropertyOptional()
+  postalCode?: string;
+
+  @ApiPropertyOptional()
+  country?: string;
+
+  @ApiProperty()
+  existingClient: boolean;
+
+  @ApiPropertyOptional()
+  preferredVetUserId?: string;
+
+  @ApiPropertyOptional()
+  notes?: string;
+
+  @ApiProperty()
+  status: string;
+
+  @ApiProperty({ type: [String] })
+  uploadIds: string[];
+
+  @ApiProperty()
+  createdAt: string;
+
+  @ApiProperty()
+  updatedAt: string;
+}
+
+export class HistoryUploadResponse {
+  @ApiProperty()
+  id: string;
+
+  @ApiProperty({ nullable: true })
+  appointmentRequestId: string | null;
+
+  @ApiProperty({ nullable: true })
+  intakeSubmissionId: string | null;
+
+  @ApiPropertyOptional()
+  fileName?: string;
+
+  @ApiProperty()
+  mimeType: string;
+
+  @ApiProperty()
+  byteSize: number;
+
+  @ApiProperty({ nullable: true })
+  uploadedByUserId: string | null;
+
+  @ApiProperty()
+  status: string;
+
+  @ApiProperty({ nullable: true })
+  rejectionReason: string | null;
+
+  @ApiProperty()
+  createdAt: string;
+}
+
+export class CarePetSummaryResponse {
+  @ApiProperty()
+  id: string;
+
+  @ApiProperty()
+  name: string;
+
+  @ApiProperty()
+  species: string;
+
+  @ApiPropertyOptional()
+  breed?: string;
+
+  @ApiProperty()
+  status: string;
+}
+
+export class CreateAppointmentRequestResultResponse {
+  @ApiProperty()
+  appointmentRequestId: string;
+
+  @ApiProperty()
+  status: string;
+}
+
+export class CreateIntakeSubmissionResultResponse {
+  @ApiProperty()
+  intakeSubmissionId: string;
+
+  @ApiProperty()
+  status: string;
+}
+
+export class IntakeStatusResponse {
+  @ApiProperty()
+  id: string;
+
+  @ApiProperty()
+  status: string;
+}
+
+export class SignUploadResultResponse {
+  @ApiProperty({ nullable: true })
+  uploadId: string | null;
+
+  @ApiProperty()
+  objectKey: string;
+
+  @ApiProperty()
+  uploadUrl: string;
+
+  @ApiProperty({ enum: ['PUT'] })
+  method: 'PUT';
+
+  @ApiProperty({ type: () => Object })
+  headers: Record<string, string>;
+
+  @ApiProperty()
+  expiresAt: string;
+}
+
+export class UploadUrlResponse {
+  @ApiProperty()
+  url: string;
+
+  @ApiProperty()
+  expiresIn: number;
+
+  @ApiPropertyOptional()
+  fileName?: string;
+
+  @ApiProperty()
+  mimeType: string;
+
+  @ApiProperty()
+  byteSize: number;
+}
+
+export class AcceptIntakeResultResponse {
+  @ApiProperty({ enum: ['accepted'] })
+  status: 'accepted';
+
+  @ApiProperty()
+  clientId: string;
+
+  @ApiProperty({ type: () => [CarePetSummaryResponse] })
+  pets: CarePetSummaryResponse[];
+}
+
+// ---------------------------------------------------------------------------
+// Chat
+// ---------------------------------------------------------------------------
+
+export class ChatWebSessionResponse {
+  @ApiProperty()
+  sessionId: string;
+
+  @ApiProperty()
+  seq: number;
+
+  @ApiProperty()
+  expiresAt: string;
+}
+
+export class ChatMobileSessionResponse {
+  @ApiProperty()
+  sessionId: string;
+
+  @ApiProperty()
+  sessionToken: string;
+
+  @ApiProperty()
+  accessToken: string;
+
+  @ApiProperty()
+  refreshToken: string;
+
+  @ApiProperty()
+  expiresIn: number;
+}
+
+export class ChatRefreshResponse {
+  @ApiProperty()
+  accessToken: string;
+
+  @ApiProperty()
+  refreshToken: string;
+
+  @ApiProperty()
+  expiresIn: number;
+}
+
+export class ChatMessageResponse {
+  @ApiProperty()
+  id: string;
+
+  @ApiProperty()
+  seq: number;
+
+  @ApiProperty()
+  direction: string;
+
+  @ApiProperty()
+  senderType: string;
+
+  @ApiProperty()
+  body: string;
+
+  @ApiProperty()
+  frameType: string;
+
+  @ApiPropertyOptional({ type: [Object], nullable: true })
+  citations: unknown[] | null;
+
+  @ApiProperty()
+  createdAt: string;
+}
+
+export class ChatMessagesResponse {
+  @ApiProperty({ type: () => [ChatMessageResponse] })
+  messages: ChatMessageResponse[];
+}
+
+export class TelegramAckResponse {
+  @ApiProperty({ enum: [true] })
+  ok: true;
+}
+
+// ---------------------------------------------------------------------------
+// Client & patient records
+// ---------------------------------------------------------------------------
+
+export class ClientResponse {
+  @ApiProperty()
+  id: string;
+
+  @ApiProperty({ nullable: true })
+  userId: string | null;
+
+  @ApiProperty()
+  displayName: string;
+
+  @ApiPropertyOptional()
+  email?: string;
+
+  @ApiProperty()
+  phone: string;
+
+  @ApiPropertyOptional()
+  addressLine1?: string;
+
+  @ApiPropertyOptional()
+  addressLine2?: string;
+
+  @ApiPropertyOptional()
+  city?: string;
+
+  @ApiPropertyOptional()
+  postalCode?: string;
+
+  @ApiPropertyOptional()
+  country?: string;
+
+  @ApiProperty()
+  preferredContact: string;
+
+  @ApiProperty()
+  source: string;
+
+  @ApiProperty()
+  status: string;
+
+  @ApiProperty()
+  createdAt: string;
+
+  @ApiProperty()
+  updatedAt: string;
+}
+
+export class ClientDetailResponse extends ClientResponse {
+  @ApiProperty({ type: () => [PetResponse] })
+  pets: PetResponse[];
+}
+
+export class PetResponse {
+  @ApiProperty()
+  id: string;
+
+  @ApiProperty()
+  clientId: string;
+
+  @ApiProperty()
+  name: string;
+
+  @ApiProperty()
+  species: string;
+
+  @ApiPropertyOptional()
+  breed?: string;
+
+  @ApiPropertyOptional()
+  sex?: string;
+
+  @ApiPropertyOptional()
+  neutered?: boolean;
+
+  @ApiPropertyOptional()
+  dateOfBirth?: string;
+
+  @ApiPropertyOptional()
+  weightKg?: number;
+
+  @ApiPropertyOptional()
+  microchipId?: string;
+
+  @ApiPropertyOptional()
+  notes?: string;
+
+  @ApiProperty()
+  status: string;
+
+  @ApiProperty()
+  createdAt: string;
+
+  @ApiProperty()
+  updatedAt: string;
+}
+
+export class OwnerPetSummaryResponse {
+  @ApiProperty()
+  id: string;
+
+  @ApiProperty()
+  name: string;
+
+  @ApiProperty()
+  species: string;
+
+  @ApiPropertyOptional()
+  breed?: string;
+
+  @ApiProperty()
+  status: string;
+}
+
+export class MedicalHistoryRecordResponse {
+  @ApiProperty()
+  id: string;
+
+  @ApiProperty()
+  petId: string;
+
+  @ApiProperty()
+  title: string;
+
+  @ApiProperty()
+  mimeType: string;
+
+  @ApiProperty()
+  byteSize: number;
+
+  @ApiProperty()
+  source: string;
+
+  @ApiProperty({ nullable: true })
+  uploadedByUserId: string | null;
+
+  @ApiPropertyOptional()
+  visitDate?: string;
+
+  @ApiPropertyOptional()
+  summary?: string;
+
+  @ApiProperty()
+  createdAt: string;
+}
+
+export class MedicalHistoryRecordUploadResponse extends MedicalHistoryRecordResponse {
+  @ApiProperty()
+  objectKey: string;
+
+  @ApiProperty()
+  uploadUrl: string;
+
+  @ApiProperty()
+  uploadExpiresIn: number;
+}
+
+export class PrimaryVeterinarianLinkResponse {
+  @ApiProperty()
+  veterinarianUserId: string;
+
+  @ApiProperty()
+  effectiveFrom: string;
+
+  @ApiProperty({ nullable: true })
+  effectiveTo: string | null;
+}
+
+// ---------------------------------------------------------------------------
+// Clinic content
+// ---------------------------------------------------------------------------
+
+export class ClinicStandardHoursResponse {
+  @ApiProperty()
+  weekday: number;
+
+  @ApiProperty({ nullable: true })
+  opensAt: string | null;
+
+  @ApiProperty({ nullable: true })
+  closesAt: string | null;
+
+  @ApiProperty()
+  closed: boolean;
+}
+
+export class ClinicHolidayHoursResponse {
+  @ApiProperty()
+  date: string;
+
+  @ApiProperty({ nullable: true })
+  opensAt: string | null;
+
+  @ApiProperty({ nullable: true })
+  closesAt: string | null;
+
+  @ApiProperty()
+  closed: boolean;
+}
+
+export class ClinicHoursResponse {
+  @ApiProperty()
+  timezone: string;
+
+  @ApiProperty()
+  openNow: boolean;
+
+  @ApiProperty({ type: () => [ClinicStandardHoursResponse] })
+  standard: ClinicStandardHoursResponse[];
+
+  @ApiProperty({ type: () => [ClinicHolidayHoursResponse] })
+  holidays: ClinicHolidayHoursResponse[];
+}
+
+export class ClinicAddressResponse {
+  @ApiProperty()
+  line1: string;
+
+  @ApiProperty({ nullable: true })
+  line2: string | null;
+
+  @ApiProperty()
+  city: string;
+
+  @ApiProperty({ nullable: true })
+  region: string | null;
+
+  @ApiProperty({ nullable: true })
+  postalCode: string | null;
+
+  @ApiProperty()
+  country: string;
+}
+
+export class ClinicContactResponse {
+  @ApiProperty()
+  name: string;
+
+  @ApiProperty({ type: () => ClinicAddressResponse })
+  address: ClinicAddressResponse;
+
+  @ApiProperty()
+  mainPhone: string;
+
+  @ApiProperty()
+  emergencyPhone: string;
+
+  @ApiProperty({ nullable: true })
+  whatsappDisplay: string | null;
+}
+
+export class ServiceSummaryResponse {
+  @ApiProperty()
+  id: string;
+
+  @ApiProperty()
+  name: string;
+
+  @ApiProperty()
+  slug: string;
+
+  @ApiProperty()
+  summary: string;
+
+  @ApiProperty({ nullable: true })
+  baselinePrice: string | null;
+
+  @ApiProperty({ nullable: true })
+  currency: string | null;
+
+  @ApiProperty()
+  category: string;
+
+  @ApiProperty()
+  featured: boolean;
+}
+
+export class ServiceDetailResponse extends ServiceSummaryResponse {
+  @ApiProperty({ nullable: true })
+  descriptionMd: string | null;
+
+  @ApiProperty()
+  requiresAppointment: boolean;
+}
+
+export class StaffProfileResponse {
+  @ApiProperty()
+  id: string;
+
+  @ApiProperty()
+  displayName: string;
+
+  @ApiProperty()
+  title: string;
+
+  @ApiProperty({ type: [String] })
+  credentials: string[];
+
+  @ApiProperty({ type: [String] })
+  accreditations: string[];
+
+  @ApiProperty({ nullable: true })
+  bioMd: string | null;
+
+  @ApiProperty({ nullable: true })
+  photoUrl: string | null;
+
+  @ApiProperty({ type: [String] })
+  specialisms: string[];
+}
+
+export class ClinicDocumentSummaryResponse {
+  @ApiProperty()
+  id: string;
+
+  @ApiProperty()
+  title: string;
+
+  @ApiProperty()
+  slug: string;
+
+  @ApiProperty({ nullable: true })
+  description: string | null;
+
+  @ApiProperty()
+  mimeType: string;
+
+  @ApiProperty()
+  byteSize: number;
+}
+
+export class ClinicDocumentDownloadResponse {
+  @ApiProperty()
+  downloadUrl: string;
+
+  @ApiProperty()
+  expiresAt: string;
+}
+
+// ---------------------------------------------------------------------------
+// Commerce
+// ---------------------------------------------------------------------------
+
+export class ShippingAddressResponse {
+  @ApiProperty()
+  line1: string;
+
+  @ApiPropertyOptional({ nullable: true })
+  line2?: string | null;
+
+  @ApiProperty()
+  city: string;
+
+  @ApiPropertyOptional({ nullable: true })
+  region?: string | null;
+
+  @ApiPropertyOptional({ nullable: true })
+  postalCode?: string | null;
+
+  @ApiProperty()
+  country: string;
+}
+
+export class ProductCategoryRefResponse {
+  @ApiProperty()
+  id: string;
+
+  @ApiProperty()
+  name: string;
+
+  @ApiProperty()
+  slug: string;
+}
+
+export class ProductVariantResponse {
+  @ApiProperty()
+  id: string;
+
+  @ApiProperty()
+  name: string;
+
+  @ApiProperty()
+  sku: string;
+
+  @ApiProperty()
+  price: string;
+
+  @ApiProperty({ nullable: true })
+  compareAtPrice: string | null;
+
+  @ApiProperty()
+  currency: string;
+
+  @ApiProperty()
+  availableQuantity: number;
+
+  @ApiProperty()
+  stockReserved: number;
+
+  @ApiProperty()
+  isDefault: boolean;
+
+  @ApiProperty()
+  active: boolean;
+
+  @ApiProperty({ nullable: true })
+  weightGrams: number | null;
+}
+
+export class ProductFacetsResponse {
+  @ApiProperty({ type: [String] })
+  petTypes: string[];
+
+  @ApiProperty({ type: [String] })
+  lifeStages: string[];
+
+  @ApiProperty({ type: [String] })
+  conditions: string[];
+}
+
+export class ProductSummaryResponse {
+  @ApiProperty()
+  id: string;
+
+  @ApiProperty()
+  categoryId: string;
+
+  @ApiProperty()
+  name: string;
+
+  @ApiProperty()
+  slug: string;
+
+  @ApiProperty()
+  summary: string;
+
+  @ApiProperty()
+  productType: string;
+
+  @ApiProperty()
+  isVirtual: boolean;
+
+  @ApiProperty()
+  isDownloadable: boolean;
+
+  @ApiProperty()
+  requiresPrescription: boolean;
+
+  @ApiProperty()
+  featured: boolean;
+
+  @ApiProperty()
+  purchasable: boolean;
+
+  @ApiProperty({ nullable: true })
+  fromPrice: string | null;
+
+  @ApiProperty({ nullable: true })
+  currency: string | null;
+
+  @ApiProperty({ nullable: true })
+  externalUrl: string | null;
+
+  @ApiProperty({ nullable: true })
+  buttonText: string | null;
+
+  @ApiProperty({ type: () => ProductCategoryRefResponse })
+  category: ProductCategoryRefResponse;
+}
+
+export class ProductMemberResponse {
+  @ApiProperty()
+  productId: string;
+
+  @ApiProperty()
+  name: string;
+
+  @ApiProperty()
+  slug: string;
+
+  @ApiProperty()
+  summary: string;
+
+  @ApiProperty({ nullable: true })
+  fromPrice: string | null;
+
+  @ApiProperty()
+  sortOrder: number;
+}
+
+export class ProductSlotOptionResponse {
+  @ApiProperty()
+  id: string;
+
+  @ApiProperty()
+  productId: string;
+
+  @ApiProperty()
+  name: string;
+
+  @ApiProperty()
+  slug: string;
+
+  @ApiProperty({ nullable: true })
+  variantId: string | null;
+
+  @ApiProperty()
+  quantity: number;
+
+  @ApiProperty({ nullable: true })
+  priceOverride: string | null;
+}
+
+export class ProductSlotResponse {
+  @ApiProperty()
+  id: string;
+
+  @ApiProperty()
+  name: string;
+
+  @ApiProperty({ nullable: true })
+  description: string | null;
+
+  @ApiProperty()
+  position: number;
+
+  @ApiProperty()
+  minSelect: number;
+
+  @ApiProperty()
+  maxSelect: number;
+
+  @ApiProperty({ type: () => [ProductSlotOptionResponse] })
+  options: ProductSlotOptionResponse[];
+}
+
+export class ProductDetailResponse extends ProductSummaryResponse {
+  @ApiProperty({ nullable: true })
+  descriptionMd: string | null;
+
+  @ApiProperty()
+  requiresPetClaim: boolean;
+
+  @ApiProperty({ nullable: true })
+  pricingMode: string | null;
+
+  @ApiProperty()
+  published: boolean;
+
+  @ApiProperty({ type: () => ProductFacetsResponse })
+  facets: ProductFacetsResponse;
+
+  @ApiProperty({ type: () => [ProductVariantResponse] })
+  variants: ProductVariantResponse[];
+
+  @ApiProperty({ type: () => [ProductMemberResponse] })
+  members: ProductMemberResponse[];
+
+  @ApiProperty({ type: () => [ProductSlotResponse] })
+  slots: ProductSlotResponse[];
+}
+
+export class CartItemComponentResponse {
+  @ApiProperty()
+  slotId: string;
+
+  @ApiProperty()
+  productId: string;
+
+  @ApiProperty()
+  variantId: string;
+
+  @ApiProperty()
+  quantity: number;
+}
+
+export class CartItemResponse {
+  @ApiProperty()
+  id: string;
+
+  @ApiProperty()
+  productId: string;
+
+  @ApiProperty({ nullable: true })
+  variantId: string | null;
+
+  @ApiProperty()
+  name: string;
+
+  @ApiProperty()
+  slug: string;
+
+  @ApiProperty({ nullable: true })
+  variantName: string | null;
+
+  @ApiProperty()
+  productType: string;
+
+  @ApiProperty()
+  requiresPrescription: boolean;
+
+  @ApiProperty()
+  quantity: number;
+
+  @ApiProperty()
+  unitPrice: string;
+
+  @ApiProperty()
+  lineTotal: string;
+
+  @ApiProperty()
+  currency: string;
+
+  @ApiProperty({ nullable: true })
+  petId: string | null;
+
+  @ApiProperty()
+  addedAt: string;
+
+  @ApiProperty({ type: () => [CartItemComponentResponse] })
+  components: CartItemComponentResponse[];
+}
+
+export class CartResponse {
+  @ApiProperty({ nullable: true })
+  id: string | null;
+
+  @ApiProperty()
+  status: string;
+
+  @ApiProperty()
+  itemCount: number;
+
+  @ApiProperty()
+  subtotal: string;
+
+  @ApiProperty()
+  currency: string;
+
+  @ApiProperty({ type: () => [CartItemResponse] })
+  items: CartItemResponse[];
+}
+
+export class QuoteLineResponse {
+  @ApiProperty({ nullable: true })
+  variantId: string | null;
+
+  @ApiProperty()
+  quantity: number;
+
+  @ApiProperty()
+  unitPrice: string;
+
+  @ApiProperty()
+  lineTotal: string;
+}
+
+export class QuoteResponse {
+  @ApiProperty()
+  fulfilmentMethod: string;
+
+  @ApiProperty()
+  currency: string;
+
+  @ApiProperty()
+  subtotal: string;
+
+  @ApiProperty()
+  taxTotal: string;
+
+  @ApiProperty()
+  shippingTotal: string;
+
+  @ApiProperty()
+  grandTotal: string;
+
+  @ApiProperty({ type: () => [QuoteLineResponse] })
+  lines: QuoteLineResponse[];
+}
+
+export class OrderItemResponse {
+  @ApiProperty()
+  id: string;
+
+  @ApiProperty()
+  productId: string;
+
+  @ApiProperty({ nullable: true })
+  variantId: string | null;
+
+  @ApiProperty()
+  name: string;
+
+  @ApiProperty()
+  quantity: number;
+
+  @ApiProperty()
+  unitPrice: string;
+
+  @ApiProperty()
+  lineTotal: string;
+
+  @ApiProperty({ nullable: true })
+  petId: string | null;
+
+  @ApiProperty({ type: () => [CartItemComponentResponse] })
+  components: CartItemComponentResponse[];
+}
+
+export class OrderDownloadGrantResponse {
+  @ApiProperty()
+  id: string;
+
+  @ApiProperty()
+  productId: string;
+
+  @ApiProperty()
+  downloadsUsed: number;
+
+  @ApiProperty({ nullable: true })
+  maxDownloads: number | null;
+
+  @ApiProperty({ nullable: true })
+  expiresAt: string | null;
+
+  @ApiProperty()
+  revoked: boolean;
+}
+
+export class FulfilmentResponse {
+  @ApiProperty()
+  id: string;
+
+  @ApiProperty()
+  method: string;
+
+  @ApiProperty()
+  status: string;
+
+  @ApiProperty({ nullable: true })
+  carrier: string | null;
+
+  @ApiProperty({ nullable: true })
+  trackingNumber: string | null;
+
+  @ApiProperty({ nullable: true })
+  pickupCode: string | null;
+
+  @ApiProperty({ nullable: true })
+  estimatedReadyAt: string | null;
+
+  @ApiProperty({ nullable: true })
+  completedAt: string | null;
+}
+
+export class PaymentResponse {
+  @ApiProperty()
+  id: string;
+
+  @ApiProperty()
+  gateway: string;
+
+  @ApiProperty()
+  status: string;
+
+  @ApiProperty()
+  amount: string;
+
+  @ApiProperty()
+  currency: string;
+
+  @ApiProperty({ nullable: true })
+  gatewayPaymentRef: string | null;
+
+  @ApiProperty({ nullable: true })
+  failureCode: string | null;
+
+  @ApiProperty({ nullable: true })
+  capturedAt: string | null;
+}
+
+export class OrderResponse {
+  @ApiProperty()
+  id: string;
+
+  @ApiProperty()
+  status: string;
+
+  @ApiProperty()
+  currency: string;
+
+  @ApiProperty()
+  subtotal: string;
+
+  @ApiProperty()
+  taxTotal: string;
+
+  @ApiProperty()
+  shippingTotal: string;
+
+  @ApiProperty()
+  grandTotal: string;
+
+  @ApiProperty()
+  fulfilmentMethod: string;
+
+  @ApiPropertyOptional({
+    type: () => ShippingAddressResponse,
+    nullable: true,
+  })
+  shippingAddress: ShippingAddressResponse | null;
+
+  @ApiProperty({ nullable: true })
+  prescriptionStatus: string | null;
+
+  @ApiProperty()
+  placedAt: string;
+
+  @ApiProperty()
+  updatedAt: string;
+
+  @ApiProperty({ type: () => [OrderItemResponse] })
+  items: OrderItemResponse[];
+
+  @ApiPropertyOptional({ type: () => FulfilmentResponse, nullable: true })
+  fulfilment: FulfilmentResponse | null;
+
+  @ApiPropertyOptional({ type: () => PaymentResponse, nullable: true })
+  payment: PaymentResponse | null;
+
+  @ApiProperty({ type: () => [OrderDownloadGrantResponse] })
+  downloads: OrderDownloadGrantResponse[];
+}
+
+export class PaymentWebhookAckResponse {
+  @ApiProperty()
+  received: boolean;
+
+  @ApiProperty()
+  duplicate: boolean;
+
+  @ApiPropertyOptional()
+  ignored?: boolean;
+}
+
+export class DownloadFileGrantResponse {
+  @ApiProperty()
+  grantId: string;
+
+  @ApiProperty()
+  fileName: string;
+
+  @ApiProperty()
+  fileSizeBytes: number;
+
+  @ApiProperty()
+  mimeType: string;
+
+  @ApiProperty()
+  downloadsUsed: number;
+
+  @ApiProperty({ nullable: true })
+  maxDownloads: number | null;
+
+  @ApiProperty({ nullable: true })
+  remainingDownloads: number | null;
+
+  @ApiProperty({ nullable: true })
+  expiresAt: string | null;
+
+  @ApiProperty()
+  revoked: boolean;
+}
+
+export class DownloadUrlResponse {
+  @ApiProperty()
+  grantId: string;
+
+  @ApiProperty()
+  fileName: string;
+
+  @ApiProperty()
+  url: string;
+
+  @ApiProperty()
+  expiresIn: number;
+}
+
+export class SubscriptionResponse {
+  @ApiProperty()
+  id: string;
+
+  @ApiProperty()
+  productId: string;
+
+  @ApiProperty()
+  productName: string;
+
+  @ApiProperty()
+  variantId: string;
+
+  @ApiProperty()
+  variantName: string;
+
+  @ApiProperty({ nullable: true })
+  petId: string | null;
+
+  @ApiProperty()
+  frequency: string;
+
+  @ApiProperty()
+  status: string;
+
+  @ApiProperty()
+  nextOrderAt: string;
+
+  @ApiProperty({ nullable: true })
+  cancelReason: string | null;
+
+  @ApiProperty()
+  createdAt: string;
+
+  @ApiProperty()
+  updatedAt: string;
+}
+
+export class DownloadFileUploadResponse {
+  @ApiProperty()
+  id: string;
+
+  @ApiProperty()
+  productId: string;
+
+  @ApiProperty()
+  fileName: string;
+
+  @ApiProperty()
+  objectKey: string;
+
+  @ApiProperty()
+  fileSizeBytes: number;
+
+  @ApiProperty()
+  mimeType: string;
+
+  @ApiProperty()
+  uploadUrl: string;
+
+  @ApiProperty()
+  uploadExpiresIn: number;
+}
+
+// ---------------------------------------------------------------------------
+// Pharmacy
+// ---------------------------------------------------------------------------
+
+export class PrescriptionDecisionResponse {
+  @ApiProperty()
+  id: string;
+
+  @ApiProperty()
+  prescriptionRequestId: string;
+
+  @ApiProperty({ enum: ['approve', 'reject', 'query'] })
+  decision: 'approve' | 'reject' | 'query';
+
+  @ApiProperty({ nullable: true })
+  reasonCode: string | null;
+
+  @ApiProperty({ nullable: true })
+  reasonText: string | null;
+
+  @ApiProperty()
+  decidedBy: string;
+
+  @ApiProperty()
+  decidedAt: string;
+}
+
+export class PrescriptionRequestResponse {
+  @ApiProperty()
+  id: string;
+
+  @ApiProperty()
+  orderId: string;
+
+  @ApiProperty({ type: [String] })
+  orderItemIds: string[];
+
+  @ApiProperty()
+  userId: string;
+
+  @ApiProperty()
+  petId: string;
+
+  @ApiProperty()
+  veterinarianUserId: string;
+
+  @ApiProperty({ enum: ['pending', 'approved', 'rejected', 'queried'] })
+  status: string;
+
+  @ApiProperty({ nullable: true })
+  ownerNote: string | null;
+
+  @ApiProperty()
+  requestedAt: string;
+
+  @ApiProperty({ nullable: true })
+  decidedAt: string | null;
+
+  @ApiProperty({ nullable: true })
+  decidedBy: string | null;
+
+  @ApiProperty()
+  createdAt: string;
+}
+
+export class PrescriptionQueueItemResponse extends PrescriptionRequestResponse {
+  @ApiPropertyOptional()
+  petName?: string;
+
+  @ApiPropertyOptional()
+  clientName?: string;
+}
+
+export class PrescriptionPetRefResponse {
+  @ApiProperty()
+  id: string;
+
+  @ApiProperty()
+  name: string;
+}
+
+export class PrescriptionClientRefResponse {
+  @ApiProperty()
+  id: string;
+
+  @ApiProperty()
+  displayName: string;
+}
+
+export class PrescriptionRequestDetailResponse extends PrescriptionRequestResponse {
+  @ApiProperty({ type: () => PrescriptionPetRefResponse })
+  pet: PrescriptionPetRefResponse;
+
+  @ApiPropertyOptional({ type: () => PrescriptionClientRefResponse })
+  client?: PrescriptionClientRefResponse;
+
+  @ApiProperty({ type: () => [PrescriptionDecisionResponse] })
+  decisions: PrescriptionDecisionResponse[];
+}
+
+// ---------------------------------------------------------------------------
+// Publishing
+// ---------------------------------------------------------------------------
+
+export class ArticleCategoryRefResponse {
+  @ApiProperty()
+  id: string;
+
+  @ApiProperty()
+  name: string;
+
+  @ApiProperty()
+  slug: string;
+}
+
+export class ArticleTagRefResponse {
+  @ApiProperty()
+  id: string;
+
+  @ApiProperty()
+  name: string;
+
+  @ApiProperty()
+  slug: string;
+}
+
+export class ArticleAuthorResponse {
+  @ApiProperty()
+  id: string;
+
+  @ApiProperty()
+  displayName: string;
+
+  @ApiProperty()
+  title: string;
+}
+
+export class ArticleSeoResponse {
+  @ApiProperty({ nullable: true })
+  metaTitle: string | null;
+
+  @ApiProperty({ nullable: true })
+  metaDescription: string | null;
+
+  @ApiProperty({ nullable: true })
+  canonicalPath: string | null;
+
+  @ApiProperty()
+  noIndex: boolean;
+}
+
+export class ArticleSummaryResponse {
+  @ApiProperty()
+  id: string;
+
+  @ApiProperty()
+  slug: string;
+
+  @ApiProperty()
+  title: string;
+
+  @ApiProperty({ nullable: true })
+  excerpt: string | null;
+
+  @ApiProperty({ nullable: true })
+  coverObjectKey: string | null;
+
+  @ApiProperty({ nullable: true })
+  coverUrl: string | null;
+
+  @ApiProperty()
+  status: string;
+
+  @ApiPropertyOptional({ type: () => ArticleCategoryRefResponse })
+  category: ArticleCategoryRefResponse | null;
+
+  @ApiProperty({ type: () => [ArticleTagRefResponse] })
+  tags: ArticleTagRefResponse[];
+
+  @ApiPropertyOptional({ type: () => ArticleAuthorResponse })
+  author: ArticleAuthorResponse | null;
+
+  @ApiProperty({ nullable: true })
+  publishedAt: string | null;
+
+  @ApiProperty()
+  createdAt: string;
+
+  @ApiProperty()
+  updatedAt: string;
+}
+
+export class ArticleDetailResponse extends ArticleSummaryResponse {
+  @ApiProperty()
+  bodyMd: string;
+
+  @ApiPropertyOptional({ type: () => ArticleSeoResponse })
+  seo: ArticleSeoResponse | null;
+
+  @ApiProperty({ type: () => [ArticleSummaryResponse] })
+  related: ArticleSummaryResponse[];
+}
+
+export class CategoryResponse {
+  @ApiProperty()
+  id: string;
+
+  @ApiProperty()
+  name: string;
+
+  @ApiProperty()
+  slug: string;
+
+  @ApiProperty({ nullable: true })
+  description: string | null;
+
+  @ApiProperty()
+  sortOrder: number;
+}
+
+export class TagResponse {
+  @ApiProperty()
+  id: string;
+
+  @ApiProperty()
+  name: string;
+
+  @ApiProperty()
+  slug: string;
+}
+
+export class NewsletterSubscriptionResponse {
+  @ApiProperty()
+  email: string;
+
+  @ApiProperty()
+  status: string;
+}
+
+// ---------------------------------------------------------------------------
+// Operations / observability
+// ---------------------------------------------------------------------------
+
+export class AuditLogEntryResponse {
+  @ApiProperty()
+  id: string;
+
+  @ApiProperty({ nullable: true })
+  actorUserId: string | null;
+
+  @ApiPropertyOptional({ type: [String] })
+  actorRoles?: string[];
+
+  @ApiProperty()
+  action: string;
+
+  @ApiProperty()
+  entityType: string;
+
+  @ApiProperty({ nullable: true })
+  entityId: string | null;
+
+  @ApiPropertyOptional({ nullable: true })
+  requestId?: string | null;
+
+  @ApiPropertyOptional({ nullable: true })
+  ipHash?: string | null;
+
+  @ApiPropertyOptional({ type: () => Object, nullable: true })
+  diff?: unknown;
+
+  @ApiProperty()
+  createdAt: string;
+}

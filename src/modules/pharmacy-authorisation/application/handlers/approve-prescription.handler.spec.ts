@@ -71,7 +71,10 @@ describe('pharmacy/ApprovePrescriptionHandler (M5)', () => {
         jest.fn() as jest.MockedFunction<
           PrescriptionRequestRepository['recordDecision']
         >
-      ).mockResolvedValue(true);
+      ).mockImplementation(async (_input, afterClaim) => {
+        await afterClaim?.({} as never);
+        return true;
+      });
     const requests = {
       findById,
       recordDecision,

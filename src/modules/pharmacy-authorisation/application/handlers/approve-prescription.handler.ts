@@ -24,8 +24,9 @@ export function requireVeterinarian(actor: DecisionActor): void {
  * POST /prescriptions/{id}/approve — the only release valve of an Rx order
  * (api-specification Pharmacy rules). Decision row + status + audit row in
  * one transaction (ADR-0012); a terminal or concurrently decided request
- * answers 409 STATE_CONFLICT. PrescriptionApproved is published post-commit
- * — commerce consumes it, never a direct order-status write.
+ * answers 409 STATE_CONFLICT. PrescriptionApproved is enqueued in the same
+ * transaction and delivered from the outbox — commerce consumes it, never a
+ * direct order-status write.
  */
 @CommandHandler(ApprovePrescriptionCommand)
 export class ApprovePrescriptionHandler implements ICommandHandler<ApprovePrescriptionCommand> {
@@ -43,41 +44,49 @@ export class ApprovePrescriptionHandler implements ICommandHandler<ApprovePrescr
     const row = await this.requests.findById(uuid);
     if (!row) throw notFound('Prescription request not found.');
 
-    const claimed = await this.requests.recordDecision({
-      requestId: uuid,
-      allowedFrom: ['pending', 'queried'],
-      to: 'approved',
-      decision: {
-        prescriptionRequestId: uuid,
-        decision: 'approve',
-        reasonCode: null,
-        reasonText: command.note,
-        decidedBy:
-          PrefixedId.tryAnyToUuid(command.actor.id) ?? command.actor.id,
-        decidedAt: new Date(),
+    const claimed = await this.requests.recordDecision(
+      {
+        requestId: uuid,
+        allowedFrom: ['pending', 'queried'],
+        to: 'approved',
+        decision: {
+          prescriptionRequestId: uuid,
+          decision: 'approve',
+          reasonCode: null,
+          reasonText: command.note,
+          decidedBy:
+            PrefixedId.tryAnyToUuid(command.actor.id) ?? command.actor.id,
+          decidedAt: new Date(),
+        },
+        audit: {
+          prescriptionRequestId: uuid,
+          actorUserId:
+            PrefixedId.tryAnyToUuid(command.actor.id) ?? command.actor.id,
+          action: 'decision_recorded',
+          detailJson: { decision: 'approve' },
+          requestId: command.requestId,
+        },
       },
-      audit: {
-        prescriptionRequestId: uuid,
-        actorUserId:
-          PrefixedId.tryAnyToUuid(command.actor.id) ?? command.actor.id,
-        action: 'decision_recorded',
-        detailJson: { decision: 'approve' },
-        requestId: command.requestId,
+      async (tx) => {
+        await this.events.publish(
+          new PrescriptionApproved({
+            prescriptionRequestId: PrefixedId.format(
+              'prescriptionRequest',
+              uuid,
+            ),
+            orderId: PrefixedId.format('order', row.orderId),
+            veterinarianUserId: command.actor.id,
+            note: command.note,
+          }),
+          tx,
+        );
       },
-    });
+    );
     if (!claimed) {
       throw stateConflict('This prescription request is already decided.');
     }
 
     const updated = await this.requests.findById(uuid);
-    this.events.publish(
-      new PrescriptionApproved({
-        prescriptionRequestId: PrefixedId.format('prescriptionRequest', uuid),
-        orderId: PrefixedId.format('order', row.orderId),
-        veterinarianUserId: command.actor.id,
-        note: command.note,
-      }),
-    );
     return toPrescriptionRequestDto(updated ?? row);
   }
 }

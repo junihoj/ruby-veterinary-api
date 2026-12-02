@@ -1,6 +1,7 @@
 import { CommandHandler, ICommandHandler } from '@nestjs/cqrs';
 import { PrefixedId } from '../../../../shared/kernel/domain/prefixed-id';
 import { IntegrationEventPublisher } from '../../../../shared/integration/integration-event-publisher';
+import { UnitOfWork } from '../../../../shared/kernel/unit-of-work';
 import { CreateIntakeSubmissionCommand } from '../commands/create-intake-submission.command';
 import { CreateIntakeSubmissionResultDto } from '../dto/care.responses.dto';
 import { IntakeSubmitted } from '../events/intake-submitted.event';
@@ -10,10 +11,10 @@ import { HistoryUploadRepository } from '../../infrastructure/repositories/histo
 import { IntakeSubmissionRepository } from '../../infrastructure/repositories/intake-submission.repository';
 
 /**
- * POST /clients/intake (Flow 1): files the submission and links its pending
+ * POST /clients/intake (Flow 1): files the submission, links its pending
  * history uploads (validated owner-side first: present, pending, unlinked,
- * and signed by this user). Post-commit it routes alerts and publishes
- * `IntakeSubmitted`.
+ * and signed by this user), and enqueues `IntakeSubmitted` in the same
+ * transaction. Post-commit it routes alerts.
  */
 @CommandHandler(CreateIntakeSubmissionCommand)
 export class CreateIntakeSubmissionHandler implements ICommandHandler<CreateIntakeSubmissionCommand> {
@@ -22,6 +23,7 @@ export class CreateIntakeSubmissionHandler implements ICommandHandler<CreateInta
     private readonly uploads: HistoryUploadRepository,
     private readonly alerts: FormAlertService,
     private readonly events: IntegrationEventPublisher,
+    private readonly uow: UnitOfWork,
   ) {}
 
   async execute(
@@ -70,25 +72,49 @@ export class CreateIntakeSubmissionHandler implements ICommandHandler<CreateInta
       }
     }
 
-    let row: Awaited<ReturnType<IntakeSubmissionRepository['create']>>;
+    let created: {
+      row: Awaited<ReturnType<IntakeSubmissionRepository['create']>>;
+      id: string;
+      uploadIdStrings: string[];
+    };
     try {
-      row = await this.submissions.create(
-        {
-          userId: command.userId,
-          contactName: command.input.contactName,
-          contactPhone: command.input.contactPhone,
-          contactEmail: command.input.contactEmail,
-          addressLine1: command.input.addressLine1 ?? null,
-          addressLine2: command.input.addressLine2 ?? null,
-          city: command.input.city ?? null,
-          postalCode: command.input.postalCode ?? null,
-          country: command.input.country ?? null,
-          existingClient: command.input.existingClient ?? false,
-          preferredVetUserId,
-          notes: command.input.notes ?? null,
-        },
-        uploadIds,
-      );
+      created = await this.uow.run(async (tx) => {
+        const row = await this.submissions.create(
+          {
+            userId: command.userId,
+            contactName: command.input.contactName,
+            contactPhone: command.input.contactPhone,
+            contactEmail: command.input.contactEmail,
+            addressLine1: command.input.addressLine1 ?? null,
+            addressLine2: command.input.addressLine2 ?? null,
+            city: command.input.city ?? null,
+            postalCode: command.input.postalCode ?? null,
+            country: command.input.country ?? null,
+            existingClient: command.input.existingClient ?? false,
+            preferredVetUserId,
+            notes: command.input.notes ?? null,
+          },
+          uploadIds,
+          tx,
+        );
+        const id = PrefixedId.format('intakeSubmission', row.id);
+        const uploadIdStrings = row.uploads.map((upload) =>
+          PrefixedId.format('historyUpload', upload.id),
+        );
+        await this.events.publish(
+          new IntakeSubmitted({
+            intakeSubmissionId: id,
+            contactName: row.contactName,
+            contactPhone: row.contactPhone,
+            contactEmail: row.contactEmail,
+            userId: row.userId,
+            existingClient: row.existingClient,
+            uploadIds: uploadIdStrings,
+          }),
+          tx,
+        );
+        return { row, id, uploadIdStrings };
+      });
     } catch (error) {
       // A concurrent submission claimed one of the uploads between our
       // validation and the linking transaction — same 400, no partial rows.
@@ -103,10 +129,7 @@ export class CreateIntakeSubmissionHandler implements ICommandHandler<CreateInta
       throw error;
     }
 
-    const id = PrefixedId.format('intakeSubmission', row.id);
-    const uploadIdStrings = row.uploads.map((upload) =>
-      PrefixedId.format('historyUpload', upload.id),
-    );
+    const { row, id, uploadIdStrings } = created;
 
     await this.alerts.raise({
       sourceType: 'intake_submission',
@@ -117,18 +140,6 @@ export class CreateIntakeSubmissionHandler implements ICommandHandler<CreateInta
         `Existing client: ${row.existingClient ? 'yes' : 'no'}\n` +
         `History files: ${uploadIdStrings.length}\n\n${row.notes ?? ''}`,
     });
-
-    this.events.publish(
-      new IntakeSubmitted({
-        intakeSubmissionId: id,
-        contactName: row.contactName,
-        contactPhone: row.contactPhone,
-        contactEmail: row.contactEmail,
-        userId: row.userId,
-        existingClient: row.existingClient,
-        uploadIds: uploadIdStrings,
-      }),
-    );
 
     return { intakeSubmissionId: id, status: row.status };
   }

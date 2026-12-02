@@ -1,6 +1,7 @@
 import { CommandHandler, ICommandHandler } from '@nestjs/cqrs';
 import { PrefixedId } from '../../../../shared/kernel/domain/prefixed-id';
 import { IntegrationEventPublisher } from '../../../../shared/integration/integration-event-publisher';
+import { UnitOfWork } from '../../../../shared/kernel/unit-of-work';
 import {
   ClientRecordsFacadePort,
   type FileIntakeResult,
@@ -30,6 +31,7 @@ export class AcceptIntakeSubmissionHandler implements ICommandHandler<AcceptInta
     private readonly submissions: IntakeSubmissionRepository,
     private readonly clientRecords: ClientRecordsFacadePort,
     private readonly events: IntegrationEventPublisher,
+    private readonly uow: UnitOfWork,
   ) {}
 
   async execute(
@@ -89,14 +91,18 @@ export class AcceptIntakeSubmissionHandler implements ICommandHandler<AcceptInta
       throw error;
     }
 
-    this.events.publish(
-      new IntakeComplete({
-        intakeSubmissionId: PrefixedId.format('intakeSubmission', row.id),
-        clientId: filed.clientId,
-        petIds: filed.pets.map((pet) => pet.id),
-        userId: row.userId,
-      }),
-    );
+    await this.uow.run(async (tx) => {
+      await this.submissions.markAccepted(uuid, tx);
+      await this.events.publish(
+        new IntakeComplete({
+          intakeSubmissionId: PrefixedId.format('intakeSubmission', row.id),
+          clientId: filed.clientId,
+          petIds: filed.pets.map((pet) => pet.id),
+          userId: row.userId,
+        }),
+        tx,
+      );
+    });
 
     return { status: 'accepted', clientId: filed.clientId, pets: filed.pets };
   }

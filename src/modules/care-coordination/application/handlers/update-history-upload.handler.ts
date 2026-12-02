@@ -7,6 +7,7 @@ import { HistoryUploadDto } from '../dto/care.responses.dto';
 import { badRequest, notFound, stateConflict, uploadMissing } from '../errors';
 import { HistoryUploadRepository } from '../../infrastructure/repositories/history-upload.repository';
 import { IntegrationEventPublisher } from '../../../../shared/integration/integration-event-publisher';
+import { UnitOfWork } from '../../../../shared/kernel/unit-of-work';
 import { HistoryUploadReceived } from '../events/history-upload-received.event';
 
 /**
@@ -22,6 +23,7 @@ export class UpdateHistoryUploadHandler implements ICommandHandler<UpdateHistory
     private readonly uploads: HistoryUploadRepository,
     private readonly storage: ObjectStoragePort,
     private readonly events: IntegrationEventPublisher,
+    private readonly uow: UnitOfWork,
   ) {}
 
   async execute(
@@ -53,22 +55,29 @@ export class UpdateHistoryUploadHandler implements ICommandHandler<UpdateHistory
         'The uploaded file was not found in object storage — ask the owner to upload it again.',
       );
     }
-    const updated = await this.uploads.update(uuid, { status: 'finalised' });
-
-    this.events.publish(
-      new HistoryUploadReceived({
-        historyUploadId: PrefixedId.format('historyUpload', row.id),
-        sourceType: row.intakeSubmissionId
-          ? 'intake_submission'
-          : row.appointmentRequestId
-            ? 'appointment_request'
-            : null,
-        sourceId: row.intakeSubmissionId ?? row.appointmentRequestId,
-        mimeType: row.mimeType,
-        byteSize: row.byteSize,
-        fileName: row.originalFilename,
-      }),
-    );
+    const updated = await this.uow.run(async (tx) => {
+      const saved = await this.uploads.update(
+        uuid,
+        { status: 'finalised' },
+        tx,
+      );
+      await this.events.publish(
+        new HistoryUploadReceived({
+          historyUploadId: PrefixedId.format('historyUpload', row.id),
+          sourceType: row.intakeSubmissionId
+            ? 'intake_submission'
+            : row.appointmentRequestId
+              ? 'appointment_request'
+              : null,
+          sourceId: row.intakeSubmissionId ?? row.appointmentRequestId,
+          mimeType: row.mimeType,
+          byteSize: row.byteSize,
+          fileName: row.originalFilename,
+        }),
+        tx,
+      );
+      return saved;
+    });
 
     return toHistoryUploadDto(updated);
   }

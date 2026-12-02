@@ -1,0 +1,25 @@
+extends:
+  - spectral:oas
+
+rules:
+  # The contract gates in scripts/openapi-check.ts enforce the response
+  # envelope and x-required-permissions. Spectral enforces OpenAPI validity and
+  # operation identity.
+  operation-operationId: error
+  operation-operationId-unique: error
+  operation-tag-defined: error
+  oas3-schema: error
+  oas3-api-servers: error
+  info-contact: off
+  info-description: off
+  info-license: off
+  license-url: off
+  operation-description: off
+  operation-success-response: error
+  # Public slug reads and staff id writes deliberately share one template
+  # (/articles/{slug} GET vs /articles/{id} PATCH); the methods differ.
+  path-params: off
+  no-$ref-siblings: off
+  oas3-unused-component: off
+  oas3-valid-media-example: off
+  oas3-valid-schema-example: off

@@ -1,6 +1,7 @@
 import { CommandHandler, ICommandHandler } from '@nestjs/cqrs';
 import { PrefixedId } from '../../../../shared/kernel/domain/prefixed-id';
 import { IntegrationEventPublisher } from '../../../../shared/integration/integration-event-publisher';
+import { UnitOfWork } from '../../../../shared/kernel/unit-of-work';
 import { ClientRecordsFacadePort } from '../../../client-patient-records/application/facades/client-records-facade-port';
 import { ListPrimaryVeterinariansQuery } from '../../../client-patient-records/application/queries/list-primary-veterinarians.query';
 import { SubmitPrescriptionHoldCommand } from '../commands/submit-prescription-hold.command';
@@ -25,6 +26,7 @@ export class SubmitPrescriptionHoldHandler implements ICommandHandler<SubmitPres
     private readonly requests: PrescriptionRequestRepository,
     private readonly clientRecords: ClientRecordsFacadePort,
     private readonly events: IntegrationEventPublisher,
+    private readonly uow: UnitOfWork,
   ) {}
 
   async execute(
@@ -35,35 +37,53 @@ export class SubmitPrescriptionHoldHandler implements ICommandHandler<SubmitPres
       return existing.map(toPrescriptionRequestDto);
     }
 
-    const created: PrescriptionRequest[] = [];
+    const groups: Array<{
+      group: (typeof command.input.petGroups)[number];
+      veterinarianUserId: string;
+    }> = [];
     for (const group of command.input.petGroups) {
-      const veterinarianUserId = await this.resolvePrimaryVet(group.petId);
-      const row = await this.requests.create({
-        orderId: command.input.orderId,
-        orderItemIds: group.orderItemIds,
-        userId: command.input.userId,
-        petId: group.petId,
-        veterinarianUserId,
-        ownerNote: command.input.ownerNote,
+      groups.push({
+        group,
+        veterinarianUserId: await this.resolvePrimaryVet(group.petId),
       });
-      created.push(row);
-      // Published post-commit (each create is its own committed write) —
-      // consumers are idempotent and dedupe by event id (§7).
-      this.events.publish(
-        new PrescriptionRequested({
-          prescriptionRequestId: PrefixedId.format(
-            'prescriptionRequest',
-            row.id,
-          ),
-          orderId: PrefixedId.format('order', row.orderId),
-          petId: PrefixedId.format('pet', row.petId),
-          veterinarianUserId: PrefixedId.format('user', row.veterinarianUserId),
-          orderItemIds: row.orderItemIds.map((id) =>
-            PrefixedId.format('orderItem', id),
-          ),
-        }),
-      );
     }
+
+    const created = await this.uow.run(async (tx) => {
+      const rows: PrescriptionRequest[] = [];
+      for (const { group, veterinarianUserId } of groups) {
+        const row = await this.requests.create(
+          {
+            orderId: command.input.orderId,
+            orderItemIds: group.orderItemIds,
+            userId: command.input.userId,
+            petId: group.petId,
+            veterinarianUserId,
+            ownerNote: command.input.ownerNote,
+          },
+          tx,
+        );
+        rows.push(row);
+        await this.events.publish(
+          new PrescriptionRequested({
+            prescriptionRequestId: PrefixedId.format(
+              'prescriptionRequest',
+              row.id,
+            ),
+            orderId: PrefixedId.format('order', row.orderId),
+            petId: PrefixedId.format('pet', row.petId),
+            veterinarianUserId: PrefixedId.format(
+              'user',
+              row.veterinarianUserId,
+            ),
+            orderItemIds: row.orderItemIds.map((id) =>
+              PrefixedId.format('orderItem', id),
+            ),
+          }),
+          tx,
+        );
+      }
+      return rows;
+    });
     return created.map(toPrescriptionRequestDto);
   }
 

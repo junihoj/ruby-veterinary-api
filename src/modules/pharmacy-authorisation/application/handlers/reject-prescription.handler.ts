@@ -33,41 +33,49 @@ export class RejectPrescriptionHandler implements ICommandHandler<RejectPrescrip
 
     const actorUuid =
       PrefixedId.tryAnyToUuid(command.actor.id) ?? command.actor.id;
-    const claimed = await this.requests.recordDecision({
-      requestId: uuid,
-      allowedFrom: ['pending', 'queried'],
-      to: 'rejected',
-      decision: {
-        prescriptionRequestId: uuid,
-        decision: 'reject',
-        reasonCode: command.reasonCode,
-        reasonText: command.reasonText,
-        decidedBy: actorUuid,
-        decidedAt: new Date(),
+    const claimed = await this.requests.recordDecision(
+      {
+        requestId: uuid,
+        allowedFrom: ['pending', 'queried'],
+        to: 'rejected',
+        decision: {
+          prescriptionRequestId: uuid,
+          decision: 'reject',
+          reasonCode: command.reasonCode,
+          reasonText: command.reasonText,
+          decidedBy: actorUuid,
+          decidedAt: new Date(),
+        },
+        audit: {
+          prescriptionRequestId: uuid,
+          actorUserId: actorUuid,
+          action: 'decision_recorded',
+          detailJson: { decision: 'reject', reasonCode: command.reasonCode },
+          requestId: command.requestId,
+        },
       },
-      audit: {
-        prescriptionRequestId: uuid,
-        actorUserId: actorUuid,
-        action: 'decision_recorded',
-        detailJson: { decision: 'reject', reasonCode: command.reasonCode },
-        requestId: command.requestId,
+      async (tx) => {
+        await this.requests.cancelSiblings(uuid, row.orderId, tx);
+        await this.events.publish(
+          new PrescriptionRejected({
+            prescriptionRequestId: PrefixedId.format(
+              'prescriptionRequest',
+              uuid,
+            ),
+            orderId: PrefixedId.format('order', row.orderId),
+            veterinarianUserId: command.actor.id,
+            reasonCode: command.reasonCode,
+            reasonText: command.reasonText,
+          }),
+          tx,
+        );
       },
-    });
+    );
     if (!claimed) {
       throw stateConflict('This prescription request is already decided.');
     }
-    await this.requests.cancelSiblings(uuid, row.orderId);
 
     const updated = await this.requests.findById(uuid);
-    this.events.publish(
-      new PrescriptionRejected({
-        prescriptionRequestId: PrefixedId.format('prescriptionRequest', uuid),
-        orderId: PrefixedId.format('order', row.orderId),
-        veterinarianUserId: command.actor.id,
-        reasonCode: command.reasonCode,
-        reasonText: command.reasonText,
-      }),
-    );
     return toPrescriptionRequestDto(updated ?? row);
   }
 }

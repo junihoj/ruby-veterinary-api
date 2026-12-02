@@ -73,6 +73,6 @@ import { AiDocumentsController } from './presentation/ai-documents.controller';
     InProcessAiAssistantAdapter,
     { provide: AiAssistantPort, useExisting: InProcessAiAssistantAdapter },
   ],
-  exports: [AiAssistantPort],
+  exports: [AiAssistantPort, AiKbDatabase],
 })
 export class AiAssistantModule {}

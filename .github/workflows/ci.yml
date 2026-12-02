@@ -1,0 +1,101 @@
+name: API CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+concurrency:
+  group: api-ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  quality:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: pgvector/pgvector:pg16
+        env:
+          POSTGRES_USER: ruby
+          POSTGRES_PASSWORD: ruby_dev
+          POSTGRES_DB: ruby_veterinary_dev
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U ruby -d ruby_veterinary_dev"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 20
+    env:
+      NODE_ENV: test
+      DATABASE_URL: postgresql://ruby:ruby_dev@localhost:5432/ruby_veterinary_dev
+      AI_KB_DATABASE_URL: postgresql://ai_kb_app:ai_kb_dev_password@localhost:5432/ruby_veterinary_dev
+      JWT_ACCESS_SECRET: ci-access-secret-not-for-production
+      JWT_REFRESH_SECRET: ci-refresh-secret-not-for-production
+      JOBS_ENABLED: "false"
+      OUTBOX_POLL_MS: "0"
+      SWAGGER_ENABLED: "false"
+      OPENAPI_SKIP_DOCS: "true"
+      S3_ENDPOINT: http://localhost:8333
+      S3_ACCESS_KEY: test
+      S3_SECRET_KEY: test
+      TZ: UTC
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Start SeaweedFS
+        run: |
+          docker run -d --name seaweedfs \
+            -p 8333:8333 -p 9333:9333 \
+            chrislusf/seaweedfs:3.99@sha256:8d5b323911a996d5ea152115306bed468d9a849d72bcbb3800ea8d91b7728563 \
+            server -s3 -dir=/data
+          for attempt in $(seq 1 60); do
+            if curl -fsS http://localhost:8333/ >/dev/null; then
+              exit 0
+            fi
+            sleep 2
+          done
+          docker logs seaweedfs
+          exit 1
+
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 10
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+
+      - name: Install
+        run: pnpm install --frozen-lockfile
+
+      - name: Prisma client
+        run: pnpm prisma generate
+
+      - name: Typecheck
+        run: pnpm exec tsc --noEmit
+
+      - name: Lint
+        run: pnpm exec eslint "src/**/*.ts" "test/**/*.ts"
+
+      - name: Unit tests
+        run: pnpm test -- --runInBand
+
+      - name: Migrate
+        run: pnpm prisma migrate deploy
+
+      - name: Seed
+        run: pnpm db:seed
+
+      - name: End-to-end tests
+        run: pnpm test:e2e -- --runInBand
+
+      - name: Export OpenAPI
+        run: pnpm openapi:export
+
+      - name: Contract and security gates
+        run: pnpm openapi:check
+
+      - name: Spectral lint
+        run: pnpm openapi:lint

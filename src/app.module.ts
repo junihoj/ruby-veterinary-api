@@ -5,6 +5,10 @@ import { ConfigModule } from './config/config.module';
 import { PrismaModule } from './prisma/prisma.module';
 import { RequestIdMiddleware } from './shared/cross-cutting/request-id.middleware';
 import { AuthModule } from './shared/auth/auth.module';
+import { CacheModule } from './shared/cache/cache.module';
+import { IntegrationModule } from './shared/integration/integration.module';
+import { JobsModule } from './shared/jobs/jobs.module';
+import { ObservabilityModule } from './shared/observability/observability.module';
 import { StorageModule } from './shared/storage/storage.module';
 import { HealthModule } from './modules/health/health.module';
 import { IdentityModule } from './modules/identity/identity.module';
@@ -29,6 +33,10 @@ import { OperationsModule } from './modules/operations/operations.module';
     ConfigModule,
     PrismaModule,
     AuthModule,
+    CacheModule,
+    ObservabilityModule,
+    IntegrationModule,
+    JobsModule,
     StorageModule,
     // Rate limits (api-specification.md §Rate Limits): public reads are
     // 120 req/min per IP; auth routes tighten to 10 per 10 min with @Throttle.

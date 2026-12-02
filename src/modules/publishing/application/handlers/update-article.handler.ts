@@ -2,6 +2,7 @@ import { CommandHandler, ICommandHandler } from '@nestjs/cqrs';
 import { Prisma } from '../../../../generated/prisma/client';
 import { PrefixedId } from '../../../../shared/kernel/domain/prefixed-id';
 import { IntegrationEventPublisher } from '../../../../shared/integration/integration-event-publisher';
+import { UnitOfWork } from '../../../../shared/kernel/unit-of-work';
 import { ClinicContentFacadePort } from '../../../clinic-content/application/facades/clinic-content-facade-port';
 import {
   mergeSeoValues,
@@ -30,6 +31,7 @@ export class UpdateArticleHandler implements ICommandHandler<UpdateArticleComman
     private readonly clinicContent: ClinicContentFacadePort,
     private readonly presenter: ArticlePresenter,
     private readonly events: IntegrationEventPublisher,
+    private readonly uow: UnitOfWork,
   ) {}
 
   async execute(command: UpdateArticleCommand): Promise<ArticleDetailDto> {
@@ -121,30 +123,34 @@ export class UpdateArticleHandler implements ICommandHandler<UpdateArticleComman
       }
     }
 
-    const row = await this.articles.updateArticle(id, data);
-
-    if (publish) {
-      this.events.publish(
-        new ArticlePublished({
-          articleId: PrefixedId.format('article', row.id),
-          authorId: row.authorProfileId
-            ? PrefixedId.format('staffProfile', row.authorProfileId)
-            : null,
-          categoryId: row.categoryId
-            ? PrefixedId.format('category', row.categoryId)
-            : null,
-          categorySlug: row.category?.slug ?? null,
-          slug: row.slug,
-        }),
-      );
-    } else if (unpublish) {
-      this.events.publish(
-        new ArticleUnpublished({
-          articleId: PrefixedId.format('article', row.id),
-          reason: unpublish,
-        }),
-      );
-    }
+    const row = await this.uow.run(async (tx) => {
+      const updated = await this.articles.updateArticle(id, data, tx);
+      if (publish) {
+        await this.events.publish(
+          new ArticlePublished({
+            articleId: PrefixedId.format('article', updated.id),
+            authorId: updated.authorProfileId
+              ? PrefixedId.format('staffProfile', updated.authorProfileId)
+              : null,
+            categoryId: updated.categoryId
+              ? PrefixedId.format('category', updated.categoryId)
+              : null,
+            categorySlug: updated.category?.slug ?? null,
+            slug: updated.slug,
+          }),
+          tx,
+        );
+      } else if (unpublish) {
+        await this.events.publish(
+          new ArticleUnpublished({
+            articleId: PrefixedId.format('article', updated.id),
+            reason: unpublish,
+          }),
+          tx,
+        );
+      }
+      return updated;
+    });
 
     return this.presenter.presentRow(row);
   }

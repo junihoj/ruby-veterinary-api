@@ -1,8 +1,6 @@
 import { Module } from '@nestjs/common';
 import { CqrsModule } from '@nestjs/cqrs';
 import { StorageModule } from '../../shared/storage/storage.module';
-import { IntegrationEventPublisher } from '../../shared/integration/integration-event-publisher';
-import { InProcessEventPublisher } from '../../shared/integration/in-process-event-publisher';
 import { ClinicContentModule } from '../clinic-content/clinic-content.module';
 import { ArticlePresenter } from './application/dto/article.presenter';
 import { CreateArticleHandler } from './application/handlers/create-article.handler';
@@ -69,7 +67,6 @@ const HANDLERS = [
     TagRepository,
     NewsletterRepository,
     ArticlePresenter,
-    { provide: IntegrationEventPublisher, useClass: InProcessEventPublisher },
     ...HANDLERS,
     PublishingFacade,
     { provide: PublishingFacadePort, useExisting: PublishingFacade },

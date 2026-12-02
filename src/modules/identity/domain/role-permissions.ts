@@ -21,6 +21,7 @@ export const ROLE_PERMISSIONS: Record<string, readonly string[]> = {
     'care:write',
     'ai:admin',
     'content:write',
+    'audit:read',
   ],
 } as const;
 
