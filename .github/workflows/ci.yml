@@ -86,7 +86,7 @@ jobs:
         run: pnpm exec eslint "src/**/*.ts" "test/**/*.ts"
 
       - name: Unit tests
-        run: pnpm test -- --runInBand
+        run: pnpm test --runInBand
 
       - name: Migrate
         run: pnpm prisma migrate deploy
@@ -95,7 +95,7 @@ jobs:
         run: pnpm db:seed
 
       - name: End-to-end tests
-        run: pnpm test:e2e -- --runInBand
+        run: pnpm test:e2e --runInBand
 
       - name: Export OpenAPI
         run: pnpm openapi:export
