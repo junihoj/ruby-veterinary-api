@@ -3,6 +3,7 @@ import request from 'supertest';
 import { App } from 'supertest/types';
 import { createApp } from '../src/app.factory';
 import { PrismaService } from '../src/prisma/prisma.service';
+import { OutboxDispatcher } from '../src/shared/integration/outbox-dispatcher';
 import type { ErrorEnvelope } from '../src/shared/cross-cutting/envelope';
 import { PrefixedId } from '../src/shared/kernel/domain/prefixed-id';
 import { signProviderPayload } from '../src/modules/commerce/infrastructure/payment/provider-signature';
@@ -156,10 +157,22 @@ describe('Pharmacy guardrail — prescription flow (e2e, M5 critical path)', () 
   };
 
   /**
-   * The commerce consumers run on the in-process event bus, which the
-   * pharmacy publishes to after its transaction commits and without the
-   * handler awaiting delivery. Poll the database so the assertion observes
-   * the committed side effect rather than racing the consumer.
+   * The outbox dispatcher is disabled in tests (OUTBOX_POLL_MS=0), so drive it
+   * explicitly. Other suites leave pending rows, so drain until empty rather
+   * than assuming one batch includes this test's event.
+   */
+  const drainOutbox = async (): Promise<void> => {
+    const dispatcher = app.get(OutboxDispatcher);
+    for (let pass = 0; pass < 100; pass += 1) {
+      if ((await dispatcher.dispatchOnce()) === 0) return;
+    }
+    throw new Error('Outbox did not drain within 100 passes.');
+  };
+
+  /**
+   * The commerce consumers run on the integration-event outbox, which is
+   * drained explicitly above. Poll the database so the assertion observes the
+   * committed side effect rather than racing the consumer.
    */
   const eventually = async <T>(
     probe: () => Promise<T | null>,
@@ -629,6 +642,7 @@ describe('Pharmacy guardrail — prescription flow (e2e, M5 critical path)', () 
         (rejected.body as Envelope<PrescriptionRequestDto>).data.status,
       ).toBe('rejected');
 
+      await drainOutbox();
       await waitCancelled(order2Id);
       await waitRefunded(order2Id);
 

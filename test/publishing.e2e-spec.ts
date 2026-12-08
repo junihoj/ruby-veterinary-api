@@ -1,4 +1,5 @@
 import { INestApplication } from '@nestjs/common';
+import type { Application } from 'express';
 import request from 'supertest';
 import { App } from 'supertest/types';
 import { createApp } from '../src/app.factory';
@@ -94,6 +95,9 @@ describe('Publishing content path (e2e)', () => {
 
   beforeAll(async () => {
     app = (await createApp()) as INestApplication<App>;
+    // The rate-limit case uses a dedicated X-Forwarded-For address so earlier
+    // newsletter tests do not consume its budget.
+    (app.getHttpAdapter().getInstance() as Application).set('trust proxy', 1);
     prisma = app.get(PrismaService);
 
     const [catCare, dogCare, nutrition, dental, dentalArticle] =
@@ -650,29 +654,27 @@ describe('Publishing content path (e2e)', () => {
 
     it('reactivates an unsubscribed address and rate limits captures', async () => {
       const email = `newsletter-rate-${runId}@example.com`;
-      await post('/newsletter/subscribe').send({ email }).expect(201);
+      const ratePost = (address: string) =>
+        post('/newsletter/subscribe')
+          .set('X-Forwarded-For', '198.51.100.77')
+          .send({ email: address });
+      await ratePost(email).expect(201);
       await prisma.newsletterSubscriber.update({
         where: { email },
         data: { status: 'unsubscribed', confirmedAt: new Date() },
       });
-      const reactivated = await post('/newsletter/subscribe')
-        .send({ email })
-        .expect(201);
+      const reactivated = await ratePost(email).expect(201);
       expect(
         (reactivated.body as Envelope<NewsletterSubscriptionDto>).data.status,
       ).toBe('pending');
 
-      await post('/newsletter/subscribe').send({ email }).expect(201);
-      await post('/newsletter/subscribe')
-        .send({ email: `newsletter-a-${runId}@example.com` })
-        .expect(201);
-      await post('/newsletter/subscribe')
-        .send({ email: `newsletter-b-${runId}@example.com` })
-        .expect(201);
+      await ratePost(email).expect(201);
+      await ratePost(`newsletter-a-${runId}@example.com`).expect(201);
+      await ratePost(`newsletter-b-${runId}@example.com`).expect(201);
 
-      const limited = await post('/newsletter/subscribe')
-        .send({ email: `newsletter-c-${runId}@example.com` })
-        .expect(429);
+      const limited = await ratePost(
+        `newsletter-c-${runId}@example.com`,
+      ).expect(429);
       expect((limited.body as ErrorEnvelope).error.code).toBe('RATE_LIMITED');
     });
   });

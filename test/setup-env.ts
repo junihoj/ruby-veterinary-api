@@ -14,5 +14,17 @@ process.env.JOBS_ENABLED = 'false';
 // Never print or send real mail from e2e. JSON transport is deterministic and
 // exercises the Nodemailer adapter without a network call.
 process.env.EMAIL_TRANSPORT = 'json';
+// AI e2e exercises the deterministic offline adapters, never a real provider.
+process.env.OPENAI_API_KEY = '';
+// DKIM is a deployment concern; keep test boots independent of local `.env`.
+process.env.EMAIL_DKIM_DOMAIN ??= '';
+process.env.EMAIL_DKIM_SELECTOR ??= '';
+process.env.EMAIL_DKIM_PRIVATE_KEY ??= '';
 process.env.NEWSLETTER_TOKEN_SECRET =
   process.env.NEWSLETTER_TOKEN_SECRET ?? 'e2e-newsletter-token-secret';
+process.env.NEWSLETTER_CONFIRM_REDIRECT_URL ??=
+  'http://localhost:3001/newsletter/confirmed';
+process.env.NEWSLETTER_UNSUBSCRIBE_REDIRECT_URL ??=
+  'http://localhost:3001/newsletter/unsubscribed';
+// The commerce e2e helpers sign webhooks with this fixed development secret.
+process.env.PAYMENT_WEBHOOK_SECRET ??= 'dev-payment-webhook-secret-change-me';

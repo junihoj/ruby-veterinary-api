@@ -41,9 +41,10 @@ import { ListClientsQuery } from '../application/queries/list-clients.query';
 
 /**
  * Staff client roster (client-records.yaml) — care:write. The static intake
- * queue path /admin/clients/intake is registered by Care Coordination, which
- * AppModule imports first, so it wins Express matching over this controller's
- * GET :id (verified by the care-path e2e suite).
+ * queue path /admin/clients/intake is registered by Care Coordination. Care
+ * depends only on ClientRecordsApplicationModule, and this HTTP module is
+ * imported after CareCoordinationModule in AppModule, so the static route is
+ * mounted first and wins Express matching over GET :id.
  */
 @Controller('admin/clients')
 @ApiTags('Client & Patient Records')

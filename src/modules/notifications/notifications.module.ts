@@ -1,7 +1,7 @@
 import { Module } from '@nestjs/common';
 import { CqrsModule } from '@nestjs/cqrs';
 import { APP_CONFIG, type AppConfig } from '../../config/config.types';
-import { ClientPatientRecordsModule } from '../client-patient-records/client-patient-records.module';
+import { ClientRecordsApplicationModule } from '../client-patient-records/client-records-application.module';
 import { IdentityModule } from '../identity/identity.module';
 import { NotificationsFacade } from './application/facades/notifications-facade';
 import { NotificationsFacadePort } from './application/facades/notifications-facade-port';
@@ -50,7 +50,7 @@ const EVENT_HANDLERS = [
  * NotificationsFacadePort or integration events.
  */
 @Module({
-  imports: [CqrsModule, IdentityModule, ClientPatientRecordsModule],
+  imports: [CqrsModule, IdentityModule, ClientRecordsApplicationModule],
   controllers: [AdminNotificationDeliveriesController],
   providers: [
     TemplateRenderer,

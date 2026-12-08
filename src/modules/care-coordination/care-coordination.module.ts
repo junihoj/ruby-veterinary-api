@@ -2,7 +2,7 @@ import { Module } from '@nestjs/common';
 import { CqrsModule } from '@nestjs/cqrs';
 import { IdempotencyStore } from '../../shared/idempotency/idempotency.store';
 import { StorageModule } from '../../shared/storage/storage.module';
-import { ClientPatientRecordsModule } from '../client-patient-records/client-patient-records.module';
+import { ClientRecordsApplicationModule } from '../client-patient-records/client-records-application.module';
 import { NotificationsModule } from '../notifications/notifications.module';
 import { CareCoordinationFacade } from './application/facades/care-coordination-facade';
 import { CareCoordinationFacadePort } from './application/facades/care-coordination-facade-port';
@@ -58,7 +58,7 @@ const HANDLERS = [
   imports: [
     CqrsModule,
     StorageModule,
-    ClientPatientRecordsModule,
+    ClientRecordsApplicationModule,
     NotificationsModule,
   ],
   controllers: [
