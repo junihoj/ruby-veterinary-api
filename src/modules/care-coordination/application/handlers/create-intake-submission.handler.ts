@@ -134,6 +134,7 @@ export class CreateIntakeSubmissionHandler implements ICommandHandler<CreateInta
     await this.alerts.raise({
       sourceType: 'intake_submission',
       sourceId: row.id,
+      templateId: 'intake-staff-alert',
       subject: `New intake submission: ${row.contactName}`,
       body:
         `${row.contactName} <${row.contactEmail}> · ${row.contactPhone}\n` +

@@ -1,11 +1,13 @@
 import { Injectable } from '@nestjs/common';
 import { CommandBus, QueryBus } from '@nestjs/cqrs';
 import { PublishingFacadePort, PagedResult } from './publishing-facade-port';
+import { ConfirmNewsletterCommand } from '../commands/confirm-newsletter.command';
 import { CreateArticleCommand } from '../commands/create-article.command';
 import { CreateCategoryCommand } from '../commands/create-category.command';
 import { CreateTagCommand } from '../commands/create-tag.command';
 import { PublishArticleCommand } from '../commands/publish-article.command';
 import { SubscribeNewsletterCommand } from '../commands/subscribe-newsletter.command';
+import { UnsubscribeNewsletterCommand } from '../commands/unsubscribe-newsletter.command';
 import { UpdateArticleCommand } from '../commands/update-article.command';
 import { UpdateCategoryCommand } from '../commands/update-category.command';
 import { UpdateTagCommand } from '../commands/update-tag.command';
@@ -13,6 +15,7 @@ import {
   ArticleDetailDto,
   ArticleSummaryDto,
   CategoryDto,
+  NewsletterActionDto,
   NewsletterSubscriptionDto,
   TagDto,
 } from '../dto/publishing.responses.dto';
@@ -95,6 +98,18 @@ export class PublishingFacade extends PublishingFacadePort {
   subscribeNewsletter(
     command: SubscribeNewsletterCommand,
   ): Promise<NewsletterSubscriptionDto> {
+    return this.commands.execute(command);
+  }
+
+  confirmNewsletter(
+    command: ConfirmNewsletterCommand,
+  ): Promise<NewsletterSubscriptionDto> {
+    return this.commands.execute(command);
+  }
+
+  unsubscribeNewsletter(
+    command: UnsubscribeNewsletterCommand,
+  ): Promise<NewsletterActionDto> {
     return this.commands.execute(command);
   }
 }

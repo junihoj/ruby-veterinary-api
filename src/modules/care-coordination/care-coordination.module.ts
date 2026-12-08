@@ -3,6 +3,7 @@ import { CqrsModule } from '@nestjs/cqrs';
 import { IdempotencyStore } from '../../shared/idempotency/idempotency.store';
 import { StorageModule } from '../../shared/storage/storage.module';
 import { ClientPatientRecordsModule } from '../client-patient-records/client-patient-records.module';
+import { NotificationsModule } from '../notifications/notifications.module';
 import { CareCoordinationFacade } from './application/facades/care-coordination-facade';
 import { CareCoordinationFacadePort } from './application/facades/care-coordination-facade-port';
 import { FormAlertService } from './application/form-alert.service';
@@ -18,8 +19,7 @@ import { SignUploadHandler } from './application/handlers/sign-upload.handler';
 import { TriageAppointmentRequestHandler } from './application/handlers/triage-appointment-request.handler';
 import { UpdateHistoryUploadHandler } from './application/handlers/update-history-upload.handler';
 import { UpdateIntakeSubmissionHandler } from './application/handlers/update-intake-submission.handler';
-import { EmailPort } from './infrastructure/email/email.port';
-import { ConsoleEmailAdapter } from './infrastructure/email/console-email.adapter';
+import { FormAlertDeliveryHandler } from './application/handlers/form-alert-delivery.handler';
 import { AppointmentRequestRepository } from './infrastructure/repositories/appointment-request.repository';
 import { FormSubmissionAlertRepository } from './infrastructure/repositories/form-submission-alert.repository';
 import { HistoryUploadRepository } from './infrastructure/repositories/history-upload.repository';
@@ -55,7 +55,12 @@ const HANDLERS = [
  * through the ClientPatientRecords module (Flow 2) — hence the import.
  */
 @Module({
-  imports: [CqrsModule, StorageModule, ClientPatientRecordsModule],
+  imports: [
+    CqrsModule,
+    StorageModule,
+    ClientPatientRecordsModule,
+    NotificationsModule,
+  ],
   controllers: [
     AppointmentRequestsController,
     ClientsIntakeController,
@@ -70,7 +75,7 @@ const HANDLERS = [
     HistoryUploadRepository,
     FormSubmissionAlertRepository,
     FormAlertService,
-    { provide: EmailPort, useClass: ConsoleEmailAdapter },
+    FormAlertDeliveryHandler,
     IdempotencyStore,
     ...HANDLERS,
     CareCoordinationFacade,

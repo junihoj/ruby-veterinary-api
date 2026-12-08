@@ -19,3 +19,12 @@ export function notFound(message: string): HttpException {
     HttpStatus.NOT_FOUND,
   );
 }
+
+export function invalidToken(
+  message = 'Invalid or expired token.',
+): HttpException {
+  return new HttpException(
+    { code: 'INVALID_TOKEN', message },
+    HttpStatus.BAD_REQUEST,
+  );
+}

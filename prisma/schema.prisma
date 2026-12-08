@@ -385,7 +385,7 @@ model ArticleRelation {
 model NewsletterSubscriber {
   id          String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
   email       String    @unique(map: "uq_newsletter_subscribers_email") @db.Citext
-  status      String    @default("pending") @db.Text // pending | active | unsubscribed
+  status      String    @default("pending") @db.Text // pending | confirmed | unsubscribed
   consentedAt DateTime  @map("consented_at") @db.Timestamptz
   confirmedAt DateTime? @map("confirmed_at") @db.Timestamptz
   source      String?   @db.Text // footer | article
@@ -482,7 +482,7 @@ model FormSubmissionAlert {
   sourceId    String   @map("source_id") @db.Uuid // polymorphic; no FK
   channel     String   @db.Text // admin_dashboard | email | whatsapp
   destination String?  @db.Text
-  status      String   @default("queued") @db.Text // queued | delivered | failed
+  status      String   @default("queued") @db.Text // queued | delivered | failed | unknown
   attempts    Int      @default(0) @db.SmallInt
   lastError   String?  @map("last_error") @db.Text
   createdAt   DateTime @default(now()) @map("created_at") @db.Timestamptz
@@ -1373,6 +1373,42 @@ model AlertSubscription {
 
   @@unique([staffUserId, alertType, channel], map: "uq_alert_subs")
   @@map("alert_subscriptions")
+  @@schema("notifications")
+}
+
+/// notifications.deliveries — one rendered email delivery and its retry state
+model NotificationDelivery {
+  id                String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  templateId        String    @map("template_id") @db.Text
+  toAddress         String    @map("to_address") @db.Citext
+  subject           String    @db.Text
+  status            String    @default("queued") @db.Text // queued | sending | sent | failed | dead | suppressed
+  attempts          Int       @default(0)
+  nextAttemptAt     DateTime  @default(now()) @map("next_attempt_at") @db.Timestamptz
+  providerMessageId String?   @map("provider_message_id") @db.Text
+  lastError         String?   @map("last_error") @db.Text
+  correlationType   String?   @map("correlation_type") @db.Text
+  correlationId     String?   @map("correlation_id") @db.Text
+  eventId           String?   @map("event_id") @db.Uuid
+  contextJson       Json?     @map("context_json")
+  createdAt         DateTime  @default(now()) @map("created_at") @db.Timestamptz
+  sentAt            DateTime? @map("sent_at") @db.Timestamptz
+
+  @@unique([eventId, templateId, toAddress], map: "uq_notification_deliveries_event")
+  @@index([status, nextAttemptAt], map: "ix_notification_deliveries_due")
+  @@index([templateId, createdAt(sort: Desc)], map: "ix_notification_deliveries_template")
+  @@index([correlationType, correlationId], map: "ix_notification_deliveries_correlation")
+  @@map("deliveries")
+  @@schema("notifications")
+}
+
+/// notifications.suppressions — marketing addresses that must not receive mail
+model Suppression {
+  address   String   @id @db.Citext
+  reason    String   @db.Text
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz
+
+  @@map("suppressions")
   @@schema("notifications")
 }
 

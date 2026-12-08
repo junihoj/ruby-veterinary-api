@@ -28,6 +28,7 @@
     "openapi:sync": "ts-node scripts/openapi-sync.ts",
     "openapi:baseline": "ts-node scripts/openapi-baseline.ts",
     "openapi:lint": "spectral lint dist/openapi.json --ruleset .spectral.yaml --fail-severity error",
+    "email:preview": "ts-node scripts/email-preview.ts",
     "ai:ingest": "ts-node scripts/ingest-rag-documents.ts"
   },
   "pnpm": {
@@ -61,7 +62,10 @@
     "class-validator": "^0.15.1",
     "csv-parse": "^7.0.3",
     "dotenv": "^18.0.7",
+    "handlebars": "^4.7.10",
+    "juice": "^11.0.1",
     "mammoth": "^1.13.0",
+    "nodemailer": "^10.6.3",
     "openai": "^7.60.0",
     "pdf-parse": "^1.1.1",
     "pg": "^8.23.1",
@@ -81,6 +85,7 @@
     "@types/express": "^5.0.0",
     "@types/jest": "^30.0.0",
     "@types/node": "^24.0.0",
+    "@types/nodemailer": "^8.0.2",
     "@types/pdf-parse": "^1.1.5",
     "@types/pg": "^8.23.1",
     "@types/supertest": "^7.0.0",

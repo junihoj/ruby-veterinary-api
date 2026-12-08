@@ -58,6 +58,11 @@ export const DOMAIN_FILES: readonly DomainFile[] = [
     title: 'Publishing API',
     tags: ['Publishing'],
   },
+  {
+    file: 'notifications.yaml',
+    title: 'Notifications API',
+    tags: ['Notifications'],
+  },
   { file: 'webhooks.yaml', title: 'Webhooks API', tags: ['Webhooks'] },
   { file: 'operations.yaml', title: 'Operations API', tags: ['Operations'] },
 ];
@@ -70,7 +75,12 @@ export async function createLiveDocument(): Promise<{
   process.env.OUTBOX_POLL_MS = process.env.OUTBOX_POLL_MS ?? '0';
   process.env.SWAGGER_ENABLED = process.env.SWAGGER_ENABLED ?? 'false';
 
-  const app = await NestFactory.create(AppModule, { logger: false });
+  const app = await NestFactory.create(AppModule, {
+    logger: false,
+    // Nest otherwise aborts the process without a message when config
+    // validation fails, which makes CI failures impossible to diagnose.
+    abortOnError: false,
+  });
   await app.init();
   const document = buildOpenApiDocument(app);
   return { app, document };

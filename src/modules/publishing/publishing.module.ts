@@ -2,7 +2,9 @@ import { Module } from '@nestjs/common';
 import { CqrsModule } from '@nestjs/cqrs';
 import { StorageModule } from '../../shared/storage/storage.module';
 import { ClinicContentModule } from '../clinic-content/clinic-content.module';
+import { NotificationsModule } from '../notifications/notifications.module';
 import { ArticlePresenter } from './application/dto/article.presenter';
+import { ConfirmNewsletterHandler } from './application/handlers/confirm-newsletter.handler';
 import { CreateArticleHandler } from './application/handlers/create-article.handler';
 import { CreateCategoryHandler } from './application/handlers/create-category.handler';
 import { CreateTagHandler } from './application/handlers/create-tag.handler';
@@ -14,6 +16,7 @@ import { ListCategoriesHandler } from './application/handlers/list-categories.ha
 import { ListTagsHandler } from './application/handlers/list-tags.handler';
 import { PublishArticleHandler } from './application/handlers/publish-article.handler';
 import { SubscribeNewsletterHandler } from './application/handlers/subscribe-newsletter.handler';
+import { UnsubscribeNewsletterHandler } from './application/handlers/unsubscribe-newsletter.handler';
 import { UpdateArticleHandler } from './application/handlers/update-article.handler';
 import { UpdateCategoryHandler } from './application/handlers/update-category.handler';
 import { UpdateTagHandler } from './application/handlers/update-tag.handler';
@@ -22,6 +25,7 @@ import { PublishingFacadePort } from './application/facades/publishing-facade-po
 import { ArticleRepository } from './infrastructure/repositories/article.repository';
 import { CategoryRepository } from './infrastructure/repositories/category.repository';
 import { NewsletterRepository } from './infrastructure/repositories/newsletter.repository';
+import { NewsletterTokenService } from './infrastructure/services/newsletter-token.service';
 import { TagRepository } from './infrastructure/repositories/tag.repository';
 import { AdminArticlesController } from './presentation/admin-articles.controller';
 import { ArticlesController } from './presentation/articles.controller';
@@ -44,6 +48,8 @@ const HANDLERS = [
   UpdateTagHandler,
   ListTagsHandler,
   SubscribeNewsletterHandler,
+  ConfirmNewsletterHandler,
+  UnsubscribeNewsletterHandler,
 ];
 
 /**
@@ -53,7 +59,12 @@ const HANDLERS = [
  * integration events.
  */
 @Module({
-  imports: [CqrsModule, ClinicContentModule, StorageModule],
+  imports: [
+    CqrsModule,
+    ClinicContentModule,
+    StorageModule,
+    NotificationsModule,
+  ],
   controllers: [
     ArticlesController,
     AdminArticlesController,
@@ -66,6 +77,7 @@ const HANDLERS = [
     CategoryRepository,
     TagRepository,
     NewsletterRepository,
+    NewsletterTokenService,
     ArticlePresenter,
     ...HANDLERS,
     PublishingFacade,

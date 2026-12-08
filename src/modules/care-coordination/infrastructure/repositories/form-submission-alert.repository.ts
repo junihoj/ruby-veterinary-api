@@ -22,7 +22,12 @@ export class FormSubmissionAlertRepository {
   async markDelivered(id: string): Promise<void> {
     await this.prisma.formSubmissionAlert.update({
       where: { id },
-      data: { status: 'delivered', attempts: 1, deliveredAt: new Date() },
+      data: {
+        status: 'delivered',
+        attempts: 1,
+        deliveredAt: new Date(),
+        lastError: null,
+      },
     });
   }
 

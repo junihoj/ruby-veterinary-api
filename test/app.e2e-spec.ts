@@ -42,6 +42,13 @@ describe('App (e2e)', () => {
       .expect(200);
 
     expect((res.body as Envelope<{ status: string }>).data.status).toBe('ok');
+    const info = (
+      res.body as Envelope<{
+        info?: { email?: { status: string; smtpStatus: string } };
+      }>
+    ).data.info;
+    expect(info?.email?.status).toBe('up');
+    expect(info?.email?.smtpStatus).toBe('disabled');
   });
 
   it('unknown route → 404 RESOURCE_NOT_FOUND envelope', async () => {

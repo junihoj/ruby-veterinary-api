@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="light" />
+    <title>{{subjectLine}}</title>
+    <style>
+      body { margin: 0; padding: 0; background: #f5f1e8; color: #26221d; font-family: Arial, Helvetica, sans-serif; }
+      .preheader { display: none !important; visibility: hidden; opacity: 0; color: transparent; height: 0; width: 0; overflow: hidden; }
+      .shell { width: 100%; max-width: 640px; margin: 0 auto; padding: 24px 12px; }
+      .brand { padding: 8px 4px 18px; font-size: 20px; font-weight: 700; letter-spacing: 0.02em; }
+      .brand a { color: #5b2d2d; text-decoration: none; }
+      .brand-logo { max-width: 180px; height: auto; display: block; }
+      .card { width: 100%; background: #ffffff; border-radius: 14px; border: 1px solid #e7dfd1; }
+      .card-inner { padding: 32px; }
+      h1 { margin: 0 0 18px; font-size: 26px; line-height: 1.25; color: #3d2424; }
+      p { margin: 0 0 16px; font-size: 16px; line-height: 1.6; }
+      .reference { font-size: 13px; color: #6d6258; }
+      .details { width: 100%; border-collapse: collapse; margin: 20px 0 24px; }
+      .details th { text-align: left; vertical-align: top; width: 38%; padding: 10px 12px 10px 0; border-bottom: 1px solid #eee6da; color: #6d6258; font-size: 14px; font-weight: 600; }
+      .details td { vertical-align: top; padding: 10px 0; border-bottom: 1px solid #eee6da; font-size: 15px; }
+      .button { display: inline-block; background: #5b2d2d; color: #ffffff !important; text-decoration: none; padding: 13px 22px; border-radius: 8px; font-size: 16px; font-weight: 700; margin: 4px 0 22px; }
+      .note { background: #fbf6ea; border-left: 4px solid #c99a4a; padding: 12px 14px; color: #5a4a37; font-size: 14px; }
+      .footer { padding: 22px 6px 0; color: #756b61; font-size: 13px; line-height: 1.6; }
+      .footer a { color: #5b2d2d; }
+      @media only screen and (max-width: 520px) {
+        .card-inner { padding: 24px 18px; }
+        h1 { font-size: 22px; }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="preheader">{{preheader}}</div>
+    <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0">
+      <tr>
+        <td align="center">
+          <table role="presentation" class="shell" cellspacing="0" cellpadding="0" border="0">
+            <tr><td>{{> header}}</td></tr>
+            <tr>
+              <td>
+                <table role="presentation" class="card" cellspacing="0" cellpadding="0" border="0">
+                  <tr><td class="card-inner">{{> @partial-block}}</td></tr>
+                </table>
+              </td>
+            </tr>
+            <tr><td>{{> footer}}</td></tr>
+          </table>
+        </td>
+      </tr>
+    </table>
+  </body>
+</html>

@@ -63,6 +63,8 @@ export class RejectPrescriptionHandler implements ICommandHandler<RejectPrescrip
               uuid,
             ),
             orderId: PrefixedId.format('order', row.orderId),
+            petId: PrefixedId.format('pet', row.petId),
+            ownerUserId: PrefixedId.format('user', row.userId),
             veterinarianUserId: command.actor.id,
             reasonCode: command.reasonCode,
             reasonText: command.reasonText,

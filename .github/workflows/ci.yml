@@ -39,6 +39,12 @@ jobs:
       S3_ENDPOINT: http://localhost:8333
       S3_ACCESS_KEY: test
       S3_SECRET_KEY: test
+      EMAIL_TRANSPORT: json
+      EMAIL_FROM_ADDRESS: no-reply@ruby-veterinary.example.com
+      APP_PUBLIC_URL: http://localhost:3000
+      NEWSLETTER_TOKEN_SECRET: ci-newsletter-token-secret-not-for-production
+      NEWSLETTER_CONFIRM_REDIRECT_URL: http://localhost:3001/newsletter/confirmed
+      NEWSLETTER_UNSUBSCRIBE_REDIRECT_URL: http://localhost:3001/newsletter/unsubscribed
       TZ: UTC
     steps:
       - uses: actions/checkout@v4

@@ -3,6 +3,8 @@ import { IntegrationEvent } from '../../../../shared/integration/integration-eve
 export interface PrescriptionQueriedPayload {
   prescriptionRequestId: string;
   orderId: string;
+  petId: string;
+  ownerUserId: string;
   veterinarianUserId: string;
   reasonCode: string | null;
   question: string;

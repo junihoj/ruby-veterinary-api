@@ -71,6 +71,7 @@ export class SubmitPrescriptionHoldHandler implements ICommandHandler<SubmitPres
             ),
             orderId: PrefixedId.format('order', row.orderId),
             petId: PrefixedId.format('pet', row.petId),
+            ownerUserId: PrefixedId.format('user', row.userId),
             veterinarianUserId: PrefixedId.format(
               'user',
               row.veterinarianUserId,

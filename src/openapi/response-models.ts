@@ -125,12 +125,40 @@ export class HealthIndicatorResponse {
   configured?: boolean;
 }
 
+export class HealthEmailCheckResponse {
+  @ApiProperty({ enum: ['up'] })
+  status: 'up';
+
+  @ApiProperty({ enum: ['ok', 'degraded', 'disabled'] })
+  smtpStatus: 'ok' | 'degraded' | 'disabled';
+
+  @ApiProperty()
+  configured: boolean;
+
+  @ApiPropertyOptional()
+  message?: string;
+}
+
+export class HealthReadyInfoResponse {
+  @ApiPropertyOptional({ type: () => Object })
+  database?: Record<string, unknown>;
+
+  @ApiPropertyOptional({ type: () => Object })
+  storage?: Record<string, unknown>;
+
+  @ApiPropertyOptional({ type: () => Object })
+  aiKb?: Record<string, unknown>;
+
+  @ApiPropertyOptional({ type: () => HealthEmailCheckResponse })
+  email?: HealthEmailCheckResponse;
+}
+
 export class HealthReadyResponse {
   @ApiProperty({ enum: ['ok', 'error', 'shutting_down'] })
   status: 'ok' | 'error' | 'shutting_down';
 
-  @ApiPropertyOptional({ type: () => Object })
-  info?: Record<string, unknown>;
+  @ApiPropertyOptional({ type: () => HealthReadyInfoResponse })
+  info?: HealthReadyInfoResponse;
 
   @ApiPropertyOptional({ type: () => Object })
   error?: Record<string, unknown>;
@@ -1696,6 +1724,61 @@ export class NewsletterSubscriptionResponse {
 
   @ApiProperty()
   status: string;
+}
+
+export class NewsletterActionResponse {
+  @ApiProperty({ enum: ['unsubscribed'] })
+  status: 'unsubscribed';
+}
+
+// ---------------------------------------------------------------------------
+// Notifications / email deliveries
+// ---------------------------------------------------------------------------
+
+export class NotificationDeliveryResponse {
+  @ApiProperty()
+  id: string;
+
+  @ApiProperty()
+  templateId: string;
+
+  @ApiProperty()
+  toAddress: string;
+
+  @ApiProperty()
+  subject: string;
+
+  @ApiProperty({
+    enum: ['queued', 'sending', 'failed', 'sent', 'dead', 'suppressed'],
+  })
+  status: string;
+
+  @ApiProperty()
+  attempts: number;
+
+  @ApiProperty()
+  nextAttemptAt: string;
+
+  @ApiProperty({ nullable: true })
+  providerMessageId: string | null;
+
+  @ApiProperty({ nullable: true })
+  lastError: string | null;
+
+  @ApiProperty({ nullable: true })
+  correlationType: string | null;
+
+  @ApiProperty({ nullable: true })
+  correlationId: string | null;
+
+  @ApiProperty({ nullable: true })
+  eventId: string | null;
+
+  @ApiProperty()
+  createdAt: string;
+
+  @ApiProperty({ nullable: true })
+  sentAt: string | null;
 }
 
 // ---------------------------------------------------------------------------

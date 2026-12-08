@@ -139,6 +139,7 @@ export function buildOpenApiConfig() {
     .addTag('Admin AI Documents', 'Knowledge-base documents')
     .addTag('Telegram Webhook', 'Staff handoff updates')
     .addTag('Publishing', 'Articles, taxonomy, and newsletter')
+    .addTag('Notifications', 'Email delivery visibility and retry')
     .addTag('Webhooks', 'Inbound provider callbacks')
     .addTag('Operations', 'Audit and operational tooling')
     .build();
@@ -229,8 +230,10 @@ function applySuccessSchema(
   model?: Type<unknown>,
 ): void {
   const responses = (operation.responses ??= {});
+  // Redirect endpoints (newsletter confirmation/unsubscribe) are successful
+  // 3xx responses that intentionally carry no JSON envelope.
   const successStatuses = Object.keys(responses).filter((status) =>
-    /^2\d\d$/.test(status),
+    /^[23]\d\d$/.test(status),
   );
   const statuses = successStatuses.length > 0 ? successStatuses : ['200'];
 

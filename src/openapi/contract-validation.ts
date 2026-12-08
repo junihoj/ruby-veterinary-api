@@ -91,6 +91,14 @@ export function checkResponseShapes(document: OpenAPIObject): void {
           }
         }
       }
+      if (/^3\d\d$/.test(status)) {
+        // Redirects are intentional successes (newsletter confirm/unsubscribe)
+        // and must not pretend to return the JSON envelope.
+        hasSuccess = true;
+        if (response.content) {
+          fail(`${label}: ${status} redirect must not declare content`);
+        }
+      }
       if (/^[45]\d\d$/.test(status)) {
         const media = response.content?.['application/json'] as
           { schema?: unknown } | undefined;
@@ -99,7 +107,7 @@ export function checkResponseShapes(document: OpenAPIObject): void {
         }
       }
     }
-    if (!hasSuccess) fail(`${label}: no 2xx response documented`);
+    if (!hasSuccess) fail(`${label}: no 2xx or 3xx response documented`);
 
     const security = operation.security ?? [];
     const bearer = security.some((entry) => 'bearerAuth' in entry);

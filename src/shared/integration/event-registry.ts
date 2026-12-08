@@ -9,6 +9,9 @@ import { PrescriptionRequested } from '../../modules/pharmacy-authorisation/appl
 import { ArticlePublished } from '../../modules/publishing/application/events/article-published.event';
 import { ArticleUnpublished } from '../../modules/publishing/application/events/article-unpublished.event';
 import { NewsletterSubscribed } from '../../modules/publishing/application/events/newsletter-subscribed.event';
+import { NewsletterSubscriptionRequested } from '../../modules/publishing/application/events/newsletter-subscription-requested.event';
+import { AlertRaised } from '../../modules/notifications/application/events/alert-raised.event';
+import { NotificationDelivered } from '../../modules/notifications/application/events/notification-delivered.event';
 import {
   IntegrationEvent,
   IntegrationEventMetadata,
@@ -40,6 +43,9 @@ export const INTEGRATION_EVENT_TYPES: Readonly<
   ArticlePublished: ArticlePublished,
   ArticleUnpublished: ArticleUnpublished,
   NewsletterSubscribed: NewsletterSubscribed,
+  NewsletterSubscriptionRequested: NewsletterSubscriptionRequested,
+  NotificationDelivered: NotificationDelivered,
+  AlertRaised: AlertRaised,
 };
 
 export function reconstructIntegrationEvent(

@@ -2,6 +2,7 @@ import { Module } from '@nestjs/common';
 import { APP_INTERCEPTOR } from '@nestjs/core';
 import { AuditInterceptor } from '../../shared/cross-cutting/audit.interceptor';
 import { AuditLogService } from './application/audit-log.service';
+import { AlertRaisedHandler } from './application/handlers/alert-raised.handler';
 import { OperationsFacade } from './application/facades/operations-facade';
 import { OperationsFacadePort } from './application/facades/operations-facade-port';
 import { AuditLogRepository } from './infrastructure/repositories/audit-log.repository';
@@ -17,6 +18,7 @@ import { AdminAuditLogController } from './presentation/admin-audit-log.controll
   providers: [
     AuditLogRepository,
     AuditLogService,
+    AlertRaisedHandler,
     OperationsFacade,
     { provide: OperationsFacadePort, useExisting: OperationsFacade },
     { provide: APP_INTERCEPTOR, useClass: AuditInterceptor },

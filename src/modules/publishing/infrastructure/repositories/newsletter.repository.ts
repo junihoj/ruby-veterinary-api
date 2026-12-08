@@ -1,14 +1,21 @@
 import { Injectable } from '@nestjs/common';
-import type { Prisma } from '../../../../generated/prisma/client';
+import type {
+  NewsletterSubscriber,
+  Prisma,
+} from '../../../../generated/prisma/client';
 import { PrismaService } from '../../../../prisma/prisma.service';
 
-/** publishing.newsletter_subscribers persistence (subscribe-only in M7). */
+/** publishing.newsletter_subscribers persistence (double opt-in, M9). */
 @Injectable()
 export class NewsletterRepository {
   constructor(private readonly prisma: PrismaService) {}
 
   findByEmail(email: string) {
     return this.prisma.newsletterSubscriber.findUnique({ where: { email } });
+  }
+
+  findById(id: string) {
+    return this.prisma.newsletterSubscriber.findUnique({ where: { id } });
   }
 
   create(
@@ -35,5 +42,42 @@ export class NewsletterRepository {
         source,
       },
     });
+  }
+
+  touchPending(
+    id: string,
+    source: string | null,
+    tx?: Prisma.TransactionClient,
+  ) {
+    const db = tx ?? this.prisma;
+    return db.newsletterSubscriber.update({
+      where: { id },
+      data: { source },
+    });
+  }
+
+  async confirm(
+    id: string,
+    tx?: Prisma.TransactionClient,
+  ): Promise<NewsletterSubscriber | null> {
+    const db = tx ?? this.prisma;
+    const result = await db.newsletterSubscriber.updateMany({
+      where: { id, status: 'pending' },
+      data: { status: 'confirmed', confirmedAt: new Date() },
+    });
+    if (result.count === 0) return null;
+    return db.newsletterSubscriber.findUnique({ where: { id } });
+  }
+
+  async unsubscribe(
+    id: string,
+    tx?: Prisma.TransactionClient,
+  ): Promise<NewsletterSubscriber | null> {
+    const db = tx ?? this.prisma;
+    await db.newsletterSubscriber.updateMany({
+      where: { id, status: { not: 'unsubscribed' } },
+      data: { status: 'unsubscribed' },
+    });
+    return db.newsletterSubscriber.findUnique({ where: { id } });
   }
 }

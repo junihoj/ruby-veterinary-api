@@ -33,7 +33,9 @@ import {
   IntakeSubmissionResponse,
   MedicalHistoryRecordResponse,
   MedicalHistoryRecordUploadResponse,
+  NewsletterActionResponse,
   NewsletterSubscriptionResponse,
+  NotificationDeliveryResponse,
   OrderResponse,
   OwnerPetSummaryResponse,
   PaymentWebhookAckResponse,
@@ -260,6 +262,26 @@ export const OPERATION_CONTRACTS: Readonly<Record<string, OperationContract>> =
     updateTag: { model: TagResponse, shape: 'single' },
     subscribeNewsletter: {
       model: NewsletterSubscriptionResponse,
+      shape: 'single',
+    },
+    confirmNewsletter: {
+      model: NewsletterSubscriptionResponse,
+      shape: 'single',
+    },
+    confirmNewsletterRedirect: { shape: 'none' },
+    unsubscribeNewsletter: {
+      model: NewsletterActionResponse,
+      shape: 'single',
+    },
+    unsubscribeNewsletterRedirect: { shape: 'none' },
+
+    // Notifications
+    listNotificationDeliveries: {
+      model: NotificationDeliveryResponse,
+      shape: 'paginated',
+    },
+    retryNotificationDelivery: {
+      model: NotificationDeliveryResponse,
       shape: 'single',
     },
 

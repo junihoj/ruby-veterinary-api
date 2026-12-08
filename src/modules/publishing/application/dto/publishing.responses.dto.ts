@@ -69,3 +69,7 @@ export interface NewsletterSubscriptionDto {
   email: string;
   status: string;
 }
+
+export interface NewsletterActionDto {
+  status: string;
+}

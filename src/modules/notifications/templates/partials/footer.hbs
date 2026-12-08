@@ -1,0 +1,6 @@
+<div class="footer">
+  <p>{{clinic.name}} · {{clinic.address}}</p>
+  <p><a href="{{clinic.contactUrl}}">Contact us</a> · <a href="{{clinic.bookingUrl}}">Book an appointment</a>{{#if clinic.email}} · <a href="mailto:{{clinic.email}}">{{clinic.email}}</a>{{/if}}</p>
+  <p>{{clinic.phone}}</p>
+  {{#if unsubscribeUrl}}<p><a href="{{unsubscribeUrl}}">Unsubscribe from newsletter emails</a></p>{{/if}}
+</div>

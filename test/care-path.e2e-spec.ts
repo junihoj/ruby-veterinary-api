@@ -3,6 +3,7 @@ import request from 'supertest';
 import type { App } from 'supertest/types';
 import { createApp } from '../src/app.factory';
 import { PrismaService } from '../src/prisma/prisma.service';
+import { OutboxDispatcher } from '../src/shared/integration/outbox-dispatcher';
 import type { ErrorEnvelope } from '../src/shared/cross-cutting/envelope';
 import { PrefixedId } from '../src/shared/kernel/domain/prefixed-id';
 import type { AuthTokensDto } from '../src/modules/identity/application/dto/auth-response.dto';
@@ -52,6 +53,15 @@ describe('Care path — intake, acceptance, uploads, records (e2e)', () => {
     server().post(`/api/v1${path}`).set(auth(token));
   const patch = (path: string, token?: string) =>
     server().patch(`/api/v1${path}`).set(auth(token));
+
+  /** Drains all currently-claimable outbox rows (background polling is off). */
+  const drainOutbox = async (): Promise<void> => {
+    const dispatcher = app.get(OutboxDispatcher);
+    for (let pass = 0; pass < 100; pass += 1) {
+      if ((await dispatcher.dispatchOnce()) === 0) return;
+    }
+    throw new Error('Outbox did not drain within 100 passes.');
+  };
 
   const registerAndLogin = async (email: string) => {
     await post('/auth/register').send({ email, password }).expect(201);
@@ -104,7 +114,8 @@ describe('Care path — intake, acceptance, uploads, records (e2e)', () => {
       ).data.appointmentRequestId;
       expect(appointmentId).toMatch(/^apt_/);
 
-      // Alerts: dashboard row queued, email row delivered (console adapter).
+      // Alerts: dashboard row queued, email row queued until the outbox proves
+      // transport success through NotificationDelivered.
       const alerts = await prisma.formSubmissionAlert.findMany({
         where: {
           sourceType: 'appointment_request',
@@ -116,8 +127,15 @@ describe('Care path — intake, acceptance, uploads, records (e2e)', () => {
       const dashboardAlert = alerts.find(
         (a) => a.channel === 'admin_dashboard',
       );
-      expect(emailAlert?.status).toBe('delivered');
+      expect(emailAlert?.status).toBe('queued');
       expect(dashboardAlert?.status).toBe('queued');
+
+      await drainOutbox();
+      await expect(
+        prisma.formSubmissionAlert.findUniqueOrThrow({
+          where: { id: emailAlert?.id ?? '' },
+        }),
+      ).resolves.toMatchObject({ status: 'delivered' });
 
       // Staff queue + triage transitions.
       const queue = await get('/admin/appointment-requests', staffToken).expect(

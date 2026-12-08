@@ -75,6 +75,8 @@ export class ApprovePrescriptionHandler implements ICommandHandler<ApprovePrescr
               uuid,
             ),
             orderId: PrefixedId.format('order', row.orderId),
+            petId: PrefixedId.format('pet', row.petId),
+            ownerUserId: PrefixedId.format('user', row.userId),
             veterinarianUserId: command.actor.id,
             note: command.note,
           }),

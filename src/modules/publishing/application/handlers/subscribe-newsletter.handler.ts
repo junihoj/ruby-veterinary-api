@@ -5,13 +5,20 @@ import { IntegrationEventPublisher } from '../../../../shared/integration/integr
 import { UnitOfWork } from '../../../../shared/kernel/unit-of-work';
 import { SubscribeNewsletterCommand } from '../commands/subscribe-newsletter.command';
 import { NewsletterSubscriptionDto } from '../dto/publishing.responses.dto';
-import { NewsletterSubscribed } from '../events/newsletter-subscribed.event';
+import { NewsletterSubscriptionRequested } from '../events/newsletter-subscription-requested.event';
+import { NewsletterTokenService } from '../../infrastructure/services/newsletter-token.service';
 import { NewsletterRepository } from '../../infrastructure/repositories/newsletter.repository';
 
+/**
+ * Public newsletter capture (M9 double opt-in). Capturing an address only
+ * creates/refreshes a `pending` row and emits a confirmation request;
+ * `NewsletterSubscribed` belongs to the confirm handler.
+ */
 @CommandHandler(SubscribeNewsletterCommand)
 export class SubscribeNewsletterHandler implements ICommandHandler<SubscribeNewsletterCommand> {
   constructor(
     private readonly subscribers: NewsletterRepository,
+    private readonly tokens: NewsletterTokenService,
     private readonly events: IntegrationEventPublisher,
     private readonly uow: UnitOfWork,
   ) {}
@@ -24,16 +31,30 @@ export class SubscribeNewsletterHandler implements ICommandHandler<SubscribeNews
     const existing = await this.subscribers.findByEmail(email);
 
     if (existing) {
-      if (existing.status !== 'unsubscribed') {
-        return { email: existing.email, status: existing.status };
+      if (existing.status === 'confirmed' || existing.status === 'active') {
+        return { email: existing.email, status: 'confirmed' };
       }
+
+      if (existing.status === 'pending') {
+        const row = await this.uow.run(async (tx) => {
+          const updated = await this.subscribers.touchPending(
+            existing.id,
+            source,
+            tx,
+          );
+          await this.requestConfirmation(updated, tx);
+          return updated;
+        });
+        return { email: row.email, status: row.status };
+      }
+
       const row = await this.uow.run(async (tx) => {
         const reactivated = await this.subscribers.reactivate(
           existing.id,
           source,
           tx,
         );
-        await this.raise(reactivated.id, source, tx);
+        await this.requestConfirmation(reactivated, tx);
         return reactivated;
       });
       return { email: row.email, status: row.status };
@@ -50,7 +71,7 @@ export class SubscribeNewsletterHandler implements ICommandHandler<SubscribeNews
           },
           tx,
         );
-        await this.raise(created.id, source, tx);
+        await this.requestConfirmation(created, tx);
         return created;
       });
       return { email: row.email, status: row.status };
@@ -68,15 +89,25 @@ export class SubscribeNewsletterHandler implements ICommandHandler<SubscribeNews
     }
   }
 
-  private raise(
-    id: string,
-    source: string | null,
+  private requestConfirmation(
+    row: {
+      id: string;
+      email: string;
+      consentedAt: Date;
+      source: string | null;
+    },
     tx: Prisma.TransactionClient,
   ): Promise<void> {
+    const confirmToken = this.tokens.createConfirmToken(row);
+    const unsubscribeToken = this.tokens.createUnsubscribeToken(row);
     return this.events.publish(
-      new NewsletterSubscribed({
-        subscriberId: PrefixedId.format('newsletterSubscriber', id),
-        source,
+      new NewsletterSubscriptionRequested({
+        subscriberId: PrefixedId.format('newsletterSubscriber', row.id),
+        email: row.email,
+        source: row.source,
+        confirmationUrl: this.tokens.confirmUrl(confirmToken),
+        unsubscribeUrl: this.tokens.unsubscribeUrl(unsubscribeToken),
+        consentVersion: row.consentedAt.toISOString(),
       }),
       tx,
     );

@@ -3,6 +3,8 @@ import request from 'supertest';
 import { App } from 'supertest/types';
 import { createApp } from '../src/app.factory';
 import { PrismaService } from '../src/prisma/prisma.service';
+import { OutboxDispatcher } from '../src/shared/integration/outbox-dispatcher';
+import { NewsletterTokenService } from '../src/modules/publishing/infrastructure/services/newsletter-token.service';
 import type { ErrorEnvelope } from '../src/shared/cross-cutting/envelope';
 import { PrefixedId } from '../src/shared/kernel/domain/prefixed-id';
 import type { AuthTokensDto } from '../src/modules/identity/application/dto/auth-response.dto';
@@ -10,6 +12,7 @@ import type {
   ArticleDetailDto,
   ArticleSummaryDto,
   CategoryDto,
+  NewsletterActionDto,
   NewsletterSubscriptionDto,
   TagDto,
 } from '../src/modules/publishing/application/dto/publishing.responses.dto';
@@ -74,6 +77,20 @@ describe('Publishing content path (e2e)', () => {
     server().post(`/api/v1${path}`).set(auth(token));
   const patch = (path: string, token?: string) =>
     server().patch(`/api/v1${path}`).set(auth(token));
+
+  /**
+   * Drains every currently-claimable outbox row. Other e2e files leave rows
+   * pending (they do not run background pollers), so a single dispatchOnce()
+   * may process an unrelated batch and never reach this file's events.
+   */
+  const drainOutbox = async (): Promise<void> => {
+    const dispatcher = app.get(OutboxDispatcher);
+    for (let pass = 0; pass < 100; pass += 1) {
+      const processed = await dispatcher.dispatchOnce();
+      if (processed === 0) return;
+    }
+    throw new Error('Outbox did not drain within 100 passes.');
+  };
 
   beforeAll(async () => {
     app = (await createApp()) as INestApplication<App>;
@@ -468,7 +485,7 @@ describe('Publishing content path (e2e)', () => {
   });
 
   describe('newsletter', () => {
-    it('stores pending, reactivates unsubscribed, is idempotent, and rate limits', async () => {
+    it('captures pending, confirms by signed token, sends mail, and unsubscribes in one click', async () => {
       const email = `newsletter-${runId}@example.com`;
       const first = await post('/newsletter/subscribe')
         .send({ email, source: 'footer' })
@@ -479,6 +496,161 @@ describe('Publishing content path (e2e)', () => {
         status: 'pending',
       });
 
+      const requested = await prisma.outboxEvent.findFirst({
+        where: {
+          eventName: 'NewsletterSubscriptionRequested',
+          payload: { path: ['email'], equals: email },
+        },
+        orderBy: { occurredAt: 'desc' },
+      });
+      expect(requested).not.toBeNull();
+      const confirmationUrl = (
+        requested?.payload as { confirmationUrl: string }
+      ).confirmationUrl;
+      const confirmToken = new URL(confirmationUrl).searchParams.get('token');
+      expect(confirmToken).toBeTruthy();
+
+      const confirmedRedirect = await server()
+        .get(
+          `/api/v1/newsletter/confirm?token=${encodeURIComponent(
+            confirmToken as string,
+          )}`,
+        )
+        .expect(302);
+      expect(
+        new URL(confirmedRedirect.headers.location).searchParams.get('status'),
+      ).toBe('confirmed');
+      const confirmed = await prisma.newsletterSubscriber.findUnique({
+        where: { email },
+      });
+      expect(confirmed?.status).toBe('confirmed');
+      expect(confirmed?.confirmedAt).not.toBeNull();
+
+      await drainOutbox();
+
+      const subscribed = await prisma.outboxEvent.findFirst({
+        where: {
+          eventName: 'NewsletterSubscribed',
+          payload: { path: ['email'], equals: email },
+        },
+        orderBy: { occurredAt: 'desc' },
+      });
+      expect(subscribed).not.toBeNull();
+      const unsubscribeUrl = (subscribed?.payload as { unsubscribeUrl: string })
+        .unsubscribeUrl;
+      const unsubscribeToken = new URL(unsubscribeUrl).searchParams.get(
+        'token',
+      );
+      expect(unsubscribeToken).toBeTruthy();
+
+      const deliveries = await prisma.notificationDelivery.findMany({
+        where: { toAddress: email },
+        orderBy: { createdAt: 'asc' },
+      });
+      expect(deliveries.map((row) => row.templateId)).toEqual([
+        'newsletter-confirm',
+        'newsletter-welcome',
+      ]);
+      expect(deliveries.every((row) => row.status === 'sent')).toBe(true);
+
+      // Admin delivery visibility and idempotent retry of an already-sent row.
+      const deliveryId = PrefixedId.format(
+        'notificationDelivery',
+        deliveries[0]?.id ?? '',
+      );
+      const listed = await get(
+        '/admin/notifications/deliveries?template=newsletter-confirm&limit=100',
+        staffToken,
+      ).expect(200);
+      expect(
+        (
+          listed.body as PagedEnvelope<{ id: string; status: string }>
+        ).data.some((row) => row.id === deliveryId),
+      ).toBe(true);
+      const retried = await post(
+        `/admin/notifications/deliveries/${deliveryId}/retry`,
+        staffToken,
+      ).expect(200);
+      expect((retried.body as Envelope<{ status: string }>).data.status).toBe(
+        'sent',
+      );
+      await post(
+        `/admin/notifications/deliveries/${deliveryId}/retry`,
+        clientToken,
+      ).expect(403);
+      await get(
+        '/admin/notifications/deliveries?status=bogus',
+        staffToken,
+      ).expect(400);
+      await post(
+        '/admin/notifications/deliveries/dlv_not-a-uuid/retry',
+        staffToken,
+      ).expect(400);
+
+      // Expired and tampered tokens are neutral for confirmation redirects.
+      const tokens = app.get(NewsletterTokenService, { strict: false });
+      const current = await prisma.newsletterSubscriber.findUnique({
+        where: { email },
+      });
+      const clock = jest.spyOn(Date, 'now');
+      clock.mockReturnValue(Date.now() - 49 * 60 * 60 * 1000);
+      const expiredToken = tokens.createConfirmToken(current as never);
+      clock.mockRestore();
+      const expired = await server()
+        .get(
+          `/api/v1/newsletter/confirm?token=${encodeURIComponent(expiredToken)}`,
+        )
+        .expect(302);
+      expect(new URL(expired.headers.location).searchParams.get('status')).toBe(
+        'invalid',
+      );
+
+      const tampered = await server()
+        .get('/api/v1/newsletter/confirm?token=tampered')
+        .expect(302);
+      expect(
+        new URL(tampered.headers.location).searchParams.get('status'),
+      ).toBe('invalid');
+
+      await post('/newsletter/confirm')
+        .send({ token: 'tampered' })
+        .expect(400)
+        .expect((res) => {
+          expect((res.body as ErrorEnvelope).error.code).toBe('INVALID_TOKEN');
+        });
+
+      const oneClick = await server()
+        .post(
+          `/api/v1/newsletter/unsubscribe?token=${encodeURIComponent(
+            unsubscribeToken as string,
+          )}`,
+        )
+        .type('form')
+        .send({ 'List-Unsubscribe': 'One-Click' })
+        .expect(200);
+      expect((oneClick.body as Envelope<NewsletterActionDto>).data).toEqual({
+        status: 'unsubscribed',
+      });
+      const unsubscribed = await prisma.newsletterSubscriber.findUnique({
+        where: { email },
+      });
+      expect(unsubscribed?.status).toBe('unsubscribed');
+      await expect(
+        prisma.suppression.findUnique({ where: { address: email } }),
+      ).resolves.toMatchObject({ reason: 'newsletter_unsubscribe' });
+
+      // The redirect path stays neutral even for a tampered token.
+      const neutral = await server()
+        .get('/api/v1/newsletter/unsubscribe?token=tampered')
+        .expect(302);
+      expect(new URL(neutral.headers.location).searchParams.get('status')).toBe(
+        'unsubscribed',
+      );
+    });
+
+    it('reactivates an unsubscribed address and rate limits captures', async () => {
+      const email = `newsletter-rate-${runId}@example.com`;
+      await post('/newsletter/subscribe').send({ email }).expect(201);
       await prisma.newsletterSubscriber.update({
         where: { email },
         data: { status: 'unsubscribed', confirmedAt: new Date() },

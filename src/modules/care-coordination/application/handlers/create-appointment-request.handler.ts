@@ -71,6 +71,7 @@ export class CreateAppointmentRequestHandler implements ICommandHandler<CreateAp
     await this.alerts.raise({
       sourceType: 'appointment_request',
       sourceId: row.id,
+      templateId: 'appointment-request-staff-alert',
       subject: `Appointment request: ${row.petName} (${row.urgency})`,
       body:
         `${row.contactName} <${row.contactEmail}> · ${row.contactPhone}\n` +

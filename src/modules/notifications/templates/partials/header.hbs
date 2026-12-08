@@ -1,0 +1,7 @@
+<div class="brand">
+  {{#if clinic.logoUrl}}
+    <a href="{{clinic.contactUrl}}"><img class="brand-logo" src="{{clinic.logoUrl}}" alt="{{clinic.name}}" /></a>
+  {{else}}
+    <a href="{{clinic.contactUrl}}">{{clinic.name}}</a>
+  {{/if}}
+</div>

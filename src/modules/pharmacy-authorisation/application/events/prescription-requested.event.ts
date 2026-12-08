@@ -4,6 +4,7 @@ export interface PrescriptionRequestedPayload {
   prescriptionRequestId: string;
   orderId: string;
   petId: string;
+  ownerUserId: string;
   veterinarianUserId: string;
   orderItemIds: string[];
 }

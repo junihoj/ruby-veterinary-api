@@ -1,8 +1,10 @@
+import { ConfirmNewsletterCommand } from '../commands/confirm-newsletter.command';
 import { CreateArticleCommand } from '../commands/create-article.command';
 import { CreateCategoryCommand } from '../commands/create-category.command';
 import { CreateTagCommand } from '../commands/create-tag.command';
 import { PublishArticleCommand } from '../commands/publish-article.command';
 import { SubscribeNewsletterCommand } from '../commands/subscribe-newsletter.command';
+import { UnsubscribeNewsletterCommand } from '../commands/unsubscribe-newsletter.command';
 import { UpdateArticleCommand } from '../commands/update-article.command';
 import { UpdateCategoryCommand } from '../commands/update-category.command';
 import { UpdateTagCommand } from '../commands/update-tag.command';
@@ -10,6 +12,7 @@ import {
   ArticleDetailDto,
   ArticleSummaryDto,
   CategoryDto,
+  NewsletterActionDto,
   NewsletterSubscriptionDto,
   TagDto,
 } from '../dto/publishing.responses.dto';
@@ -62,4 +65,10 @@ export abstract class PublishingFacadePort {
   abstract subscribeNewsletter(
     command: SubscribeNewsletterCommand,
   ): Promise<NewsletterSubscriptionDto>;
+  abstract confirmNewsletter(
+    command: ConfirmNewsletterCommand,
+  ): Promise<NewsletterSubscriptionDto>;
+  abstract unsubscribeNewsletter(
+    command: UnsubscribeNewsletterCommand,
+  ): Promise<NewsletterActionDto>;
 }

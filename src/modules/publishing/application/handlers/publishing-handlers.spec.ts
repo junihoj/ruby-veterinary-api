@@ -8,7 +8,8 @@ import { ArticlePresenter } from '../dto/article.presenter';
 import { ArticleRepository } from '../../infrastructure/repositories/article.repository';
 import { NewsletterRepository } from '../../infrastructure/repositories/newsletter.repository';
 import { ArticlePublished } from '../events/article-published.event';
-import { NewsletterSubscribed } from '../events/newsletter-subscribed.event';
+import { NewsletterSubscriptionRequested } from '../events/newsletter-subscription-requested.event';
+import { NewsletterTokenService } from '../../infrastructure/services/newsletter-token.service';
 
 const ARTICLE_UUID = '00000000-0000-4000-8000-000000000001';
 
@@ -140,13 +141,27 @@ describe('publishing handlers', () => {
   });
 
   describe('SubscribeNewsletterHandler', () => {
+    const consentedAt = new Date('2026-12-01T10:00:00.000Z');
+    const tokens = {
+      createConfirmToken: jest.fn(() => 'confirm-token'),
+      createUnsubscribeToken: jest.fn(() => 'unsubscribe-token'),
+      confirmUrl: jest.fn(
+        (token: string) =>
+          `https://app.test/api/v1/newsletter/confirm?token=${token}`,
+      ),
+      unsubscribeUrl: jest.fn(
+        (token: string) =>
+          `https://app.test/api/v1/newsletter/unsubscribe?token=${token}`,
+      ),
+    } as unknown as NewsletterTokenService;
+
     beforeEach(() => jest.clearAllMocks());
 
-    it('returns an existing active subscription without a second event', async () => {
+    it('returns an existing confirmed subscription without a second event', async () => {
       const findByEmail = jest.fn().mockResolvedValue({
         id: 'sub-1',
         email: 'a@example.com',
-        status: 'active',
+        status: 'confirmed',
       });
       const create = jest.fn();
       const reactivate = jest.fn();
@@ -158,6 +173,7 @@ describe('publishing handlers', () => {
       const { publish, publisher } = makeEvents();
       const handler = new SubscribeNewsletterHandler(
         subscribers,
+        tokens,
         publisher,
         uow,
       );
@@ -166,17 +182,19 @@ describe('publishing handlers', () => {
         handler.execute(
           new SubscribeNewsletterCommand({ email: 'A@Example.com ' }),
         ),
-      ).resolves.toEqual({ email: 'a@example.com', status: 'active' });
+      ).resolves.toEqual({ email: 'a@example.com', status: 'confirmed' });
       expect(create).not.toHaveBeenCalled();
       expect(publish).not.toHaveBeenCalled();
     });
 
-    it('creates a pending row and raises NewsletterSubscribed', async () => {
+    it('creates a pending row and raises only NewsletterSubscriptionRequested', async () => {
       const findByEmail = jest.fn().mockResolvedValue(null);
       const create = jest.fn().mockResolvedValue({
         id: '00000000-0000-4000-8000-000000000009',
         email: 'new@example.com',
         status: 'pending',
+        consentedAt,
+        source: 'footer',
       });
       const subscribers = {
         findByEmail,
@@ -185,6 +203,7 @@ describe('publishing handlers', () => {
       const { publish, publisher } = makeEvents();
       const handler = new SubscribeNewsletterHandler(
         subscribers,
+        tokens,
         publisher,
         uow,
       );
@@ -205,10 +224,16 @@ describe('publishing handlers', () => {
         expect.anything(),
       );
       const event = publish.mock.calls[0]?.[0];
-      expect(event).toBeInstanceOf(NewsletterSubscribed);
-      expect((event as NewsletterSubscribed).payload).toEqual({
+      expect(event).toBeInstanceOf(NewsletterSubscriptionRequested);
+      expect((event as NewsletterSubscriptionRequested).payload).toEqual({
         subscriberId: 'nls_00000000-0000-4000-8000-000000000009',
+        email: 'new@example.com',
         source: 'footer',
+        confirmationUrl:
+          'https://app.test/api/v1/newsletter/confirm?token=confirm-token',
+        unsubscribeUrl:
+          'https://app.test/api/v1/newsletter/unsubscribe?token=unsubscribe-token',
+        consentVersion: consentedAt.toISOString(),
       });
     });
 
@@ -223,6 +248,8 @@ describe('publishing handlers', () => {
         id: '00000000-0000-4000-8000-000000000010',
         email: 'back@example.com',
         status: 'pending',
+        consentedAt,
+        source: null,
       });
       const subscribers = {
         findByEmail,
@@ -232,6 +259,7 @@ describe('publishing handlers', () => {
       const { publish, publisher } = makeEvents();
       const handler = new SubscribeNewsletterHandler(
         subscribers,
+        tokens,
         publisher,
         uow,
       );
@@ -247,6 +275,9 @@ describe('publishing handlers', () => {
         expect.anything(),
       );
       expect(publish).toHaveBeenCalledTimes(1);
+      expect(publish.mock.calls[0]?.[0]).toBeInstanceOf(
+        NewsletterSubscriptionRequested,
+      );
     });
   });
 });

@@ -1,0 +1,2842 @@
+// Jest Snapshot v1, https://jestjs.io/docs/snapshot-testing
+
+exports[`TemplateRenderer account-welcome matches its subject, HTML, and text snapshot 1`] = `
+{
+  "headers": {},
+  "html": "<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="color-scheme" content="light">
+    <title>Welcome to Ruby Veterinary Clinic</title>
+    <style>
+@media only screen and (max-width: 520px) {
+  .card-inner {
+    padding: 24px 18px;
+  }
+
+  h1 {
+    font-size: 22px;
+  }
+}
+</style>
+  </head>
+  <body style="margin: 0; padding: 0; background: #f5f1e8; color: #26221d; font-family: Arial, Helvetica, sans-serif;">
+    <div class="preheader" style="visibility: hidden; opacity: 0; color: transparent; height: 0; width: 0; overflow: hidden; display: none;">Your client account is ready.</div>
+    <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0">
+      <tr>
+        <td align="center">
+          <table role="presentation" class="shell" cellspacing="0" cellpadding="0" border="0" style="width: 100%; max-width: 640px; margin: 0 auto; padding: 24px 12px;" width="100%">
+            <tr><td><div class="brand" style="padding: 8px 4px 18px; font-size: 20px; font-weight: 700; letter-spacing: 0.02em;">
+    <a href="https://ruby-veterinary.com" style="color: #5b2d2d; text-decoration: none;">Ruby Veterinary Clinic</a>
+</div>
+</td></tr>
+            <tr>
+              <td>
+                <table role="presentation" class="card" cellspacing="0" cellpadding="0" border="0" style="width: 100%; background: #ffffff; border-radius: 14px; border: 1px solid #e7dfd1;" width="100%">
+                  <tr><td class="card-inner" style="padding: 32px;"><h1 style="margin: 0 0 18px; font-size: 26px; line-height: 1.25; color: #3d2424;">Welcome to Ruby Veterinary Clinic</h1>
+<p style="margin: 0 0 16px; font-size: 16px; line-height: 1.6;">Hi Mabel,</p>
+<p style="margin: 0 0 16px; font-size: 16px; line-height: 1.6;">Your client account has been created. You can use it to manage appointments, pet records, and orders.</p>
+
+<table role="presentation" class="details" style="width: 100%; border-collapse: collapse; margin: 20px 0 24px;" width="100%">
+  <tbody>
+    <tr><th style="text-align: left; vertical-align: top; width: 38%; padding: 10px 12px 10px 0; border-bottom: 1px solid #eee6da; color: #6d6258; font-size: 14px; font-weight: 600;" width="38%" align="left" valign="top">Email</th><td style="vertical-align: top; padding: 10px 0; border-bottom: 1px solid #eee6da; font-size: 15px;" valign="top">mabel@example.com</td></tr>
+    <tr><th style="text-align: left; vertical-align: top; width: 38%; padding: 10px 12px 10px 0; border-bottom: 1px solid #eee6da; color: #6d6258; font-size: 14px; font-weight: 600;" width="38%" align="left" valign="top">Next step</th><td style="vertical-align: top; padding: 10px 0; border-bottom: 1px solid #eee6da; font-size: 15px;" valign="top">Add your pet’s details</td></tr>
+  </tbody>
+</table>
+<a class="button" href="https://ruby-veterinary.com/account" style="display: inline-block; background: #5b2d2d; text-decoration: none; padding: 13px 22px; border-radius: 8px; font-size: 16px; font-weight: 700; margin: 4px 0 22px; color: #ffffff;">Open your account</a>
+
+
+<p style="margin: 0 0 16px; font-size: 16px; line-height: 1.6;">We are here if you need anything.</p>
+</td></tr>
+                </table>
+              </td>
+            </tr>
+            <tr><td><div class="footer" style="padding: 22px 6px 0; color: #756b61; font-size: 13px; line-height: 1.6;">
+  <p style="margin: 0 0 16px; font-size: 16px; line-height: 1.6;">Ruby Veterinary Clinic · 1 Ruby Lane, London, GB</p>
+  <p style="margin: 0 0 16px; font-size: 16px; line-height: 1.6;"><a href="https://ruby-veterinary.com" style="color: #5b2d2d;">Contact us</a> · <a href="https://calendly.com/ezeonyekachukwu97/30min" style="color: #5b2d2d;">Book an appointment</a> · <a href="mailto:hello@example.com" style="color: #5b2d2d;">hello@example.com</a></p>
+  <p style="margin: 0 0 16px; font-size: 16px; line-height: 1.6;">+2348139640640</p>
+  
+</div>
+</td></tr>
+          </table>
+        </td>
+      </tr>
+    </table>
+  </body>
+</html>
+",
+  "subject": "Welcome to Ruby Veterinary Clinic",
+  "text": "Welcome to Ruby Veterinary Clinic
+
+Hi Mabel,
+
+Your client account has been created. You can use it to manage appointments, pet records, and orders.
+
+Email: mabel@example.com
+Next step: Add your pet’s details
+Open your account: https://ruby-veterinary.com/account
+
+We are here if you need anything.
+
+Ruby Veterinary Clinic
+1 Ruby Lane, London, GB
++2348139640640
+hello@example.com",
+}
+`;
+
+exports[`TemplateRenderer appointment-request-received matches its subject, HTML, and text snapshot 1`] = `
+{
+  "headers": {},
+  "html": "<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="color-scheme" content="light">
+    <title>We received your appointment request</title>
+    <style>
+@media only screen and (max-width: 520px) {
+  .card-inner {
+    padding: 24px 18px;
+  }
+
+  h1 {
+    font-size: 22px;
+  }
+}
+</style>
+  </head>
+  <body style="margin: 0; padding: 0; background: #f5f1e8; color: #26221d; font-family: Arial, Helvetica, sans-serif;">
+    <div class="preheader" style="visibility: hidden; opacity: 0; color: transparent; height: 0; width: 0; overflow: hidden; display: none;">Our team will confirm your appointment shortly.</div>
+    <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0">
+      <tr>
+        <td align="center">
+          <table role="presentation" class="shell" cellspacing="0" cellpadding="0" border="0" style="width: 100%; max-width: 640px; margin: 0 auto; padding: 24px 12px;" width="100%">
+            <tr><td><div class="brand" style="padding: 8px 4px 18px; font-size: 20px; font-weight: 700; letter-spacing: 0.02em;">
+    <a href="https://ruby-veterinary.com" style="color: #5b2d2d; text-decoration: none;">Ruby Veterinary Clinic</a>
+</div>
+</td></tr>
+            <tr>
+              <td>
+                <table role="presentation" class="card" cellspacing="0" cellpadding="0" border="0" style="width: 100%; background: #ffffff; border-radius: 14px; border: 1px solid #e7dfd1;" width="100%">
+                  <tr><td class="card-inner" style="padding: 32px;"><h1 style="margin: 0 0 18px; font-size: 26px; line-height: 1.25; color: #3d2424;">Appointment request received</h1>
+<p style="margin: 0 0 16px; font-size: 16px; line-height: 1.6;">Hi Mabel,</p>
+<p style="margin: 0 0 16px; font-size: 16px; line-height: 1.6;">Thank you for contacting Ruby Veterinary Clinic. We have received your request and the team will confirm the next available appointment.</p>
+<p class="reference" style="margin: 0 0 16px; line-height: 1.6; font-size: 13px; color: #6d6258;">Reference: apt_fixture</p>
+<table role="presentation" class="details" style="width: 100%; border-collapse: collapse; margin: 20px 0 24px;" width="100%">
+  <tbody>
+    <tr><th style="text-align: left; vertical-align: top; width: 38%; padding: 10px 12px 10px 0; border-bottom: 1px solid #eee6da; color: #6d6258; font-size: 14px; font-weight: 600;" width="38%" align="left" valign="top">Pet</th><td style="vertical-align: top; padding: 10px 0; border-bottom: 1px solid #eee6da; font-size: 15px;" valign="top">Biscuit (dog)</td></tr>
+    <tr><th style="text-align: left; vertical-align: top; width: 38%; padding: 10px 12px 10px 0; border-bottom: 1px solid #eee6da; color: #6d6258; font-size: 14px; font-weight: 600;" width="38%" align="left" valign="top">Reason</th><td style="vertical-align: top; padding: 10px 0; border-bottom: 1px solid #eee6da; font-size: 15px;" valign="top">Annual vaccination</td></tr>
+    <tr><th style="text-align: left; vertical-align: top; width: 38%; padding: 10px 12px 10px 0; border-bottom: 1px solid #eee6da; color: #6d6258; font-size: 14px; font-weight: 600;" width="38%" align="left" valign="top">Urgency</th><td style="vertical-align: top; padding: 10px 0; border-bottom: 1px solid #eee6da; font-size: 15px;" valign="top">Routine</td></tr>
+    <tr><th style="text-align: left; vertical-align: top; width: 38%; padding: 10px 12px 10px 0; border-bottom: 1px solid #eee6da; color: #6d6258; font-size: 14px; font-weight: 600;" width="38%" align="left" valign="top">Preferred window</th><td style="vertical-align: top; padding: 10px 0; border-bottom: 1px solid #eee6da; font-size: 15px;" valign="top">Weekday mornings</td></tr>
+  </tbody>
+</table>
+<a class="button" href="https://ruby-veterinary.com" style="display: inline-block; background: #5b2d2d; text-decoration: none; padding: 13px 22px; border-radius: 8px; font-size: 16px; font-weight: 700; margin: 4px 0 22px; color: #ffffff;">Visit the clinic website</a>
+
+
+<p style="margin: 0 0 16px; font-size: 16px; line-height: 1.6;">If your pet needs urgent care, please call the clinic directly.</p>
+</td></tr>
+                </table>
+              </td>
+            </tr>
+            <tr><td><div class="footer" style="padding: 22px 6px 0; color: #756b61; font-size: 13px; line-height: 1.6;">
+  <p style="margin: 0 0 16px; font-size: 16px; line-height: 1.6;">Ruby Veterinary Clinic · 1 Ruby Lane, London, GB</p>
+  <p style="margin: 0 0 16px; font-size: 16px; line-height: 1.6;"><a href="https://ruby-veterinary.com" style="color: #5b2d2d;">Contact us</a> · <a href="https://calendly.com/ezeonyekachukwu97/30min" style="color: #5b2d2d;">Book an appointment</a> · <a href="mailto:hello@example.com" style="color: #5b2d2d;">hello@example.com</a></p>
+  <p style="margin: 0 0 16px; font-size: 16px; line-height: 1.6;">+2348139640640</p>
+  
+</div>
+</td></tr>
+          </table>
+        </td>
+      </tr>
+    </table>
+  </body>
+</html>
+",
+  "subject": "We received your appointment request",
+  "text": "Appointment request received
+
+Hi Mabel,
+
+Thank you for contacting Ruby Veterinary Clinic. We have received your request and the team will confirm the next available appointment.
+Reference: apt_fixture
+
+Pet: Biscuit (dog)
+Reason: Annual vaccination
+Urgency: Routine
+Preferred window: Weekday mornings
+Visit the clinic website: https://ruby-veterinary.com
+
+If your pet needs urgent care, please call the clinic directly.
+
+Ruby Veterinary Clinic
+1 Ruby Lane, London, GB
++2348139640640
+hello@example.com",
+}
+`;
+
+exports[`TemplateRenderer appointment-request-staff-alert matches its subject, HTML, and text snapshot 1`] = `
+{
+  "headers": {},
+  "html": "<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="color-scheme" content="light">
+    <title>New appointment request: Biscuit (routine)</title>
+    <style>
+@media only screen and (max-width: 520px) {
+  .card-inner {
+    padding: 24px 18px;
+  }
+
+  h1 {
+    font-size: 22px;
+  }
+}
+</style>
+  </head>
+  <body style="margin: 0; padding: 0; background: #f5f1e8; color: #26221d; font-family: Arial, Helvetica, sans-serif;">
+    <div class="preheader" style="visibility: hidden; opacity: 0; color: transparent; height: 0; width: 0; overflow: hidden; display: none;">A new appointment request is waiting in the dashboard.</div>
+    <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0">
+      <tr>
+        <td align="center">
+          <table role="presentation" class="shell" cellspacing="0" cellpadding="0" border="0" style="width: 100%; max-width: 640px; margin: 0 auto; padding: 24px 12px;" width="100%">
+            <tr><td><div class="brand" style="padding: 8px 4px 18px; font-size: 20px; font-weight: 700; letter-spacing: 0.02em;">
+    <a href="https://ruby-veterinary.com" style="color: #5b2d2d; text-decoration: none;">Ruby Veterinary Clinic</a>
+</div>
+</td></tr>
+            <tr>
+              <td>
+                <table role="presentation" class="card" cellspacing="0" cellpadding="0" border="0" style="width: 100%; background: #ffffff; border-radius: 14px; border: 1px solid #e7dfd1;" width="100%">
+                  <tr><td class="card-inner" style="padding: 32px;"><h1 style="margin: 0 0 18px; font-size: 26px; line-height: 1.25; color: #3d2424;">New appointment request</h1>
+<p style="margin: 0 0 16px; font-size: 16px; line-height: 1.6;">Hi Front desk team,</p>
+<p style="margin: 0 0 16px; font-size: 16px; line-height: 1.6;">A new appointment request has arrived. Review the dashboard queue and contact the owner to confirm the booking.</p>
+<p class="reference" style="margin: 0 0 16px; line-height: 1.6; font-size: 13px; color: #6d6258;">Reference: apt_fixture</p>
+<table role="presentation" class="details" style="width: 100%; border-collapse: collapse; margin: 20px 0 24px;" width="100%">
+  <tbody>
+    <tr><th style="text-align: left; vertical-align: top; width: 38%; padding: 10px 12px 10px 0; border-bottom: 1px solid #eee6da; color: #6d6258; font-size: 14px; font-weight: 600;" width="38%" align="left" valign="top">Owner</th><td style="vertical-align: top; padding: 10px 0; border-bottom: 1px solid #eee6da; font-size: 15px;" valign="top">Mabel Whitcombe</td></tr>
+    <tr><th style="text-align: left; vertical-align: top; width: 38%; padding: 10px 12px 10px 0; border-bottom: 1px solid #eee6da; color: #6d6258; font-size: 14px; font-weight: 600;" width="38%" align="left" valign="top">Phone</th><td style="vertical-align: top; padding: 10px 0; border-bottom: 1px solid #eee6da; font-size: 15px;" valign="top">+44 20 7999 1234</td></tr>
+    <tr><th style="text-align: left; vertical-align: top; width: 38%; padding: 10px 12px 10px 0; border-bottom: 1px solid #eee6da; color: #6d6258; font-size: 14px; font-weight: 600;" width="38%" align="left" valign="top">Email</th><td style="vertical-align: top; padding: 10px 0; border-bottom: 1px solid #eee6da; font-size: 15px;" valign="top">mabel@example.com</td></tr>
+    <tr><th style="text-align: left; vertical-align: top; width: 38%; padding: 10px 12px 10px 0; border-bottom: 1px solid #eee6da; color: #6d6258; font-size: 14px; font-weight: 600;" width="38%" align="left" valign="top">Pet</th><td style="vertical-align: top; padding: 10px 0; border-bottom: 1px solid #eee6da; font-size: 15px;" valign="top">Biscuit (dog)</td></tr>
+    <tr><th style="text-align: left; vertical-align: top; width: 38%; padding: 10px 12px 10px 0; border-bottom: 1px solid #eee6da; color: #6d6258; font-size: 14px; font-weight: 600;" width="38%" align="left" valign="top">Reason</th><td style="vertical-align: top; padding: 10px 0; border-bottom: 1px solid #eee6da; font-size: 15px;" valign="top">Annual vaccination</td></tr>
+    <tr><th style="text-align: left; vertical-align: top; width: 38%; padding: 10px 12px 10px 0; border-bottom: 1px solid #eee6da; color: #6d6258; font-size: 14px; font-weight: 600;" width="38%" align="left" valign="top">Urgency</th><td style="vertical-align: top; padding: 10px 0; border-bottom: 1px solid #eee6da; font-size: 15px;" valign="top">Routine</td></tr>
+  </tbody>
+</table>
+<a class="button" href="https://ruby-veterinary.com/admin/appointment-requests" style="display: inline-block; background: #5b2d2d; text-decoration: none; padding: 13px 22px; border-radius: 8px; font-size: 16px; font-weight: 700; margin: 4px 0 22px; color: #ffffff;">Open appointment queue</a>
+
+
+<p style="margin: 0 0 16px; font-size: 16px; line-height: 1.6;">Open the staff dashboard to triage this request.</p>
+</td></tr>
+                </table>
+              </td>
+            </tr>
+            <tr><td><div class="footer" style="padding: 22px 6px 0; color: #756b61; font-size: 13px; line-height: 1.6;">
+  <p style="margin: 0 0 16px; font-size: 16px; line-height: 1.6;">Ruby Veterinary Clinic · 1 Ruby Lane, London, GB</p>
+  <p style="margin: 0 0 16px; font-size: 16px; line-height: 1.6;"><a href="https://ruby-veterinary.com" style="color: #5b2d2d;">Contact us</a> · <a href="https://calendly.com/ezeonyekachukwu97/30min" style="color: #5b2d2d;">Book an appointment</a> · <a href="mailto:hello@example.com" style="color: #5b2d2d;">hello@example.com</a></p>
+  <p style="margin: 0 0 16px; font-size: 16px; line-height: 1.6;">+2348139640640</p>
+  
+</div>
+</td></tr>
+          </table>
+        </td>
+      </tr>
+    </table>
+  </body>
+</html>
+",
+  "subject": "New appointment request: Biscuit (routine)",
+  "text": "New appointment request
+
+Hi Front desk team,
+
+A new appointment request has arrived. Review the dashboard queue and contact the owner to confirm the booking.
+Reference: apt_fixture
+
+Owner: Mabel Whitcombe
+Phone: +44 20 7999 1234
+Email: mabel@example.com
+Pet: Biscuit (dog)
+Reason: Annual vaccination
+Urgency: Routine
+Open appointment queue: https://ruby-veterinary.com/admin/appointment-requests
+
+Open the staff dashboard to triage this request.
+
+Ruby Veterinary Clinic
+1 Ruby Lane, London, GB
++2348139640640
+hello@example.com",
+}
+`;
+
+exports[`TemplateRenderer download-ready matches its subject, HTML, and text snapshot 1`] = `
+{
+  "headers": {},
+  "html": "<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="color-scheme" content="light">
+    <title>Your download is ready</title>
+    <style>
+@media only screen and (max-width: 520px) {
+  .card-inner {
+    padding: 24px 18px;
+  }
+
+  h1 {
+    font-size: 22px;
+  }
+}
+</style>
+  </head>
+  <body style="margin: 0; padding: 0; background: #f5f1e8; color: #26221d; font-family: Arial, Helvetica, sans-serif;">
+    <div class="preheader" style="visibility: hidden; opacity: 0; color: transparent; height: 0; width: 0; overflow: hidden; display: none;">A secure download link is waiting for you.</div>
+    <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0">
+      <tr>
+        <td align="center">
+          <table role="presentation" class="shell" cellspacing="0" cellpadding="0" border="0" style="width: 100%; max-width: 640px; margin: 0 auto; padding: 24px 12px;" width="100%">
+            <tr><td><div class="brand" style="padding: 8px 4px 18px; font-size: 20px; font-weight: 700; letter-spacing: 0.02em;">
+    <a href="https://ruby-veterinary.com" style="color: #5b2d2d; text-decoration: none;">Ruby Veterinary Clinic</a>
+</div>
+</td></tr>
+            <tr>
+              <td>
+                <table role="presentation" class="card" cellspacing="0" cellpadding="0" border="0" style="width: 100%; background: #ffffff; border-radius: 14px; border: 1px solid #e7dfd1;" width="100%">
+                  <tr><td class="card-inner" style="padding: 32px;"><h1 style="margin: 0 0 18px; font-size: 26px; line-height: 1.25; color: #3d2424;">Download ready</h1>
+<p style="margin: 0 0 16px; font-size: 16px; line-height: 1.6;">Hi Mabel,</p>
+<p style="margin: 0 0 16px; font-size: 16px; line-height: 1.6;">Your digital purchase is ready. Use the secure link below to download it. The link is time-limited.</p>
+
+<table role="presentation" class="details" style="width: 100%; border-collapse: collapse; margin: 20px 0 24px;" width="100%">
+  <tbody>
+    <tr><th style="text-align: left; vertical-align: top; width: 38%; padding: 10px 12px 10px 0; border-bottom: 1px solid #eee6da; color: #6d6258; font-size: 14px; font-weight: 600;" width="38%" align="left" valign="top">Item</th><td style="vertical-align: top; padding: 10px 0; border-bottom: 1px solid #eee6da; font-size: 15px;" valign="top">Senior cat feeding guide</td></tr>
+    <tr><th style="text-align: left; vertical-align: top; width: 38%; padding: 10px 12px 10px 0; border-bottom: 1px solid #eee6da; color: #6d6258; font-size: 14px; font-weight: 600;" width="38%" align="left" valign="top">Format</th><td style="vertical-align: top; padding: 10px 0; border-bottom: 1px solid #eee6da; font-size: 15px;" valign="top">PDF</td></tr>
+    <tr><th style="text-align: left; vertical-align: top; width: 38%; padding: 10px 12px 10px 0; border-bottom: 1px solid #eee6da; color: #6d6258; font-size: 14px; font-weight: 600;" width="38%" align="left" valign="top">Expires</th><td style="vertical-align: top; padding: 10px 0; border-bottom: 1px solid #eee6da; font-size: 15px;" valign="top">24 hours</td></tr>
+  </tbody>
+</table>
+<a class="button" href="https://ruby-veterinary.com/downloads/fixture" style="display: inline-block; background: #5b2d2d; text-decoration: none; padding: 13px 22px; border-radius: 8px; font-size: 16px; font-weight: 700; margin: 4px 0 22px; color: #ffffff;">Download file</a>
+
+
+<p style="margin: 0 0 16px; font-size: 16px; line-height: 1.6;">If the link expires, you can request a new one from your account.</p>
+</td></tr>
+                </table>
+              </td>
+            </tr>
+            <tr><td><div class="footer" style="padding: 22px 6px 0; color: #756b61; font-size: 13px; line-height: 1.6;">
+  <p style="margin: 0 0 16px; font-size: 16px; line-height: 1.6;">Ruby Veterinary Clinic · 1 Ruby Lane, London, GB</p>
+  <p style="margin: 0 0 16px; font-size: 16px; line-height: 1.6;"><a href="https://ruby-veterinary.com" style="color: #5b2d2d;">Contact us</a> · <a href="https://calendly.com/ezeonyekachukwu97/30min" style="color: #5b2d2d;">Book an appointment</a> · <a href="mailto:hello@example.com" style="color: #5b2d2d;">hello@example.com</a></p>
+  <p style="margin: 0 0 16px; font-size: 16px; line-height: 1.6;">+2348139640640</p>
+  
+</div>
+</td></tr>
+          </table>
+        </td>
+      </tr>
+    </table>
+  </body>
+</html>
+",
+  "subject": "Your download is ready",
+  "text": "Download ready
+
+Hi Mabel,
+
+Your digital purchase is ready. Use the secure link below to download it. The link is time-limited.
+
+Item: Senior cat feeding guide
+Format: PDF
+Expires: 24 hours
+Download file: https://ruby-veterinary.com/downloads/fixture
+
+If the link expires, you can request a new one from your account.
+
+Ruby Veterinary Clinic
+1 Ruby Lane, London, GB
++2348139640640
+hello@example.com",
+}
+`;
+
+exports[`TemplateRenderer intake-accepted matches its subject, HTML, and text snapshot 1`] = `
+{
+  "headers": {},
+  "html": "<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="color-scheme" content="light">
+    <title>Your pet’s record is ready</title>
+    <style>
+@media only screen and (max-width: 520px) {
+  .card-inner {
+    padding: 24px 18px;
+  }
+
+  h1 {
+    font-size: 22px;
+  }
+}
+</style>
+  </head>
+  <body style="margin: 0; padding: 0; background: #f5f1e8; color: #26221d; font-family: Arial, Helvetica, sans-serif;">
+    <div class="preheader" style="visibility: hidden; opacity: 0; color: transparent; height: 0; width: 0; overflow: hidden; display: none;">We have accepted your intake submission.</div>
+    <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0">
+      <tr>
+        <td align="center">
+          <table role="presentation" class="shell" cellspacing="0" cellpadding="0" border="0" style="width: 100%; max-width: 640px; margin: 0 auto; padding: 24px 12px;" width="100%">
+            <tr><td><div class="brand" style="padding: 8px 4px 18px; font-size: 20px; font-weight: 700; letter-spacing: 0.02em;">
+    <a href="https://ruby-veterinary.com" style="color: #5b2d2d; text-decoration: none;">Ruby Veterinary Clinic</a>
+</div>
+</td></tr>
+            <tr>
+              <td>
+                <table role="presentation" class="card" cellspacing="0" cellpadding="0" border="0" style="width: 100%; background: #ffffff; border-radius: 14px; border: 1px solid #e7dfd1;" width="100%">
+                  <tr><td class="card-inner" style="padding: 32px;"><h1 style="margin: 0 0 18px; font-size: 26px; line-height: 1.25; color: #3d2424;">Your intake has been accepted</h1>
+<p style="margin: 0 0 16px; font-size: 16px; line-height: 1.6;">Hi Mabel,</p>
+<p style="margin: 0 0 16px; font-size: 16px; line-height: 1.6;">We have added your pet’s record to our system. You can now use the client portal for appointments and prescription requests.</p>
+<p class="reference" style="margin: 0 0 16px; line-height: 1.6; font-size: 13px; color: #6d6258;">Reference: int_fixture</p>
+<table role="presentation" class="details" style="width: 100%; border-collapse: collapse; margin: 20px 0 24px;" width="100%">
+  <tbody>
+    <tr><th style="text-align: left; vertical-align: top; width: 38%; padding: 10px 12px 10px 0; border-bottom: 1px solid #eee6da; color: #6d6258; font-size: 14px; font-weight: 600;" width="38%" align="left" valign="top">Client</th><td style="vertical-align: top; padding: 10px 0; border-bottom: 1px solid #eee6da; font-size: 15px;" valign="top">Mabel Whitcombe</td></tr>
+    <tr><th style="text-align: left; vertical-align: top; width: 38%; padding: 10px 12px 10px 0; border-bottom: 1px solid #eee6da; color: #6d6258; font-size: 14px; font-weight: 600;" width="38%" align="left" valign="top">Pets</th><td style="vertical-align: top; padding: 10px 0; border-bottom: 1px solid #eee6da; font-size: 15px;" valign="top">Biscuit</td></tr>
+    <tr><th style="text-align: left; vertical-align: top; width: 38%; padding: 10px 12px 10px 0; border-bottom: 1px solid #eee6da; color: #6d6258; font-size: 14px; font-weight: 600;" width="38%" align="left" valign="top">Next step</th><td style="vertical-align: top; padding: 10px 0; border-bottom: 1px solid #eee6da; font-size: 15px;" valign="top">Book an appointment</td></tr>
+  </tbody>
+</table>
+<a class="button" href="https://ruby-veterinary.com/book" style="display: inline-block; background: #5b2d2d; text-decoration: none; padding: 13px 22px; border-radius: 8px; font-size: 16px; font-weight: 700; margin: 4px 0 22px; color: #ffffff;">Book an appointment</a>
+
+
+<p style="margin: 0 0 16px; font-size: 16px; line-height: 1.6;">Thank you for choosing Ruby Veterinary Clinic.</p>
+</td></tr>
+                </table>
+              </td>
+            </tr>
+            <tr><td><div class="footer" style="padding: 22px 6px 0; color: #756b61; font-size: 13px; line-height: 1.6;">
+  <p style="margin: 0 0 16px; font-size: 16px; line-height: 1.6;">Ruby Veterinary Clinic · 1 Ruby Lane, London, GB</p>
+  <p style="margin: 0 0 16px; font-size: 16px; line-height: 1.6;"><a href="https://ruby-veterinary.com" style="color: #5b2d2d;">Contact us</a> · <a href="https://calendly.com/ezeonyekachukwu97/30min" style="color: #5b2d2d;">Book an appointment</a> · <a href="mailto:hello@example.com" style="color: #5b2d2d;">hello@example.com</a></p>
+  <p style="margin: 0 0 16px; font-size: 16px; line-height: 1.6;">+2348139640640</p>
+  
+</div>
+</td></tr>
+          </table>
+        </td>
+      </tr>
+    </table>
+  </body>
+</html>
+",
+  "subject": "Your pet’s record is ready",
+  "text": "Your intake has been accepted
+
+Hi Mabel,
+
+We have added your pet’s record to our system. You can now use the client portal for appointments and prescription requests.
+Reference: int_fixture
+
+Client: Mabel Whitcombe
+Pets: Biscuit
+Next step: Book an appointment
+Book an appointment: https://ruby-veterinary.com/book
+
+Thank you for choosing Ruby Veterinary Clinic.
+
+Ruby Veterinary Clinic
+1 Ruby Lane, London, GB
++2348139640640
+hello@example.com",
+}
+`;
+
+exports[`TemplateRenderer intake-received matches its subject, HTML, and text snapshot 1`] = `
+{
+  "headers": {},
+  "html": "<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="color-scheme" content="light">
+    <title>We received your intake form</title>
+    <style>
+@media only screen and (max-width: 520px) {
+  .card-inner {
+    padding: 24px 18px;
+  }
+
+  h1 {
+    font-size: 22px;
+  }
+}
+</style>
+  </head>
+  <body style="margin: 0; padding: 0; background: #f5f1e8; color: #26221d; font-family: Arial, Helvetica, sans-serif;">
+    <div class="preheader" style="visibility: hidden; opacity: 0; color: transparent; height: 0; width: 0; overflow: hidden; display: none;">The clinic will review your submission.</div>
+    <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0">
+      <tr>
+        <td align="center">
+          <table role="presentation" class="shell" cellspacing="0" cellpadding="0" border="0" style="width: 100%; max-width: 640px; margin: 0 auto; padding: 24px 12px;" width="100%">
+            <tr><td><div class="brand" style="padding: 8px 4px 18px; font-size: 20px; font-weight: 700; letter-spacing: 0.02em;">
+    <a href="https://ruby-veterinary.com" style="color: #5b2d2d; text-decoration: none;">Ruby Veterinary Clinic</a>
+</div>
+</td></tr>
+            <tr>
+              <td>
+                <table role="presentation" class="card" cellspacing="0" cellpadding="0" border="0" style="width: 100%; background: #ffffff; border-radius: 14px; border: 1px solid #e7dfd1;" width="100%">
+                  <tr><td class="card-inner" style="padding: 32px;"><h1 style="margin: 0 0 18px; font-size: 26px; line-height: 1.25; color: #3d2424;">Intake form received</h1>
+<p style="margin: 0 0 16px; font-size: 16px; line-height: 1.6;">Hi Mabel,</p>
+<p style="margin: 0 0 16px; font-size: 16px; line-height: 1.6;">Thank you for sending your pet’s intake information. Our team will review it and contact you if anything else is needed.</p>
+<p class="reference" style="margin: 0 0 16px; line-height: 1.6; font-size: 13px; color: #6d6258;">Reference: int_fixture</p>
+<table role="presentation" class="details" style="width: 100%; border-collapse: collapse; margin: 20px 0 24px;" width="100%">
+  <tbody>
+    <tr><th style="text-align: left; vertical-align: top; width: 38%; padding: 10px 12px 10px 0; border-bottom: 1px solid #eee6da; color: #6d6258; font-size: 14px; font-weight: 600;" width="38%" align="left" valign="top">Pet</th><td style="vertical-align: top; padding: 10px 0; border-bottom: 1px solid #eee6da; font-size: 15px;" valign="top">Biscuit</td></tr>
+    <tr><th style="text-align: left; vertical-align: top; width: 38%; padding: 10px 12px 10px 0; border-bottom: 1px solid #eee6da; color: #6d6258; font-size: 14px; font-weight: 600;" width="38%" align="left" valign="top">Submission</th><td style="vertical-align: top; padding: 10px 0; border-bottom: 1px solid #eee6da; font-size: 15px;" valign="top">New client intake</td></tr>
+    <tr><th style="text-align: left; vertical-align: top; width: 38%; padding: 10px 12px 10px 0; border-bottom: 1px solid #eee6da; color: #6d6258; font-size: 14px; font-weight: 600;" width="38%" align="left" valign="top">Uploads</th><td style="vertical-align: top; padding: 10px 0; border-bottom: 1px solid #eee6da; font-size: 15px;" valign="top">2 files received</td></tr>
+  </tbody>
+</table>
+
+
+<p style="margin: 0 0 16px; font-size: 16px; line-height: 1.6;">Please call us if your pet’s condition changes before we contact you.</p>
+</td></tr>
+                </table>
+              </td>
+            </tr>
+            <tr><td><div class="footer" style="padding: 22px 6px 0; color: #756b61; font-size: 13px; line-height: 1.6;">
+  <p style="margin: 0 0 16px; font-size: 16px; line-height: 1.6;">Ruby Veterinary Clinic · 1 Ruby Lane, London, GB</p>
+  <p style="margin: 0 0 16px; font-size: 16px; line-height: 1.6;"><a href="https://ruby-veterinary.com" style="color: #5b2d2d;">Contact us</a> · <a href="https://calendly.com/ezeonyekachukwu97/30min" style="color: #5b2d2d;">Book an appointment</a> · <a href="mailto:hello@example.com" style="color: #5b2d2d;">hello@example.com</a></p>
+  <p style="margin: 0 0 16px; font-size: 16px; line-height: 1.6;">+2348139640640</p>
+  
+</div>
+</td></tr>
+          </table>
+        </td>
+      </tr>
+    </table>
+  </body>
+</html>
+",
+  "subject": "We received your intake form",
+  "text": "Intake form received
+
+Hi Mabel,
+
+Thank you for sending your pet’s intake information. Our team will review it and contact you if anything else is needed.
+Reference: int_fixture
+
+Pet: Biscuit
+Submission: New client intake
+Uploads: 2 files received
+
+Please call us if your pet’s condition changes before we contact you.
+
+Ruby Veterinary Clinic
+1 Ruby Lane, London, GB
++2348139640640
+hello@example.com",
+}
+`;
+
+exports[`TemplateRenderer intake-staff-alert matches its subject, HTML, and text snapshot 1`] = `
+{
+  "headers": {},
+  "html": "<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="color-scheme" content="light">
+    <title>New intake submission: Biscuit</title>
+    <style>
+@media only screen and (max-width: 520px) {
+  .card-inner {
+    padding: 24px 18px;
+  }
+
+  h1 {
+    font-size: 22px;
+  }
+}
+</style>
+  </head>
+  <body style="margin: 0; padding: 0; background: #f5f1e8; color: #26221d; font-family: Arial, Helvetica, sans-serif;">
+    <div class="preheader" style="visibility: hidden; opacity: 0; color: transparent; height: 0; width: 0; overflow: hidden; display: none;">A new intake submission is ready for review.</div>
+    <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0">
+      <tr>
+        <td align="center">
+          <table role="presentation" class="shell" cellspacing="0" cellpadding="0" border="0" style="width: 100%; max-width: 640px; margin: 0 auto; padding: 24px 12px;" width="100%">
+            <tr><td><div class="brand" style="padding: 8px 4px 18px; font-size: 20px; font-weight: 700; letter-spacing: 0.02em;">
+    <a href="https://ruby-veterinary.com" style="color: #5b2d2d; text-decoration: none;">Ruby Veterinary Clinic</a>
+</div>
+</td></tr>
+            <tr>
+              <td>
+                <table role="presentation" class="card" cellspacing="0" cellpadding="0" border="0" style="width: 100%; background: #ffffff; border-radius: 14px; border: 1px solid #e7dfd1;" width="100%">
+                  <tr><td class="card-inner" style="padding: 32px;"><h1 style="margin: 0 0 18px; font-size: 26px; line-height: 1.25; color: #3d2424;">New intake submission</h1>
+<p style="margin: 0 0 16px; font-size: 16px; line-height: 1.6;">Hi Front desk team,</p>
+<p style="margin: 0 0 16px; font-size: 16px; line-height: 1.6;">A new intake submission has arrived. Review the client details and uploaded history before accepting the record.</p>
+<p class="reference" style="margin: 0 0 16px; line-height: 1.6; font-size: 13px; color: #6d6258;">Reference: int_fixture</p>
+<table role="presentation" class="details" style="width: 100%; border-collapse: collapse; margin: 20px 0 24px;" width="100%">
+  <tbody>
+    <tr><th style="text-align: left; vertical-align: top; width: 38%; padding: 10px 12px 10px 0; border-bottom: 1px solid #eee6da; color: #6d6258; font-size: 14px; font-weight: 600;" width="38%" align="left" valign="top">Owner</th><td style="vertical-align: top; padding: 10px 0; border-bottom: 1px solid #eee6da; font-size: 15px;" valign="top">Mabel Whitcombe</td></tr>
+    <tr><th style="text-align: left; vertical-align: top; width: 38%; padding: 10px 12px 10px 0; border-bottom: 1px solid #eee6da; color: #6d6258; font-size: 14px; font-weight: 600;" width="38%" align="left" valign="top">Phone</th><td style="vertical-align: top; padding: 10px 0; border-bottom: 1px solid #eee6da; font-size: 15px;" valign="top">+44 20 7999 1234</td></tr>
+    <tr><th style="text-align: left; vertical-align: top; width: 38%; padding: 10px 12px 10px 0; border-bottom: 1px solid #eee6da; color: #6d6258; font-size: 14px; font-weight: 600;" width="38%" align="left" valign="top">Email</th><td style="vertical-align: top; padding: 10px 0; border-bottom: 1px solid #eee6da; font-size: 15px;" valign="top">mabel@example.com</td></tr>
+    <tr><th style="text-align: left; vertical-align: top; width: 38%; padding: 10px 12px 10px 0; border-bottom: 1px solid #eee6da; color: #6d6258; font-size: 14px; font-weight: 600;" width="38%" align="left" valign="top">Existing client</th><td style="vertical-align: top; padding: 10px 0; border-bottom: 1px solid #eee6da; font-size: 15px;" valign="top">No</td></tr>
+    <tr><th style="text-align: left; vertical-align: top; width: 38%; padding: 10px 12px 10px 0; border-bottom: 1px solid #eee6da; color: #6d6258; font-size: 14px; font-weight: 600;" width="38%" align="left" valign="top">Uploads</th><td style="vertical-align: top; padding: 10px 0; border-bottom: 1px solid #eee6da; font-size: 15px;" valign="top">2 files</td></tr>
+  </tbody>
+</table>
+<a class="button" href="https://ruby-veterinary.com/admin/intake" style="display: inline-block; background: #5b2d2d; text-decoration: none; padding: 13px 22px; border-radius: 8px; font-size: 16px; font-weight: 700; margin: 4px 0 22px; color: #ffffff;">Open intake queue</a>
+
+
+<p style="margin: 0 0 16px; font-size: 16px; line-height: 1.6;">Open the staff dashboard to review this intake.</p>
+</td></tr>
+                </table>
+              </td>
+            </tr>
+            <tr><td><div class="footer" style="padding: 22px 6px 0; color: #756b61; font-size: 13px; line-height: 1.6;">
+  <p style="margin: 0 0 16px; font-size: 16px; line-height: 1.6;">Ruby Veterinary Clinic · 1 Ruby Lane, London, GB</p>
+  <p style="margin: 0 0 16px; font-size: 16px; line-height: 1.6;"><a href="https://ruby-veterinary.com" style="color: #5b2d2d;">Contact us</a> · <a href="https://calendly.com/ezeonyekachukwu97/30min" style="color: #5b2d2d;">Book an appointment</a> · <a href="mailto:hello@example.com" style="color: #5b2d2d;">hello@example.com</a></p>
+  <p style="margin: 0 0 16px; font-size: 16px; line-height: 1.6;">+2348139640640</p>
+  
+</div>
+</td></tr>
+          </table>
+        </td>
+      </tr>
+    </table>
+  </body>
+</html>
+",
+  "subject": "New intake submission: Biscuit",
+  "text": "New intake submission
+
+Hi Front desk team,
+
+A new intake submission has arrived. Review the client details and uploaded history before accepting the record.
+Reference: int_fixture
+
+Owner: Mabel Whitcombe
+Phone: +44 20 7999 1234
+Email: mabel@example.com
+Existing client: No
+Uploads: 2 files
+Open intake queue: https://ruby-veterinary.com/admin/intake
+
+Open the staff dashboard to review this intake.
+
+Ruby Veterinary Clinic
+1 Ruby Lane, London, GB
++2348139640640
+hello@example.com",
+}
+`;
+
+exports[`TemplateRenderer newsletter-confirm matches its subject, HTML, and text snapshot 1`] = `
+{
+  "headers": {
+    "List-Unsubscribe": "<http://localhost:3000/api/v1/newsletter/unsubscribe?token=fixture-unsubscribe-token>",
+    "List-Unsubscribe-Post": "List-Unsubscribe=One-Click",
+  },
+  "html": "<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="color-scheme" content="light">
+    <title>Please confirm your newsletter subscription</title>
+    <style>
+@media only screen and (max-width: 520px) {
+  .card-inner {
+    padding: 24px 18px;
+  }
+
+  h1 {
+    font-size: 22px;
+  }
+}
+</style>
+  </head>
+  <body style="margin: 0; padding: 0; background: #f5f1e8; color: #26221d; font-family: Arial, Helvetica, sans-serif;">
+    <div class="preheader" style="visibility: hidden; opacity: 0; color: transparent; height: 0; width: 0; overflow: hidden; display: none;">One click confirms your email address.</div>
+    <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0">
+      <tr>
+        <td align="center">
+          <table role="presentation" class="shell" cellspacing="0" cellpadding="0" border="0" style="width: 100%; max-width: 640px; margin: 0 auto; padding: 24px 12px;" width="100%">
+            <tr><td><div class="brand" style="padding: 8px 4px 18px; font-size: 20px; font-weight: 700; letter-spacing: 0.02em;">
+    <a href="https://ruby-veterinary.com" style="color: #5b2d2d; text-decoration: none;">Ruby Veterinary Clinic</a>
+</div>
+</td></tr>
+            <tr>
+              <td>
+                <table role="presentation" class="card" cellspacing="0" cellpadding="0" border="0" style="width: 100%; background: #ffffff; border-radius: 14px; border: 1px solid #e7dfd1;" width="100%">
+                  <tr><td class="card-inner" style="padding: 32px;"><h1 style="margin: 0 0 18px; font-size: 26px; line-height: 1.25; color: #3d2424;">Confirm your newsletter subscription</h1>
+<p style="margin: 0 0 16px; font-size: 16px; line-height: 1.6;">Hi Mabel,</p>
+<p style="margin: 0 0 16px; font-size: 16px; line-height: 1.6;">Please confirm that you would like to receive occasional news, pet care advice, and clinic updates from Ruby Veterinary Clinic.</p>
+
+<table role="presentation" class="details" style="width: 100%; border-collapse: collapse; margin: 20px 0 24px;" width="100%">
+  <tbody>
+    <tr><th style="text-align: left; vertical-align: top; width: 38%; padding: 10px 12px 10px 0; border-bottom: 1px solid #eee6da; color: #6d6258; font-size: 14px; font-weight: 600;" width="38%" align="left" valign="top">Email</th><td style="vertical-align: top; padding: 10px 0; border-bottom: 1px solid #eee6da; font-size: 15px;" valign="top">mabel@example.com</td></tr>
+    <tr><th style="text-align: left; vertical-align: top; width: 38%; padding: 10px 12px 10px 0; border-bottom: 1px solid #eee6da; color: #6d6258; font-size: 14px; font-weight: 600;" width="38%" align="left" valign="top">Expires</th><td style="vertical-align: top; padding: 10px 0; border-bottom: 1px solid #eee6da; font-size: 15px;" valign="top">48 hours</td></tr>
+  </tbody>
+</table>
+<a class="button" href="http://localhost:3000/api/v1/newsletter/confirm?token&#x3D;fixture-confirm-token" style="display: inline-block; background: #5b2d2d; text-decoration: none; padding: 13px 22px; border-radius: 8px; font-size: 16px; font-weight: 700; margin: 4px 0 22px; color: #ffffff;">Confirm subscription</a>
+
+
+<p style="margin: 0 0 16px; font-size: 16px; line-height: 1.6;">If you did not request this subscription, you can ignore this email.</p>
+</td></tr>
+                </table>
+              </td>
+            </tr>
+            <tr><td><div class="footer" style="padding: 22px 6px 0; color: #756b61; font-size: 13px; line-height: 1.6;">
+  <p style="margin: 0 0 16px; font-size: 16px; line-height: 1.6;">Ruby Veterinary Clinic · 1 Ruby Lane, London, GB</p>
+  <p style="margin: 0 0 16px; font-size: 16px; line-height: 1.6;"><a href="https://ruby-veterinary.com" style="color: #5b2d2d;">Contact us</a> · <a href="https://calendly.com/ezeonyekachukwu97/30min" style="color: #5b2d2d;">Book an appointment</a> · <a href="mailto:hello@example.com" style="color: #5b2d2d;">hello@example.com</a></p>
+  <p style="margin: 0 0 16px; font-size: 16px; line-height: 1.6;">+2348139640640</p>
+  <p style="margin: 0 0 16px; font-size: 16px; line-height: 1.6;"><a href="http://localhost:3000/api/v1/newsletter/unsubscribe?token&#x3D;fixture-unsubscribe-token" style="color: #5b2d2d;">Unsubscribe from newsletter emails</a></p>
+</div>
+</td></tr>
+          </table>
+        </td>
+      </tr>
+    </table>
+  </body>
+</html>
+",
+  "subject": "Please confirm your newsletter subscription",
+  "text": "Confirm your newsletter subscription
+
+Hi Mabel,
+
+Please confirm that you would like to receive occasional news, pet care advice, and clinic updates from Ruby Veterinary Clinic.
+
+Email: mabel@example.com
+Expires: 48 hours
+Confirm subscription: http://localhost:3000/api/v1/newsletter/confirm?token&#x3D;fixture-confirm-token
+
+If you did not request this subscription, you can ignore this email.
+
+Ruby Veterinary Clinic
+1 Ruby Lane, London, GB
++2348139640640
+hello@example.com
+Unsubscribe: http://localhost:3000/api/v1/newsletter/unsubscribe?token&#x3D;fixture-unsubscribe-token",
+}
+`;
+
+exports[`TemplateRenderer newsletter-welcome matches its subject, HTML, and text snapshot 1`] = `
+{
+  "headers": {
+    "List-Unsubscribe": "<http://localhost:3000/api/v1/newsletter/unsubscribe?token=fixture-unsubscribe-token>",
+    "List-Unsubscribe-Post": "List-Unsubscribe=One-Click",
+  },
+  "html": "<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="color-scheme" content="light">
+    <title>Welcome to the Ruby Veterinary newsletter</title>
+    <style>
+@media only screen and (max-width: 520px) {
+  .card-inner {
+    padding: 24px 18px;
+  }
+
+  h1 {
+    font-size: 22px;
+  }
+}
+</style>
+  </head>
+  <body style="margin: 0; padding: 0; background: #f5f1e8; color: #26221d; font-family: Arial, Helvetica, sans-serif;">
+    <div class="preheader" style="visibility: hidden; opacity: 0; color: transparent; height: 0; width: 0; overflow: hidden; display: none;">Thank you for confirming your subscription.</div>
+    <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0">
+      <tr>
+        <td align="center">
+          <table role="presentation" class="shell" cellspacing="0" cellpadding="0" border="0" style="width: 100%; max-width: 640px; margin: 0 auto; padding: 24px 12px;" width="100%">
+            <tr><td><div class="brand" style="padding: 8px 4px 18px; font-size: 20px; font-weight: 700; letter-spacing: 0.02em;">
+    <a href="https://ruby-veterinary.com" style="color: #5b2d2d; text-decoration: none;">Ruby Veterinary Clinic</a>
+</div>
+</td></tr>
+            <tr>
+              <td>
+                <table role="presentation" class="card" cellspacing="0" cellpadding="0" border="0" style="width: 100%; background: #ffffff; border-radius: 14px; border: 1px solid #e7dfd1;" width="100%">
+                  <tr><td class="card-inner" style="padding: 32px;"><h1 style="margin: 0 0 18px; font-size: 26px; line-height: 1.25; color: #3d2424;">You’re subscribed</h1>
+<p style="margin: 0 0 16px; font-size: 16px; line-height: 1.6;">Hi Mabel,</p>
+<p style="margin: 0 0 16px; font-size: 16px; line-height: 1.6;">Thank you for confirming your subscription. We’ll send occasional clinic news, seasonal pet care advice, and practical reminders.</p>
+
+<table role="presentation" class="details" style="width: 100%; border-collapse: collapse; margin: 20px 0 24px;" width="100%">
+  <tbody>
+    <tr><th style="text-align: left; vertical-align: top; width: 38%; padding: 10px 12px 10px 0; border-bottom: 1px solid #eee6da; color: #6d6258; font-size: 14px; font-weight: 600;" width="38%" align="left" valign="top">Email</th><td style="vertical-align: top; padding: 10px 0; border-bottom: 1px solid #eee6da; font-size: 15px;" valign="top">mabel@example.com</td></tr>
+    <tr><th style="text-align: left; vertical-align: top; width: 38%; padding: 10px 12px 10px 0; border-bottom: 1px solid #eee6da; color: #6d6258; font-size: 14px; font-weight: 600;" width="38%" align="left" valign="top">Frequency</th><td style="vertical-align: top; padding: 10px 0; border-bottom: 1px solid #eee6da; font-size: 15px;" valign="top">Occasional emails</td></tr>
+  </tbody>
+</table>
+<a class="button" href="https://ruby-veterinary.com/blog" style="display: inline-block; background: #5b2d2d; text-decoration: none; padding: 13px 22px; border-radius: 8px; font-size: 16px; font-weight: 700; margin: 4px 0 22px; color: #ffffff;">Read the latest articles</a>
+
+
+<p style="margin: 0 0 16px; font-size: 16px; line-height: 1.6;">Thank you for being part of the Ruby Veterinary community.</p>
+</td></tr>
+                </table>
+              </td>
+            </tr>
+            <tr><td><div class="footer" style="padding: 22px 6px 0; color: #756b61; font-size: 13px; line-height: 1.6;">
+  <p style="margin: 0 0 16px; font-size: 16px; line-height: 1.6;">Ruby Veterinary Clinic · 1 Ruby Lane, London, GB</p>
+  <p style="margin: 0 0 16px; font-size: 16px; line-height: 1.6;"><a href="https://ruby-veterinary.com" style="color: #5b2d2d;">Contact us</a> · <a href="https://calendly.com/ezeonyekachukwu97/30min" style="color: #5b2d2d;">Book an appointment</a> · <a href="mailto:hello@example.com" style="color: #5b2d2d;">hello@example.com</a></p>
+  <p style="margin: 0 0 16px; font-size: 16px; line-height: 1.6;">+2348139640640</p>
+  <p style="margin: 0 0 16px; font-size: 16px; line-height: 1.6;"><a href="http://localhost:3000/api/v1/newsletter/unsubscribe?token&#x3D;fixture-unsubscribe-token" style="color: #5b2d2d;">Unsubscribe from newsletter emails</a></p>
+</div>
+</td></tr>
+          </table>
+        </td>
+      </tr>
+    </table>
+  </body>
+</html>
+",
+  "subject": "Welcome to the Ruby Veterinary newsletter",
+  "text": "You’re subscribed
+
+Hi Mabel,
+
+Thank you for confirming your subscription. We’ll send occasional clinic news, seasonal pet care advice, and practical reminders.
+
+Email: mabel@example.com
+Frequency: Occasional emails
+Read the latest articles: https://ruby-veterinary.com/blog
+
+Thank you for being part of the Ruby Veterinary community.
+
+Ruby Veterinary Clinic
+1 Ruby Lane, London, GB
++2348139640640
+hello@example.com
+Unsubscribe: http://localhost:3000/api/v1/newsletter/unsubscribe?token&#x3D;fixture-unsubscribe-token",
+}
+`;
+
+exports[`TemplateRenderer ops-alert-digest matches its subject, HTML, and text snapshot 1`] = `
+{
+  "headers": {},
+  "html": "<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="color-scheme" content="light">
+    <title>Operations alert digest</title>
+    <style>
+@media only screen and (max-width: 520px) {
+  .card-inner {
+    padding: 24px 18px;
+  }
+
+  h1 {
+    font-size: 22px;
+  }
+}
+</style>
+  </head>
+  <body style="margin: 0; padding: 0; background: #f5f1e8; color: #26221d; font-family: Arial, Helvetica, sans-serif;">
+    <div class="preheader" style="visibility: hidden; opacity: 0; color: transparent; height: 0; width: 0; overflow: hidden; display: none;">A summary of items needing staff attention.</div>
+    <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0">
+      <tr>
+        <td align="center">
+          <table role="presentation" class="shell" cellspacing="0" cellpadding="0" border="0" style="width: 100%; max-width: 640px; margin: 0 auto; padding: 24px 12px;" width="100%">
+            <tr><td><div class="brand" style="padding: 8px 4px 18px; font-size: 20px; font-weight: 700; letter-spacing: 0.02em;">
+    <a href="https://ruby-veterinary.com" style="color: #5b2d2d; text-decoration: none;">Ruby Veterinary Clinic</a>
+</div>
+</td></tr>
+            <tr>
+              <td>
+                <table role="presentation" class="card" cellspacing="0" cellpadding="0" border="0" style="width: 100%; background: #ffffff; border-radius: 14px; border: 1px solid #e7dfd1;" width="100%">
+                  <tr><td class="card-inner" style="padding: 32px;"><h1 style="margin: 0 0 18px; font-size: 26px; line-height: 1.25; color: #3d2424;">Operations alert digest</h1>
+<p style="margin: 0 0 16px; font-size: 16px; line-height: 1.6;">Hi Operations team,</p>
+<p style="margin: 0 0 16px; font-size: 16px; line-height: 1.6;">The following operational items need attention. Review the dashboard for the full queue and ownership.</p>
+
+<table role="presentation" class="details" style="width: 100%; border-collapse: collapse; margin: 20px 0 24px;" width="100%">
+  <tbody>
+    <tr><th style="text-align: left; vertical-align: top; width: 38%; padding: 10px 12px 10px 0; border-bottom: 1px solid #eee6da; color: #6d6258; font-size: 14px; font-weight: 600;" width="38%" align="left" valign="top">Dead email deliveries</th><td style="vertical-align: top; padding: 10px 0; border-bottom: 1px solid #eee6da; font-size: 15px;" valign="top">2</td></tr>
+    <tr><th style="text-align: left; vertical-align: top; width: 38%; padding: 10px 12px 10px 0; border-bottom: 1px solid #eee6da; color: #6d6258; font-size: 14px; font-weight: 600;" width="38%" align="left" valign="top">Unclaimed form alerts</th><td style="vertical-align: top; padding: 10px 0; border-bottom: 1px solid #eee6da; font-size: 15px;" valign="top">4</td></tr>
+    <tr><th style="text-align: left; vertical-align: top; width: 38%; padding: 10px 12px 10px 0; border-bottom: 1px solid #eee6da; color: #6d6258; font-size: 14px; font-weight: 600;" width="38%" align="left" valign="top">Open handovers</th><td style="vertical-align: top; padding: 10px 0; border-bottom: 1px solid #eee6da; font-size: 15px;" valign="top">1</td></tr>
+  </tbody>
+</table>
+<a class="button" href="https://ruby-veterinary.com/admin/operations" style="display: inline-block; background: #5b2d2d; text-decoration: none; padding: 13px 22px; border-radius: 8px; font-size: 16px; font-weight: 700; margin: 4px 0 22px; color: #ffffff;">Open operations dashboard</a>
+
+
+<p style="margin: 0 0 16px; font-size: 16px; line-height: 1.6;">Open the operations dashboard to review these items.</p>
+</td></tr>
+                </table>
+              </td>
+            </tr>
+            <tr><td><div class="footer" style="padding: 22px 6px 0; color: #756b61; font-size: 13px; line-height: 1.6;">
+  <p style="margin: 0 0 16px; font-size: 16px; line-height: 1.6;">Ruby Veterinary Clinic · 1 Ruby Lane, London, GB</p>
+  <p style="margin: 0 0 16px; font-size: 16px; line-height: 1.6;"><a href="https://ruby-veterinary.com" style="color: #5b2d2d;">Contact us</a> · <a href="https://calendly.com/ezeonyekachukwu97/30min" style="color: #5b2d2d;">Book an appointment</a> · <a href="mailto:hello@example.com" style="color: #5b2d2d;">hello@example.com</a></p>
+  <p style="margin: 0 0 16px; font-size: 16px; line-height: 1.6;">+2348139640640</p>
+  
+</div>
+</td></tr>
+          </table>
+        </td>
+      </tr>
+    </table>
+  </body>
+</html>
+",
+  "subject": "Operations alert digest",
+  "text": "Operations alert digest
+
+Hi Operations team,
+
+The following operational items need attention. Review the dashboard for the full queue and ownership.
+
+Dead email deliveries: 2
+Unclaimed form alerts: 4
+Open handovers: 1
+Open operations dashboard: https://ruby-veterinary.com/admin/operations
+
+Open the operations dashboard to review these items.
+
+Ruby Veterinary Clinic
+1 Ruby Lane, London, GB
++2348139640640
+hello@example.com",
+}
+`;
+
+exports[`TemplateRenderer order-awaiting-prescription matches its subject, HTML, and text snapshot 1`] = `
+{
+  "headers": {},
+  "html": "<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="color-scheme" content="light">
+    <title>Your order is waiting for prescription review</title>
+    <style>
+@media only screen and (max-width: 520px) {
+  .card-inner {
+    padding: 24px 18px;
+  }
+
+  h1 {
+    font-size: 22px;
+  }
+}
+</style>
+  </head>
+  <body style="margin: 0; padding: 0; background: #f5f1e8; color: #26221d; font-family: Arial, Helvetica, sans-serif;">
+    <div class="preheader" style="visibility: hidden; opacity: 0; color: transparent; height: 0; width: 0; overflow: hidden; display: none;">A clinician must approve a prescription item.</div>
+    <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0">
+      <tr>
+        <td align="center">
+          <table role="presentation" class="shell" cellspacing="0" cellpadding="0" border="0" style="width: 100%; max-width: 640px; margin: 0 auto; padding: 24px 12px;" width="100%">
+            <tr><td><div class="brand" style="padding: 8px 4px 18px; font-size: 20px; font-weight: 700; letter-spacing: 0.02em;">
+    <a href="https://ruby-veterinary.com" style="color: #5b2d2d; text-decoration: none;">Ruby Veterinary Clinic</a>
+</div>
+</td></tr>
+            <tr>
+              <td>
+                <table role="presentation" class="card" cellspacing="0" cellpadding="0" border="0" style="width: 100%; background: #ffffff; border-radius: 14px; border: 1px solid #e7dfd1;" width="100%">
+                  <tr><td class="card-inner" style="padding: 32px;"><h1 style="margin: 0 0 18px; font-size: 26px; line-height: 1.25; color: #3d2424;">Prescription review needed</h1>
+<p style="margin: 0 0 16px; font-size: 16px; line-height: 1.6;">Hi Mabel,</p>
+<p style="margin: 0 0 16px; font-size: 16px; line-height: 1.6;">Your order contains a prescription item and is on hold while the clinical team reviews it. We will continue processing the order once a decision is recorded.</p>
+<p class="reference" style="margin: 0 0 16px; line-height: 1.6; font-size: 13px; color: #6d6258;">Reference: ord_fixture</p>
+<table role="presentation" class="details" style="width: 100%; border-collapse: collapse; margin: 20px 0 24px;" width="100%">
+  <tbody>
+    <tr><th style="text-align: left; vertical-align: top; width: 38%; padding: 10px 12px 10px 0; border-bottom: 1px solid #eee6da; color: #6d6258; font-size: 14px; font-weight: 600;" width="38%" align="left" valign="top">Order</th><td style="vertical-align: top; padding: 10px 0; border-bottom: 1px solid #eee6da; font-size: 15px;" valign="top">ord_fixture</td></tr>
+    <tr><th style="text-align: left; vertical-align: top; width: 38%; padding: 10px 12px 10px 0; border-bottom: 1px solid #eee6da; color: #6d6258; font-size: 14px; font-weight: 600;" width="38%" align="left" valign="top">Status</th><td style="vertical-align: top; padding: 10px 0; border-bottom: 1px solid #eee6da; font-size: 15px;" valign="top">Awaiting prescription approval</td></tr>
+    <tr><th style="text-align: left; vertical-align: top; width: 38%; padding: 10px 12px 10px 0; border-bottom: 1px solid #eee6da; color: #6d6258; font-size: 14px; font-weight: 600;" width="38%" align="left" valign="top">Pet</th><td style="vertical-align: top; padding: 10px 0; border-bottom: 1px solid #eee6da; font-size: 15px;" valign="top">Biscuit</td></tr>
+  </tbody>
+</table>
+
+
+<p style="margin: 0 0 16px; font-size: 16px; line-height: 1.6;">No action is needed unless the clinic contacts you.</p>
+</td></tr>
+                </table>
+              </td>
+            </tr>
+            <tr><td><div class="footer" style="padding: 22px 6px 0; color: #756b61; font-size: 13px; line-height: 1.6;">
+  <p style="margin: 0 0 16px; font-size: 16px; line-height: 1.6;">Ruby Veterinary Clinic · 1 Ruby Lane, London, GB</p>
+  <p style="margin: 0 0 16px; font-size: 16px; line-height: 1.6;"><a href="https://ruby-veterinary.com" style="color: #5b2d2d;">Contact us</a> · <a href="https://calendly.com/ezeonyekachukwu97/30min" style="color: #5b2d2d;">Book an appointment</a> · <a href="mailto:hello@example.com" style="color: #5b2d2d;">hello@example.com</a></p>
+  <p style="margin: 0 0 16px; font-size: 16px; line-height: 1.6;">+2348139640640</p>
+  
+</div>
+</td></tr>
+          </table>
+        </td>
+      </tr>
+    </table>
+  </body>
+</html>
+",
+  "subject": "Your order is waiting for prescription review",
+  "text": "Prescription review needed
+
+Hi Mabel,
+
+Your order contains a prescription item and is on hold while the clinical team reviews it. We will continue processing the order once a decision is recorded.
+Reference: ord_fixture
+
+Order: ord_fixture
+Status: Awaiting prescription approval
+Pet: Biscuit
+
+No action is needed unless the clinic contacts you.
+
+Ruby Veterinary Clinic
+1 Ruby Lane, London, GB
++2348139640640
+hello@example.com",
+}
+`;
+
+exports[`TemplateRenderer order-cancelled matches its subject, HTML, and text snapshot 1`] = `
+{
+  "headers": {},
+  "html": "<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="color-scheme" content="light">
+    <title>Your order was cancelled</title>
+    <style>
+@media only screen and (max-width: 520px) {
+  .card-inner {
+    padding: 24px 18px;
+  }
+
+  h1 {
+    font-size: 22px;
+  }
+}
+</style>
+  </head>
+  <body style="margin: 0; padding: 0; background: #f5f1e8; color: #26221d; font-family: Arial, Helvetica, sans-serif;">
+    <div class="preheader" style="visibility: hidden; opacity: 0; color: transparent; height: 0; width: 0; overflow: hidden; display: none;">The order will not be processed.</div>
+    <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0">
+      <tr>
+        <td align="center">
+          <table role="presentation" class="shell" cellspacing="0" cellpadding="0" border="0" style="width: 100%; max-width: 640px; margin: 0 auto; padding: 24px 12px;" width="100%">
+            <tr><td><div class="brand" style="padding: 8px 4px 18px; font-size: 20px; font-weight: 700; letter-spacing: 0.02em;">
+    <a href="https://ruby-veterinary.com" style="color: #5b2d2d; text-decoration: none;">Ruby Veterinary Clinic</a>
+</div>
+</td></tr>
+            <tr>
+              <td>
+                <table role="presentation" class="card" cellspacing="0" cellpadding="0" border="0" style="width: 100%; background: #ffffff; border-radius: 14px; border: 1px solid #e7dfd1;" width="100%">
+                  <tr><td class="card-inner" style="padding: 32px;"><h1 style="margin: 0 0 18px; font-size: 26px; line-height: 1.25; color: #3d2424;">Order cancelled</h1>
+<p style="margin: 0 0 16px; font-size: 16px; line-height: 1.6;">Hi Mabel,</p>
+<p style="margin: 0 0 16px; font-size: 16px; line-height: 1.6;">Your order has been cancelled. If a payment was captured, any refund will follow the original payment method.</p>
+<p class="reference" style="margin: 0 0 16px; line-height: 1.6; font-size: 13px; color: #6d6258;">Reference: ord_fixture</p>
+<table role="presentation" class="details" style="width: 100%; border-collapse: collapse; margin: 20px 0 24px;" width="100%">
+  <tbody>
+    <tr><th style="text-align: left; vertical-align: top; width: 38%; padding: 10px 12px 10px 0; border-bottom: 1px solid #eee6da; color: #6d6258; font-size: 14px; font-weight: 600;" width="38%" align="left" valign="top">Order</th><td style="vertical-align: top; padding: 10px 0; border-bottom: 1px solid #eee6da; font-size: 15px;" valign="top">ord_fixture</td></tr>
+    <tr><th style="text-align: left; vertical-align: top; width: 38%; padding: 10px 12px 10px 0; border-bottom: 1px solid #eee6da; color: #6d6258; font-size: 14px; font-weight: 600;" width="38%" align="left" valign="top">Status</th><td style="vertical-align: top; padding: 10px 0; border-bottom: 1px solid #eee6da; font-size: 15px;" valign="top">Cancelled</td></tr>
+  </tbody>
+</table>
+
+
+<p style="margin: 0 0 16px; font-size: 16px; line-height: 1.6;">Please contact the clinic if you have any questions.</p>
+</td></tr>
+                </table>
+              </td>
+            </tr>
+            <tr><td><div class="footer" style="padding: 22px 6px 0; color: #756b61; font-size: 13px; line-height: 1.6;">
+  <p style="margin: 0 0 16px; font-size: 16px; line-height: 1.6;">Ruby Veterinary Clinic · 1 Ruby Lane, London, GB</p>
+  <p style="margin: 0 0 16px; font-size: 16px; line-height: 1.6;"><a href="https://ruby-veterinary.com" style="color: #5b2d2d;">Contact us</a> · <a href="https://calendly.com/ezeonyekachukwu97/30min" style="color: #5b2d2d;">Book an appointment</a> · <a href="mailto:hello@example.com" style="color: #5b2d2d;">hello@example.com</a></p>
+  <p style="margin: 0 0 16px; font-size: 16px; line-height: 1.6;">+2348139640640</p>
+  
+</div>
+</td></tr>
+          </table>
+        </td>
+      </tr>
+    </table>
+  </body>
+</html>
+",
+  "subject": "Your order was cancelled",
+  "text": "Order cancelled
+
+Hi Mabel,
+
+Your order has been cancelled. If a payment was captured, any refund will follow the original payment method.
+Reference: ord_fixture
+
+Order: ord_fixture
+Status: Cancelled
+
+Please contact the clinic if you have any questions.
+
+Ruby Veterinary Clinic
+1 Ruby Lane, London, GB
++2348139640640
+hello@example.com",
+}
+`;
+
+exports[`TemplateRenderer order-delivered matches its subject, HTML, and text snapshot 1`] = `
+{
+  "headers": {},
+  "html": "<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="color-scheme" content="light">
+    <title>Your order was delivered</title>
+    <style>
+@media only screen and (max-width: 520px) {
+  .card-inner {
+    padding: 24px 18px;
+  }
+
+  h1 {
+    font-size: 22px;
+  }
+}
+</style>
+  </head>
+  <body style="margin: 0; padding: 0; background: #f5f1e8; color: #26221d; font-family: Arial, Helvetica, sans-serif;">
+    <div class="preheader" style="visibility: hidden; opacity: 0; color: transparent; height: 0; width: 0; overflow: hidden; display: none;">We hope everything arrived safely.</div>
+    <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0">
+      <tr>
+        <td align="center">
+          <table role="presentation" class="shell" cellspacing="0" cellpadding="0" border="0" style="width: 100%; max-width: 640px; margin: 0 auto; padding: 24px 12px;" width="100%">
+            <tr><td><div class="brand" style="padding: 8px 4px 18px; font-size: 20px; font-weight: 700; letter-spacing: 0.02em;">
+    <a href="https://ruby-veterinary.com" style="color: #5b2d2d; text-decoration: none;">Ruby Veterinary Clinic</a>
+</div>
+</td></tr>
+            <tr>
+              <td>
+                <table role="presentation" class="card" cellspacing="0" cellpadding="0" border="0" style="width: 100%; background: #ffffff; border-radius: 14px; border: 1px solid #e7dfd1;" width="100%">
+                  <tr><td class="card-inner" style="padding: 32px;"><h1 style="margin: 0 0 18px; font-size: 26px; line-height: 1.25; color: #3d2424;">Order delivered</h1>
+<p style="margin: 0 0 16px; font-size: 16px; line-height: 1.6;">Hi Mabel,</p>
+<p style="margin: 0 0 16px; font-size: 16px; line-height: 1.6;">Your order has been marked as delivered. If anything is missing or damaged, please contact the clinic.</p>
+<p class="reference" style="margin: 0 0 16px; line-height: 1.6; font-size: 13px; color: #6d6258;">Reference: ord_fixture</p>
+<table role="presentation" class="details" style="width: 100%; border-collapse: collapse; margin: 20px 0 24px;" width="100%">
+  <tbody>
+    <tr><th style="text-align: left; vertical-align: top; width: 38%; padding: 10px 12px 10px 0; border-bottom: 1px solid #eee6da; color: #6d6258; font-size: 14px; font-weight: 600;" width="38%" align="left" valign="top">Order</th><td style="vertical-align: top; padding: 10px 0; border-bottom: 1px solid #eee6da; font-size: 15px;" valign="top">ord_fixture</td></tr>
+    <tr><th style="text-align: left; vertical-align: top; width: 38%; padding: 10px 12px 10px 0; border-bottom: 1px solid #eee6da; color: #6d6258; font-size: 14px; font-weight: 600;" width="38%" align="left" valign="top">Status</th><td style="vertical-align: top; padding: 10px 0; border-bottom: 1px solid #eee6da; font-size: 15px;" valign="top">Delivered</td></tr>
+  </tbody>
+</table>
+
+
+<p style="margin: 0 0 16px; font-size: 16px; line-height: 1.6;">Thank you for choosing Ruby Veterinary Clinic.</p>
+</td></tr>
+                </table>
+              </td>
+            </tr>
+            <tr><td><div class="footer" style="padding: 22px 6px 0; color: #756b61; font-size: 13px; line-height: 1.6;">
+  <p style="margin: 0 0 16px; font-size: 16px; line-height: 1.6;">Ruby Veterinary Clinic · 1 Ruby Lane, London, GB</p>
+  <p style="margin: 0 0 16px; font-size: 16px; line-height: 1.6;"><a href="https://ruby-veterinary.com" style="color: #5b2d2d;">Contact us</a> · <a href="https://calendly.com/ezeonyekachukwu97/30min" style="color: #5b2d2d;">Book an appointment</a> · <a href="mailto:hello@example.com" style="color: #5b2d2d;">hello@example.com</a></p>
+  <p style="margin: 0 0 16px; font-size: 16px; line-height: 1.6;">+2348139640640</p>
+  
+</div>
+</td></tr>
+          </table>
+        </td>
+      </tr>
+    </table>
+  </body>
+</html>
+",
+  "subject": "Your order was delivered",
+  "text": "Order delivered
+
+Hi Mabel,
+
+Your order has been marked as delivered. If anything is missing or damaged, please contact the clinic.
+Reference: ord_fixture
+
+Order: ord_fixture
+Status: Delivered
+
+Thank you for choosing Ruby Veterinary Clinic.
+
+Ruby Veterinary Clinic
+1 Ruby Lane, London, GB
++2348139640640
+hello@example.com",
+}
+`;
+
+exports[`TemplateRenderer order-paid matches its subject, HTML, and text snapshot 1`] = `
+{
+  "headers": {},
+  "html": "<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="color-scheme" content="light">
+    <title>Payment received</title>
+    <style>
+@media only screen and (max-width: 520px) {
+  .card-inner {
+    padding: 24px 18px;
+  }
+
+  h1 {
+    font-size: 22px;
+  }
+}
+</style>
+  </head>
+  <body style="margin: 0; padding: 0; background: #f5f1e8; color: #26221d; font-family: Arial, Helvetica, sans-serif;">
+    <div class="preheader" style="visibility: hidden; opacity: 0; color: transparent; height: 0; width: 0; overflow: hidden; display: none;">Thank you — your order is confirmed.</div>
+    <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0">
+      <tr>
+        <td align="center">
+          <table role="presentation" class="shell" cellspacing="0" cellpadding="0" border="0" style="width: 100%; max-width: 640px; margin: 0 auto; padding: 24px 12px;" width="100%">
+            <tr><td><div class="brand" style="padding: 8px 4px 18px; font-size: 20px; font-weight: 700; letter-spacing: 0.02em;">
+    <a href="https://ruby-veterinary.com" style="color: #5b2d2d; text-decoration: none;">Ruby Veterinary Clinic</a>
+</div>
+</td></tr>
+            <tr>
+              <td>
+                <table role="presentation" class="card" cellspacing="0" cellpadding="0" border="0" style="width: 100%; background: #ffffff; border-radius: 14px; border: 1px solid #e7dfd1;" width="100%">
+                  <tr><td class="card-inner" style="padding: 32px;"><h1 style="margin: 0 0 18px; font-size: 26px; line-height: 1.25; color: #3d2424;">Payment received</h1>
+<p style="margin: 0 0 16px; font-size: 16px; line-height: 1.6;">Hi Mabel,</p>
+<p style="margin: 0 0 16px; font-size: 16px; line-height: 1.6;">We have received your payment and your order is confirmed. We will let you know when it is ready.</p>
+<p class="reference" style="margin: 0 0 16px; line-height: 1.6; font-size: 13px; color: #6d6258;">Reference: ord_fixture</p>
+<table role="presentation" class="details" style="width: 100%; border-collapse: collapse; margin: 20px 0 24px;" width="100%">
+  <tbody>
+    <tr><th style="text-align: left; vertical-align: top; width: 38%; padding: 10px 12px 10px 0; border-bottom: 1px solid #eee6da; color: #6d6258; font-size: 14px; font-weight: 600;" width="38%" align="left" valign="top">Order</th><td style="vertical-align: top; padding: 10px 0; border-bottom: 1px solid #eee6da; font-size: 15px;" valign="top">ord_fixture</td></tr>
+    <tr><th style="text-align: left; vertical-align: top; width: 38%; padding: 10px 12px 10px 0; border-bottom: 1px solid #eee6da; color: #6d6258; font-size: 14px; font-weight: 600;" width="38%" align="left" valign="top">Amount</th><td style="vertical-align: top; padding: 10px 0; border-bottom: 1px solid #eee6da; font-size: 15px;" valign="top">£42.50</td></tr>
+    <tr><th style="text-align: left; vertical-align: top; width: 38%; padding: 10px 12px 10px 0; border-bottom: 1px solid #eee6da; color: #6d6258; font-size: 14px; font-weight: 600;" width="38%" align="left" valign="top">Status</th><td style="vertical-align: top; padding: 10px 0; border-bottom: 1px solid #eee6da; font-size: 15px;" valign="top">Paid</td></tr>
+  </tbody>
+</table>
+
+
+<p style="margin: 0 0 16px; font-size: 16px; line-height: 1.6;">Thank you for shopping with Ruby Veterinary Clinic.</p>
+</td></tr>
+                </table>
+              </td>
+            </tr>
+            <tr><td><div class="footer" style="padding: 22px 6px 0; color: #756b61; font-size: 13px; line-height: 1.6;">
+  <p style="margin: 0 0 16px; font-size: 16px; line-height: 1.6;">Ruby Veterinary Clinic · 1 Ruby Lane, London, GB</p>
+  <p style="margin: 0 0 16px; font-size: 16px; line-height: 1.6;"><a href="https://ruby-veterinary.com" style="color: #5b2d2d;">Contact us</a> · <a href="https://calendly.com/ezeonyekachukwu97/30min" style="color: #5b2d2d;">Book an appointment</a> · <a href="mailto:hello@example.com" style="color: #5b2d2d;">hello@example.com</a></p>
+  <p style="margin: 0 0 16px; font-size: 16px; line-height: 1.6;">+2348139640640</p>
+  
+</div>
+</td></tr>
+          </table>
+        </td>
+      </tr>
+    </table>
+  </body>
+</html>
+",
+  "subject": "Payment received",
+  "text": "Payment received
+
+Hi Mabel,
+
+We have received your payment and your order is confirmed. We will let you know when it is ready.
+Reference: ord_fixture
+
+Order: ord_fixture
+Amount: £42.50
+Status: Paid
+
+Thank you for shopping with Ruby Veterinary Clinic.
+
+Ruby Veterinary Clinic
+1 Ruby Lane, London, GB
++2348139640640
+hello@example.com",
+}
+`;
+
+exports[`TemplateRenderer order-payment-failed matches its subject, HTML, and text snapshot 1`] = `
+{
+  "headers": {},
+  "html": "<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="color-scheme" content="light">
+    <title>Payment could not be completed</title>
+    <style>
+@media only screen and (max-width: 520px) {
+  .card-inner {
+    padding: 24px 18px;
+  }
+
+  h1 {
+    font-size: 22px;
+  }
+}
+</style>
+  </head>
+  <body style="margin: 0; padding: 0; background: #f5f1e8; color: #26221d; font-family: Arial, Helvetica, sans-serif;">
+    <div class="preheader" style="visibility: hidden; opacity: 0; color: transparent; height: 0; width: 0; overflow: hidden; display: none;">Your order is still waiting for payment.</div>
+    <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0">
+      <tr>
+        <td align="center">
+          <table role="presentation" class="shell" cellspacing="0" cellpadding="0" border="0" style="width: 100%; max-width: 640px; margin: 0 auto; padding: 24px 12px;" width="100%">
+            <tr><td><div class="brand" style="padding: 8px 4px 18px; font-size: 20px; font-weight: 700; letter-spacing: 0.02em;">
+    <a href="https://ruby-veterinary.com" style="color: #5b2d2d; text-decoration: none;">Ruby Veterinary Clinic</a>
+</div>
+</td></tr>
+            <tr>
+              <td>
+                <table role="presentation" class="card" cellspacing="0" cellpadding="0" border="0" style="width: 100%; background: #ffffff; border-radius: 14px; border: 1px solid #e7dfd1;" width="100%">
+                  <tr><td class="card-inner" style="padding: 32px;"><h1 style="margin: 0 0 18px; font-size: 26px; line-height: 1.25; color: #3d2424;">Payment failed</h1>
+<p style="margin: 0 0 16px; font-size: 16px; line-height: 1.6;">Hi Mabel,</p>
+<p style="margin: 0 0 16px; font-size: 16px; line-height: 1.6;">We could not complete the payment for your order. Your order is still waiting, and you can try again with the secure payment link.</p>
+<p class="reference" style="margin: 0 0 16px; line-height: 1.6; font-size: 13px; color: #6d6258;">Reference: ord_fixture</p>
+<table role="presentation" class="details" style="width: 100%; border-collapse: collapse; margin: 20px 0 24px;" width="100%">
+  <tbody>
+    <tr><th style="text-align: left; vertical-align: top; width: 38%; padding: 10px 12px 10px 0; border-bottom: 1px solid #eee6da; color: #6d6258; font-size: 14px; font-weight: 600;" width="38%" align="left" valign="top">Order</th><td style="vertical-align: top; padding: 10px 0; border-bottom: 1px solid #eee6da; font-size: 15px;" valign="top">ord_fixture</td></tr>
+    <tr><th style="text-align: left; vertical-align: top; width: 38%; padding: 10px 12px 10px 0; border-bottom: 1px solid #eee6da; color: #6d6258; font-size: 14px; font-weight: 600;" width="38%" align="left" valign="top">Amount</th><td style="vertical-align: top; padding: 10px 0; border-bottom: 1px solid #eee6da; font-size: 15px;" valign="top">£42.50</td></tr>
+    <tr><th style="text-align: left; vertical-align: top; width: 38%; padding: 10px 12px 10px 0; border-bottom: 1px solid #eee6da; color: #6d6258; font-size: 14px; font-weight: 600;" width="38%" align="left" valign="top">Status</th><td style="vertical-align: top; padding: 10px 0; border-bottom: 1px solid #eee6da; font-size: 15px;" valign="top">Payment failed</td></tr>
+  </tbody>
+</table>
+<a class="button" href="https://ruby-veterinary.com/pay/fixture" style="display: inline-block; background: #5b2d2d; text-decoration: none; padding: 13px 22px; border-radius: 8px; font-size: 16px; font-weight: 700; margin: 4px 0 22px; color: #ffffff;">Try payment again</a>
+
+
+<p style="margin: 0 0 16px; font-size: 16px; line-height: 1.6;">If the problem continues, please contact the clinic.</p>
+</td></tr>
+                </table>
+              </td>
+            </tr>
+            <tr><td><div class="footer" style="padding: 22px 6px 0; color: #756b61; font-size: 13px; line-height: 1.6;">
+  <p style="margin: 0 0 16px; font-size: 16px; line-height: 1.6;">Ruby Veterinary Clinic · 1 Ruby Lane, London, GB</p>
+  <p style="margin: 0 0 16px; font-size: 16px; line-height: 1.6;"><a href="https://ruby-veterinary.com" style="color: #5b2d2d;">Contact us</a> · <a href="https://calendly.com/ezeonyekachukwu97/30min" style="color: #5b2d2d;">Book an appointment</a> · <a href="mailto:hello@example.com" style="color: #5b2d2d;">hello@example.com</a></p>
+  <p style="margin: 0 0 16px; font-size: 16px; line-height: 1.6;">+2348139640640</p>
+  
+</div>
+</td></tr>
+          </table>
+        </td>
+      </tr>
+    </table>
+  </body>
+</html>
+",
+  "subject": "Payment could not be completed",
+  "text": "Payment failed
+
+Hi Mabel,
+
+We could not complete the payment for your order. Your order is still waiting, and you can try again with the secure payment link.
+Reference: ord_fixture
+
+Order: ord_fixture
+Amount: £42.50
+Status: Payment failed
+Try payment again: https://ruby-veterinary.com/pay/fixture
+
+If the problem continues, please contact the clinic.
+
+Ruby Veterinary Clinic
+1 Ruby Lane, London, GB
++2348139640640
+hello@example.com",
+}
+`;
+
+exports[`TemplateRenderer order-payment-link matches its subject, HTML, and text snapshot 1`] = `
+{
+  "headers": {},
+  "html": "<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="color-scheme" content="light">
+    <title>Complete payment for your order</title>
+    <style>
+@media only screen and (max-width: 520px) {
+  .card-inner {
+    padding: 24px 18px;
+  }
+
+  h1 {
+    font-size: 22px;
+  }
+}
+</style>
+  </head>
+  <body style="margin: 0; padding: 0; background: #f5f1e8; color: #26221d; font-family: Arial, Helvetica, sans-serif;">
+    <div class="preheader" style="visibility: hidden; opacity: 0; color: transparent; height: 0; width: 0; overflow: hidden; display: none;">Your secure payment link is ready.</div>
+    <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0">
+      <tr>
+        <td align="center">
+          <table role="presentation" class="shell" cellspacing="0" cellpadding="0" border="0" style="width: 100%; max-width: 640px; margin: 0 auto; padding: 24px 12px;" width="100%">
+            <tr><td><div class="brand" style="padding: 8px 4px 18px; font-size: 20px; font-weight: 700; letter-spacing: 0.02em;">
+    <a href="https://ruby-veterinary.com" style="color: #5b2d2d; text-decoration: none;">Ruby Veterinary Clinic</a>
+</div>
+</td></tr>
+            <tr>
+              <td>
+                <table role="presentation" class="card" cellspacing="0" cellpadding="0" border="0" style="width: 100%; background: #ffffff; border-radius: 14px; border: 1px solid #e7dfd1;" width="100%">
+                  <tr><td class="card-inner" style="padding: 32px;"><h1 style="margin: 0 0 18px; font-size: 26px; line-height: 1.25; color: #3d2424;">Payment link ready</h1>
+<p style="margin: 0 0 16px; font-size: 16px; line-height: 1.6;">Hi Mabel,</p>
+<p style="margin: 0 0 16px; font-size: 16px; line-height: 1.6;">Your order is ready for payment. Use the secure link below to complete checkout. The link expires for your security.</p>
+<p class="reference" style="margin: 0 0 16px; line-height: 1.6; font-size: 13px; color: #6d6258;">Reference: ord_fixture</p>
+<table role="presentation" class="details" style="width: 100%; border-collapse: collapse; margin: 20px 0 24px;" width="100%">
+  <tbody>
+    <tr><th style="text-align: left; vertical-align: top; width: 38%; padding: 10px 12px 10px 0; border-bottom: 1px solid #eee6da; color: #6d6258; font-size: 14px; font-weight: 600;" width="38%" align="left" valign="top">Order</th><td style="vertical-align: top; padding: 10px 0; border-bottom: 1px solid #eee6da; font-size: 15px;" valign="top">ord_fixture</td></tr>
+    <tr><th style="text-align: left; vertical-align: top; width: 38%; padding: 10px 12px 10px 0; border-bottom: 1px solid #eee6da; color: #6d6258; font-size: 14px; font-weight: 600;" width="38%" align="left" valign="top">Amount</th><td style="vertical-align: top; padding: 10px 0; border-bottom: 1px solid #eee6da; font-size: 15px;" valign="top">£42.50</td></tr>
+    <tr><th style="text-align: left; vertical-align: top; width: 38%; padding: 10px 12px 10px 0; border-bottom: 1px solid #eee6da; color: #6d6258; font-size: 14px; font-weight: 600;" width="38%" align="left" valign="top">Expires</th><td style="vertical-align: top; padding: 10px 0; border-bottom: 1px solid #eee6da; font-size: 15px;" valign="top">48 hours</td></tr>
+  </tbody>
+</table>
+<a class="button" href="https://ruby-veterinary.com/pay/fixture" style="display: inline-block; background: #5b2d2d; text-decoration: none; padding: 13px 22px; border-radius: 8px; font-size: 16px; font-weight: 700; margin: 4px 0 22px; color: #ffffff;">Pay securely</a>
+
+
+<p style="margin: 0 0 16px; font-size: 16px; line-height: 1.6;">If you did not request this order, please contact the clinic.</p>
+</td></tr>
+                </table>
+              </td>
+            </tr>
+            <tr><td><div class="footer" style="padding: 22px 6px 0; color: #756b61; font-size: 13px; line-height: 1.6;">
+  <p style="margin: 0 0 16px; font-size: 16px; line-height: 1.6;">Ruby Veterinary Clinic · 1 Ruby Lane, London, GB</p>
+  <p style="margin: 0 0 16px; font-size: 16px; line-height: 1.6;"><a href="https://ruby-veterinary.com" style="color: #5b2d2d;">Contact us</a> · <a href="https://calendly.com/ezeonyekachukwu97/30min" style="color: #5b2d2d;">Book an appointment</a> · <a href="mailto:hello@example.com" style="color: #5b2d2d;">hello@example.com</a></p>
+  <p style="margin: 0 0 16px; font-size: 16px; line-height: 1.6;">+2348139640640</p>
+  
+</div>
+</td></tr>
+          </table>
+        </td>
+      </tr>
+    </table>
+  </body>
+</html>
+",
+  "subject": "Complete payment for your order",
+  "text": "Payment link ready
+
+Hi Mabel,
+
+Your order is ready for payment. Use the secure link below to complete checkout. The link expires for your security.
+Reference: ord_fixture
+
+Order: ord_fixture
+Amount: £42.50
+Expires: 48 hours
+Pay securely: https://ruby-veterinary.com/pay/fixture
+
+If you did not request this order, please contact the clinic.
+
+Ruby Veterinary Clinic
+1 Ruby Lane, London, GB
++2348139640640
+hello@example.com",
+}
+`;
+
+exports[`TemplateRenderer order-ready-for-pickup matches its subject, HTML, and text snapshot 1`] = `
+{
+  "headers": {},
+  "html": "<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="color-scheme" content="light">
+    <title>Your order is ready for pickup</title>
+    <style>
+@media only screen and (max-width: 520px) {
+  .card-inner {
+    padding: 24px 18px;
+  }
+
+  h1 {
+    font-size: 22px;
+  }
+}
+</style>
+  </head>
+  <body style="margin: 0; padding: 0; background: #f5f1e8; color: #26221d; font-family: Arial, Helvetica, sans-serif;">
+    <div class="preheader" style="visibility: hidden; opacity: 0; color: transparent; height: 0; width: 0; overflow: hidden; display: none;">Collect your order from the clinic.</div>
+    <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0">
+      <tr>
+        <td align="center">
+          <table role="presentation" class="shell" cellspacing="0" cellpadding="0" border="0" style="width: 100%; max-width: 640px; margin: 0 auto; padding: 24px 12px;" width="100%">
+            <tr><td><div class="brand" style="padding: 8px 4px 18px; font-size: 20px; font-weight: 700; letter-spacing: 0.02em;">
+    <a href="https://ruby-veterinary.com" style="color: #5b2d2d; text-decoration: none;">Ruby Veterinary Clinic</a>
+</div>
+</td></tr>
+            <tr>
+              <td>
+                <table role="presentation" class="card" cellspacing="0" cellpadding="0" border="0" style="width: 100%; background: #ffffff; border-radius: 14px; border: 1px solid #e7dfd1;" width="100%">
+                  <tr><td class="card-inner" style="padding: 32px;"><h1 style="margin: 0 0 18px; font-size: 26px; line-height: 1.25; color: #3d2424;">Ready for pickup</h1>
+<p style="margin: 0 0 16px; font-size: 16px; line-height: 1.6;">Hi Mabel,</p>
+<p style="margin: 0 0 16px; font-size: 16px; line-height: 1.6;">Your order is ready to collect from Ruby Veterinary Clinic. Please bring your order reference when you visit.</p>
+<p class="reference" style="margin: 0 0 16px; line-height: 1.6; font-size: 13px; color: #6d6258;">Reference: ord_fixture</p>
+<table role="presentation" class="details" style="width: 100%; border-collapse: collapse; margin: 20px 0 24px;" width="100%">
+  <tbody>
+    <tr><th style="text-align: left; vertical-align: top; width: 38%; padding: 10px 12px 10px 0; border-bottom: 1px solid #eee6da; color: #6d6258; font-size: 14px; font-weight: 600;" width="38%" align="left" valign="top">Order</th><td style="vertical-align: top; padding: 10px 0; border-bottom: 1px solid #eee6da; font-size: 15px;" valign="top">ord_fixture</td></tr>
+    <tr><th style="text-align: left; vertical-align: top; width: 38%; padding: 10px 12px 10px 0; border-bottom: 1px solid #eee6da; color: #6d6258; font-size: 14px; font-weight: 600;" width="38%" align="left" valign="top">Clinic</th><td style="vertical-align: top; padding: 10px 0; border-bottom: 1px solid #eee6da; font-size: 15px;" valign="top">Ruby Veterinary Clinic</td></tr>
+    <tr><th style="text-align: left; vertical-align: top; width: 38%; padding: 10px 12px 10px 0; border-bottom: 1px solid #eee6da; color: #6d6258; font-size: 14px; font-weight: 600;" width="38%" align="left" valign="top">Address</th><td style="vertical-align: top; padding: 10px 0; border-bottom: 1px solid #eee6da; font-size: 15px;" valign="top">1 Ruby Lane, London, GB</td></tr>
+  </tbody>
+</table>
+
+
+<p style="margin: 0 0 16px; font-size: 16px; line-height: 1.6;">We look forward to seeing you.</p>
+</td></tr>
+                </table>
+              </td>
+            </tr>
+            <tr><td><div class="footer" style="padding: 22px 6px 0; color: #756b61; font-size: 13px; line-height: 1.6;">
+  <p style="margin: 0 0 16px; font-size: 16px; line-height: 1.6;">Ruby Veterinary Clinic · 1 Ruby Lane, London, GB</p>
+  <p style="margin: 0 0 16px; font-size: 16px; line-height: 1.6;"><a href="https://ruby-veterinary.com" style="color: #5b2d2d;">Contact us</a> · <a href="https://calendly.com/ezeonyekachukwu97/30min" style="color: #5b2d2d;">Book an appointment</a> · <a href="mailto:hello@example.com" style="color: #5b2d2d;">hello@example.com</a></p>
+  <p style="margin: 0 0 16px; font-size: 16px; line-height: 1.6;">+2348139640640</p>
+  
+</div>
+</td></tr>
+          </table>
+        </td>
+      </tr>
+    </table>
+  </body>
+</html>
+",
+  "subject": "Your order is ready for pickup",
+  "text": "Ready for pickup
+
+Hi Mabel,
+
+Your order is ready to collect from Ruby Veterinary Clinic. Please bring your order reference when you visit.
+Reference: ord_fixture
+
+Order: ord_fixture
+Clinic: Ruby Veterinary Clinic
+Address: 1 Ruby Lane, London, GB
+
+We look forward to seeing you.
+
+Ruby Veterinary Clinic
+1 Ruby Lane, London, GB
++2348139640640
+hello@example.com",
+}
+`;
+
+exports[`TemplateRenderer order-received matches its subject, HTML, and text snapshot 1`] = `
+{
+  "headers": {},
+  "html": "<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="color-scheme" content="light">
+    <title>We received your order</title>
+    <style>
+@media only screen and (max-width: 520px) {
+  .card-inner {
+    padding: 24px 18px;
+  }
+
+  h1 {
+    font-size: 22px;
+  }
+}
+</style>
+  </head>
+  <body style="margin: 0; padding: 0; background: #f5f1e8; color: #26221d; font-family: Arial, Helvetica, sans-serif;">
+    <div class="preheader" style="visibility: hidden; opacity: 0; color: transparent; height: 0; width: 0; overflow: hidden; display: none;">Your order is being prepared.</div>
+    <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0">
+      <tr>
+        <td align="center">
+          <table role="presentation" class="shell" cellspacing="0" cellpadding="0" border="0" style="width: 100%; max-width: 640px; margin: 0 auto; padding: 24px 12px;" width="100%">
+            <tr><td><div class="brand" style="padding: 8px 4px 18px; font-size: 20px; font-weight: 700; letter-spacing: 0.02em;">
+    <a href="https://ruby-veterinary.com" style="color: #5b2d2d; text-decoration: none;">Ruby Veterinary Clinic</a>
+</div>
+</td></tr>
+            <tr>
+              <td>
+                <table role="presentation" class="card" cellspacing="0" cellpadding="0" border="0" style="width: 100%; background: #ffffff; border-radius: 14px; border: 1px solid #e7dfd1;" width="100%">
+                  <tr><td class="card-inner" style="padding: 32px;"><h1 style="margin: 0 0 18px; font-size: 26px; line-height: 1.25; color: #3d2424;">Order received</h1>
+<p style="margin: 0 0 16px; font-size: 16px; line-height: 1.6;">Hi Mabel,</p>
+<p style="margin: 0 0 16px; font-size: 16px; line-height: 1.6;">Thank you for your order. We are preparing it now and will email you again when its status changes.</p>
+<p class="reference" style="margin: 0 0 16px; line-height: 1.6; font-size: 13px; color: #6d6258;">Reference: ord_fixture</p>
+<table role="presentation" class="details" style="width: 100%; border-collapse: collapse; margin: 20px 0 24px;" width="100%">
+  <tbody>
+    <tr><th style="text-align: left; vertical-align: top; width: 38%; padding: 10px 12px 10px 0; border-bottom: 1px solid #eee6da; color: #6d6258; font-size: 14px; font-weight: 600;" width="38%" align="left" valign="top">Order</th><td style="vertical-align: top; padding: 10px 0; border-bottom: 1px solid #eee6da; font-size: 15px;" valign="top">ord_fixture</td></tr>
+    <tr><th style="text-align: left; vertical-align: top; width: 38%; padding: 10px 12px 10px 0; border-bottom: 1px solid #eee6da; color: #6d6258; font-size: 14px; font-weight: 600;" width="38%" align="left" valign="top">Total</th><td style="vertical-align: top; padding: 10px 0; border-bottom: 1px solid #eee6da; font-size: 15px;" valign="top">£42.50</td></tr>
+    <tr><th style="text-align: left; vertical-align: top; width: 38%; padding: 10px 12px 10px 0; border-bottom: 1px solid #eee6da; color: #6d6258; font-size: 14px; font-weight: 600;" width="38%" align="left" valign="top">Delivery</th><td style="vertical-align: top; padding: 10px 0; border-bottom: 1px solid #eee6da; font-size: 15px;" valign="top">Standard delivery</td></tr>
+  </tbody>
+</table>
+<a class="button" href="https://ruby-veterinary.com/account/orders" style="display: inline-block; background: #5b2d2d; text-decoration: none; padding: 13px 22px; border-radius: 8px; font-size: 16px; font-weight: 700; margin: 4px 0 22px; color: #ffffff;">View order</a>
+
+
+<p style="margin: 0 0 16px; font-size: 16px; line-height: 1.6;">You can view your order in your account at any time.</p>
+</td></tr>
+                </table>
+              </td>
+            </tr>
+            <tr><td><div class="footer" style="padding: 22px 6px 0; color: #756b61; font-size: 13px; line-height: 1.6;">
+  <p style="margin: 0 0 16px; font-size: 16px; line-height: 1.6;">Ruby Veterinary Clinic · 1 Ruby Lane, London, GB</p>
+  <p style="margin: 0 0 16px; font-size: 16px; line-height: 1.6;"><a href="https://ruby-veterinary.com" style="color: #5b2d2d;">Contact us</a> · <a href="https://calendly.com/ezeonyekachukwu97/30min" style="color: #5b2d2d;">Book an appointment</a> · <a href="mailto:hello@example.com" style="color: #5b2d2d;">hello@example.com</a></p>
+  <p style="margin: 0 0 16px; font-size: 16px; line-height: 1.6;">+2348139640640</p>
+  
+</div>
+</td></tr>
+          </table>
+        </td>
+      </tr>
+    </table>
+  </body>
+</html>
+",
+  "subject": "We received your order",
+  "text": "Order received
+
+Hi Mabel,
+
+Thank you for your order. We are preparing it now and will email you again when its status changes.
+Reference: ord_fixture
+
+Order: ord_fixture
+Total: £42.50
+Delivery: Standard delivery
+View order: https://ruby-veterinary.com/account/orders
+
+You can view your order in your account at any time.
+
+Ruby Veterinary Clinic
+1 Ruby Lane, London, GB
++2348139640640
+hello@example.com",
+}
+`;
+
+exports[`TemplateRenderer order-refunded matches its subject, HTML, and text snapshot 1`] = `
+{
+  "headers": {},
+  "html": "<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="color-scheme" content="light">
+    <title>Your refund has been processed</title>
+    <style>
+@media only screen and (max-width: 520px) {
+  .card-inner {
+    padding: 24px 18px;
+  }
+
+  h1 {
+    font-size: 22px;
+  }
+}
+</style>
+  </head>
+  <body style="margin: 0; padding: 0; background: #f5f1e8; color: #26221d; font-family: Arial, Helvetica, sans-serif;">
+    <div class="preheader" style="visibility: hidden; opacity: 0; color: transparent; height: 0; width: 0; overflow: hidden; display: none;">The refund is on its way.</div>
+    <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0">
+      <tr>
+        <td align="center">
+          <table role="presentation" class="shell" cellspacing="0" cellpadding="0" border="0" style="width: 100%; max-width: 640px; margin: 0 auto; padding: 24px 12px;" width="100%">
+            <tr><td><div class="brand" style="padding: 8px 4px 18px; font-size: 20px; font-weight: 700; letter-spacing: 0.02em;">
+    <a href="https://ruby-veterinary.com" style="color: #5b2d2d; text-decoration: none;">Ruby Veterinary Clinic</a>
+</div>
+</td></tr>
+            <tr>
+              <td>
+                <table role="presentation" class="card" cellspacing="0" cellpadding="0" border="0" style="width: 100%; background: #ffffff; border-radius: 14px; border: 1px solid #e7dfd1;" width="100%">
+                  <tr><td class="card-inner" style="padding: 32px;"><h1 style="margin: 0 0 18px; font-size: 26px; line-height: 1.25; color: #3d2424;">Refund processed</h1>
+<p style="margin: 0 0 16px; font-size: 16px; line-height: 1.6;">Hi Mabel,</p>
+<p style="margin: 0 0 16px; font-size: 16px; line-height: 1.6;">We have processed a refund for your order. Your bank may take a few working days to show it.</p>
+<p class="reference" style="margin: 0 0 16px; line-height: 1.6; font-size: 13px; color: #6d6258;">Reference: ord_fixture</p>
+<table role="presentation" class="details" style="width: 100%; border-collapse: collapse; margin: 20px 0 24px;" width="100%">
+  <tbody>
+    <tr><th style="text-align: left; vertical-align: top; width: 38%; padding: 10px 12px 10px 0; border-bottom: 1px solid #eee6da; color: #6d6258; font-size: 14px; font-weight: 600;" width="38%" align="left" valign="top">Order</th><td style="vertical-align: top; padding: 10px 0; border-bottom: 1px solid #eee6da; font-size: 15px;" valign="top">ord_fixture</td></tr>
+    <tr><th style="text-align: left; vertical-align: top; width: 38%; padding: 10px 12px 10px 0; border-bottom: 1px solid #eee6da; color: #6d6258; font-size: 14px; font-weight: 600;" width="38%" align="left" valign="top">Amount</th><td style="vertical-align: top; padding: 10px 0; border-bottom: 1px solid #eee6da; font-size: 15px;" valign="top">£42.50</td></tr>
+    <tr><th style="text-align: left; vertical-align: top; width: 38%; padding: 10px 12px 10px 0; border-bottom: 1px solid #eee6da; color: #6d6258; font-size: 14px; font-weight: 600;" width="38%" align="left" valign="top">Status</th><td style="vertical-align: top; padding: 10px 0; border-bottom: 1px solid #eee6da; font-size: 15px;" valign="top">Refunded</td></tr>
+  </tbody>
+</table>
+
+
+<p style="margin: 0 0 16px; font-size: 16px; line-height: 1.6;">Thank you for your patience.</p>
+</td></tr>
+                </table>
+              </td>
+            </tr>
+            <tr><td><div class="footer" style="padding: 22px 6px 0; color: #756b61; font-size: 13px; line-height: 1.6;">
+  <p style="margin: 0 0 16px; font-size: 16px; line-height: 1.6;">Ruby Veterinary Clinic · 1 Ruby Lane, London, GB</p>
+  <p style="margin: 0 0 16px; font-size: 16px; line-height: 1.6;"><a href="https://ruby-veterinary.com" style="color: #5b2d2d;">Contact us</a> · <a href="https://calendly.com/ezeonyekachukwu97/30min" style="color: #5b2d2d;">Book an appointment</a> · <a href="mailto:hello@example.com" style="color: #5b2d2d;">hello@example.com</a></p>
+  <p style="margin: 0 0 16px; font-size: 16px; line-height: 1.6;">+2348139640640</p>
+  
+</div>
+</td></tr>
+          </table>
+        </td>
+      </tr>
+    </table>
+  </body>
+</html>
+",
+  "subject": "Your refund has been processed",
+  "text": "Refund processed
+
+Hi Mabel,
+
+We have processed a refund for your order. Your bank may take a few working days to show it.
+Reference: ord_fixture
+
+Order: ord_fixture
+Amount: £42.50
+Status: Refunded
+
+Thank you for your patience.
+
+Ruby Veterinary Clinic
+1 Ruby Lane, London, GB
++2348139640640
+hello@example.com",
+}
+`;
+
+exports[`TemplateRenderer order-shipped matches its subject, HTML, and text snapshot 1`] = `
+{
+  "headers": {},
+  "html": "<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="color-scheme" content="light">
+    <title>Your order has shipped</title>
+    <style>
+@media only screen and (max-width: 520px) {
+  .card-inner {
+    padding: 24px 18px;
+  }
+
+  h1 {
+    font-size: 22px;
+  }
+}
+</style>
+  </head>
+  <body style="margin: 0; padding: 0; background: #f5f1e8; color: #26221d; font-family: Arial, Helvetica, sans-serif;">
+    <div class="preheader" style="visibility: hidden; opacity: 0; color: transparent; height: 0; width: 0; overflow: hidden; display: none;">Your parcel is on its way.</div>
+    <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0">
+      <tr>
+        <td align="center">
+          <table role="presentation" class="shell" cellspacing="0" cellpadding="0" border="0" style="width: 100%; max-width: 640px; margin: 0 auto; padding: 24px 12px;" width="100%">
+            <tr><td><div class="brand" style="padding: 8px 4px 18px; font-size: 20px; font-weight: 700; letter-spacing: 0.02em;">
+    <a href="https://ruby-veterinary.com" style="color: #5b2d2d; text-decoration: none;">Ruby Veterinary Clinic</a>
+</div>
+</td></tr>
+            <tr>
+              <td>
+                <table role="presentation" class="card" cellspacing="0" cellpadding="0" border="0" style="width: 100%; background: #ffffff; border-radius: 14px; border: 1px solid #e7dfd1;" width="100%">
+                  <tr><td class="card-inner" style="padding: 32px;"><h1 style="margin: 0 0 18px; font-size: 26px; line-height: 1.25; color: #3d2424;">Order shipped</h1>
+<p style="margin: 0 0 16px; font-size: 16px; line-height: 1.6;">Hi Mabel,</p>
+<p style="margin: 0 0 16px; font-size: 16px; line-height: 1.6;">Your order has left the clinic and is on its way. Tracking details will appear in your account when available.</p>
+<p class="reference" style="margin: 0 0 16px; line-height: 1.6; font-size: 13px; color: #6d6258;">Reference: ord_fixture</p>
+<table role="presentation" class="details" style="width: 100%; border-collapse: collapse; margin: 20px 0 24px;" width="100%">
+  <tbody>
+    <tr><th style="text-align: left; vertical-align: top; width: 38%; padding: 10px 12px 10px 0; border-bottom: 1px solid #eee6da; color: #6d6258; font-size: 14px; font-weight: 600;" width="38%" align="left" valign="top">Order</th><td style="vertical-align: top; padding: 10px 0; border-bottom: 1px solid #eee6da; font-size: 15px;" valign="top">ord_fixture</td></tr>
+    <tr><th style="text-align: left; vertical-align: top; width: 38%; padding: 10px 12px 10px 0; border-bottom: 1px solid #eee6da; color: #6d6258; font-size: 14px; font-weight: 600;" width="38%" align="left" valign="top">Carrier</th><td style="vertical-align: top; padding: 10px 0; border-bottom: 1px solid #eee6da; font-size: 15px;" valign="top">Royal Mail</td></tr>
+    <tr><th style="text-align: left; vertical-align: top; width: 38%; padding: 10px 12px 10px 0; border-bottom: 1px solid #eee6da; color: #6d6258; font-size: 14px; font-weight: 600;" width="38%" align="left" valign="top">Tracking</th><td style="vertical-align: top; padding: 10px 0; border-bottom: 1px solid #eee6da; font-size: 15px;" valign="top">Pending</td></tr>
+  </tbody>
+</table>
+
+
+<p style="margin: 0 0 16px; font-size: 16px; line-height: 1.6;">Thank you for your order.</p>
+</td></tr>
+                </table>
+              </td>
+            </tr>
+            <tr><td><div class="footer" style="padding: 22px 6px 0; color: #756b61; font-size: 13px; line-height: 1.6;">
+  <p style="margin: 0 0 16px; font-size: 16px; line-height: 1.6;">Ruby Veterinary Clinic · 1 Ruby Lane, London, GB</p>
+  <p style="margin: 0 0 16px; font-size: 16px; line-height: 1.6;"><a href="https://ruby-veterinary.com" style="color: #5b2d2d;">Contact us</a> · <a href="https://calendly.com/ezeonyekachukwu97/30min" style="color: #5b2d2d;">Book an appointment</a> · <a href="mailto:hello@example.com" style="color: #5b2d2d;">hello@example.com</a></p>
+  <p style="margin: 0 0 16px; font-size: 16px; line-height: 1.6;">+2348139640640</p>
+  
+</div>
+</td></tr>
+          </table>
+        </td>
+      </tr>
+    </table>
+  </body>
+</html>
+",
+  "subject": "Your order has shipped",
+  "text": "Order shipped
+
+Hi Mabel,
+
+Your order has left the clinic and is on its way. Tracking details will appear in your account when available.
+Reference: ord_fixture
+
+Order: ord_fixture
+Carrier: Royal Mail
+Tracking: Pending
+
+Thank you for your order.
+
+Ruby Veterinary Clinic
+1 Ruby Lane, London, GB
++2348139640640
+hello@example.com",
+}
+`;
+
+exports[`TemplateRenderer password-changed matches its subject, HTML, and text snapshot 1`] = `
+{
+  "headers": {},
+  "html": "<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="color-scheme" content="light">
+    <title>Your Ruby Veterinary password was changed</title>
+    <style>
+@media only screen and (max-width: 520px) {
+  .card-inner {
+    padding: 24px 18px;
+  }
+
+  h1 {
+    font-size: 22px;
+  }
+}
+</style>
+  </head>
+  <body style="margin: 0; padding: 0; background: #f5f1e8; color: #26221d; font-family: Arial, Helvetica, sans-serif;">
+    <div class="preheader" style="visibility: hidden; opacity: 0; color: transparent; height: 0; width: 0; overflow: hidden; display: none;">This is a security notification.</div>
+    <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0">
+      <tr>
+        <td align="center">
+          <table role="presentation" class="shell" cellspacing="0" cellpadding="0" border="0" style="width: 100%; max-width: 640px; margin: 0 auto; padding: 24px 12px;" width="100%">
+            <tr><td><div class="brand" style="padding: 8px 4px 18px; font-size: 20px; font-weight: 700; letter-spacing: 0.02em;">
+    <a href="https://ruby-veterinary.com" style="color: #5b2d2d; text-decoration: none;">Ruby Veterinary Clinic</a>
+</div>
+</td></tr>
+            <tr>
+              <td>
+                <table role="presentation" class="card" cellspacing="0" cellpadding="0" border="0" style="width: 100%; background: #ffffff; border-radius: 14px; border: 1px solid #e7dfd1;" width="100%">
+                  <tr><td class="card-inner" style="padding: 32px;"><h1 style="margin: 0 0 18px; font-size: 26px; line-height: 1.25; color: #3d2424;">Password changed</h1>
+<p style="margin: 0 0 16px; font-size: 16px; line-height: 1.6;">Hi Mabel,</p>
+<p style="margin: 0 0 16px; font-size: 16px; line-height: 1.6;">The password for your Ruby Veterinary account was changed. If this was you, no action is needed.</p>
+
+<table role="presentation" class="details" style="width: 100%; border-collapse: collapse; margin: 20px 0 24px;" width="100%">
+  <tbody>
+    <tr><th style="text-align: left; vertical-align: top; width: 38%; padding: 10px 12px 10px 0; border-bottom: 1px solid #eee6da; color: #6d6258; font-size: 14px; font-weight: 600;" width="38%" align="left" valign="top">Account</th><td style="vertical-align: top; padding: 10px 0; border-bottom: 1px solid #eee6da; font-size: 15px;" valign="top">mabel@example.com</td></tr>
+    <tr><th style="text-align: left; vertical-align: top; width: 38%; padding: 10px 12px 10px 0; border-bottom: 1px solid #eee6da; color: #6d6258; font-size: 14px; font-weight: 600;" width="38%" align="left" valign="top">Changed</th><td style="vertical-align: top; padding: 10px 0; border-bottom: 1px solid #eee6da; font-size: 15px;" valign="top">Just now</td></tr>
+  </tbody>
+</table>
+<a class="button" href="https://ruby-veterinary.com/contact" style="display: inline-block; background: #5b2d2d; text-decoration: none; padding: 13px 22px; border-radius: 8px; font-size: 16px; font-weight: 700; margin: 4px 0 22px; color: #ffffff;">Contact the clinic</a>
+
+
+<p style="margin: 0 0 16px; font-size: 16px; line-height: 1.6;">If you did not make this change, contact the clinic immediately.</p>
+</td></tr>
+                </table>
+              </td>
+            </tr>
+            <tr><td><div class="footer" style="padding: 22px 6px 0; color: #756b61; font-size: 13px; line-height: 1.6;">
+  <p style="margin: 0 0 16px; font-size: 16px; line-height: 1.6;">Ruby Veterinary Clinic · 1 Ruby Lane, London, GB</p>
+  <p style="margin: 0 0 16px; font-size: 16px; line-height: 1.6;"><a href="https://ruby-veterinary.com" style="color: #5b2d2d;">Contact us</a> · <a href="https://calendly.com/ezeonyekachukwu97/30min" style="color: #5b2d2d;">Book an appointment</a> · <a href="mailto:hello@example.com" style="color: #5b2d2d;">hello@example.com</a></p>
+  <p style="margin: 0 0 16px; font-size: 16px; line-height: 1.6;">+2348139640640</p>
+  
+</div>
+</td></tr>
+          </table>
+        </td>
+      </tr>
+    </table>
+  </body>
+</html>
+",
+  "subject": "Your Ruby Veterinary password was changed",
+  "text": "Password changed
+
+Hi Mabel,
+
+The password for your Ruby Veterinary account was changed. If this was you, no action is needed.
+
+Account: mabel@example.com
+Changed: Just now
+Contact the clinic: https://ruby-veterinary.com/contact
+
+If you did not make this change, contact the clinic immediately.
+
+Ruby Veterinary Clinic
+1 Ruby Lane, London, GB
++2348139640640
+hello@example.com",
+}
+`;
+
+exports[`TemplateRenderer password-reset matches its subject, HTML, and text snapshot 1`] = `
+{
+  "headers": {},
+  "html": "<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="color-scheme" content="light">
+    <title>Reset your Ruby Veterinary password</title>
+    <style>
+@media only screen and (max-width: 520px) {
+  .card-inner {
+    padding: 24px 18px;
+  }
+
+  h1 {
+    font-size: 22px;
+  }
+}
+</style>
+  </head>
+  <body style="margin: 0; padding: 0; background: #f5f1e8; color: #26221d; font-family: Arial, Helvetica, sans-serif;">
+    <div class="preheader" style="visibility: hidden; opacity: 0; color: transparent; height: 0; width: 0; overflow: hidden; display: none;">Use the secure link to choose a new password.</div>
+    <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0">
+      <tr>
+        <td align="center">
+          <table role="presentation" class="shell" cellspacing="0" cellpadding="0" border="0" style="width: 100%; max-width: 640px; margin: 0 auto; padding: 24px 12px;" width="100%">
+            <tr><td><div class="brand" style="padding: 8px 4px 18px; font-size: 20px; font-weight: 700; letter-spacing: 0.02em;">
+    <a href="https://ruby-veterinary.com" style="color: #5b2d2d; text-decoration: none;">Ruby Veterinary Clinic</a>
+</div>
+</td></tr>
+            <tr>
+              <td>
+                <table role="presentation" class="card" cellspacing="0" cellpadding="0" border="0" style="width: 100%; background: #ffffff; border-radius: 14px; border: 1px solid #e7dfd1;" width="100%">
+                  <tr><td class="card-inner" style="padding: 32px;"><h1 style="margin: 0 0 18px; font-size: 26px; line-height: 1.25; color: #3d2424;">Reset your password</h1>
+<p style="margin: 0 0 16px; font-size: 16px; line-height: 1.6;">Hi Mabel,</p>
+<p style="margin: 0 0 16px; font-size: 16px; line-height: 1.6;">We received a request to reset the password for your Ruby Veterinary account. Use the secure link below to choose a new password.</p>
+
+<table role="presentation" class="details" style="width: 100%; border-collapse: collapse; margin: 20px 0 24px;" width="100%">
+  <tbody>
+    <tr><th style="text-align: left; vertical-align: top; width: 38%; padding: 10px 12px 10px 0; border-bottom: 1px solid #eee6da; color: #6d6258; font-size: 14px; font-weight: 600;" width="38%" align="left" valign="top">Requested</th><td style="vertical-align: top; padding: 10px 0; border-bottom: 1px solid #eee6da; font-size: 15px;" valign="top">Just now</td></tr>
+    <tr><th style="text-align: left; vertical-align: top; width: 38%; padding: 10px 12px 10px 0; border-bottom: 1px solid #eee6da; color: #6d6258; font-size: 14px; font-weight: 600;" width="38%" align="left" valign="top">Expires</th><td style="vertical-align: top; padding: 10px 0; border-bottom: 1px solid #eee6da; font-size: 15px;" valign="top">30 minutes</td></tr>
+  </tbody>
+</table>
+<a class="button" href="https://ruby-veterinary.com/reset-password/fixture" style="display: inline-block; background: #5b2d2d; text-decoration: none; padding: 13px 22px; border-radius: 8px; font-size: 16px; font-weight: 700; margin: 4px 0 22px; color: #ffffff;">Choose a new password</a>
+
+
+<p style="margin: 0 0 16px; font-size: 16px; line-height: 1.6;">If you did not request a reset, you can ignore this email and your password will stay the same.</p>
+</td></tr>
+                </table>
+              </td>
+            </tr>
+            <tr><td><div class="footer" style="padding: 22px 6px 0; color: #756b61; font-size: 13px; line-height: 1.6;">
+  <p style="margin: 0 0 16px; font-size: 16px; line-height: 1.6;">Ruby Veterinary Clinic · 1 Ruby Lane, London, GB</p>
+  <p style="margin: 0 0 16px; font-size: 16px; line-height: 1.6;"><a href="https://ruby-veterinary.com" style="color: #5b2d2d;">Contact us</a> · <a href="https://calendly.com/ezeonyekachukwu97/30min" style="color: #5b2d2d;">Book an appointment</a> · <a href="mailto:hello@example.com" style="color: #5b2d2d;">hello@example.com</a></p>
+  <p style="margin: 0 0 16px; font-size: 16px; line-height: 1.6;">+2348139640640</p>
+  
+</div>
+</td></tr>
+          </table>
+        </td>
+      </tr>
+    </table>
+  </body>
+</html>
+",
+  "subject": "Reset your Ruby Veterinary password",
+  "text": "Reset your password
+
+Hi Mabel,
+
+We received a request to reset the password for your Ruby Veterinary account. Use the secure link below to choose a new password.
+
+Requested: Just now
+Expires: 30 minutes
+Choose a new password: https://ruby-veterinary.com/reset-password/fixture
+
+If you did not request a reset, you can ignore this email and your password will stay the same.
+
+Ruby Veterinary Clinic
+1 Ruby Lane, London, GB
++2348139640640
+hello@example.com",
+}
+`;
+
+exports[`TemplateRenderer prescription-approved matches its subject, HTML, and text snapshot 1`] = `
+{
+  "headers": {},
+  "html": "<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="color-scheme" content="light">
+    <title>Prescription approved</title>
+    <style>
+@media only screen and (max-width: 520px) {
+  .card-inner {
+    padding: 24px 18px;
+  }
+
+  h1 {
+    font-size: 22px;
+  }
+}
+</style>
+  </head>
+  <body style="margin: 0; padding: 0; background: #f5f1e8; color: #26221d; font-family: Arial, Helvetica, sans-serif;">
+    <div class="preheader" style="visibility: hidden; opacity: 0; color: transparent; height: 0; width: 0; overflow: hidden; display: none;">Your prescription has been approved.</div>
+    <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0">
+      <tr>
+        <td align="center">
+          <table role="presentation" class="shell" cellspacing="0" cellpadding="0" border="0" style="width: 100%; max-width: 640px; margin: 0 auto; padding: 24px 12px;" width="100%">
+            <tr><td><div class="brand" style="padding: 8px 4px 18px; font-size: 20px; font-weight: 700; letter-spacing: 0.02em;">
+    <a href="https://ruby-veterinary.com" style="color: #5b2d2d; text-decoration: none;">Ruby Veterinary Clinic</a>
+</div>
+</td></tr>
+            <tr>
+              <td>
+                <table role="presentation" class="card" cellspacing="0" cellpadding="0" border="0" style="width: 100%; background: #ffffff; border-radius: 14px; border: 1px solid #e7dfd1;" width="100%">
+                  <tr><td class="card-inner" style="padding: 32px;"><h1 style="margin: 0 0 18px; font-size: 26px; line-height: 1.25; color: #3d2424;">Prescription approved</h1>
+<p style="margin: 0 0 16px; font-size: 16px; line-height: 1.6;">Hi Mabel,</p>
+<p style="margin: 0 0 16px; font-size: 16px; line-height: 1.6;">The clinical team has approved your prescription request. Your order can now continue through fulfilment.</p>
+<p class="reference" style="margin: 0 0 16px; line-height: 1.6; font-size: 13px; color: #6d6258;">Reference: rx_fixture</p>
+<table role="presentation" class="details" style="width: 100%; border-collapse: collapse; margin: 20px 0 24px;" width="100%">
+  <tbody>
+    <tr><th style="text-align: left; vertical-align: top; width: 38%; padding: 10px 12px 10px 0; border-bottom: 1px solid #eee6da; color: #6d6258; font-size: 14px; font-weight: 600;" width="38%" align="left" valign="top">Pet</th><td style="vertical-align: top; padding: 10px 0; border-bottom: 1px solid #eee6da; font-size: 15px;" valign="top">Biscuit</td></tr>
+    <tr><th style="text-align: left; vertical-align: top; width: 38%; padding: 10px 12px 10px 0; border-bottom: 1px solid #eee6da; color: #6d6258; font-size: 14px; font-weight: 600;" width="38%" align="left" valign="top">Order</th><td style="vertical-align: top; padding: 10px 0; border-bottom: 1px solid #eee6da; font-size: 15px;" valign="top">ord_fixture</td></tr>
+    <tr><th style="text-align: left; vertical-align: top; width: 38%; padding: 10px 12px 10px 0; border-bottom: 1px solid #eee6da; color: #6d6258; font-size: 14px; font-weight: 600;" width="38%" align="left" valign="top">Decision</th><td style="vertical-align: top; padding: 10px 0; border-bottom: 1px solid #eee6da; font-size: 15px;" valign="top">Approved</td></tr>
+  </tbody>
+</table>
+
+
+<p style="margin: 0 0 16px; font-size: 16px; line-height: 1.6;">Thank you for your patience.</p>
+</td></tr>
+                </table>
+              </td>
+            </tr>
+            <tr><td><div class="footer" style="padding: 22px 6px 0; color: #756b61; font-size: 13px; line-height: 1.6;">
+  <p style="margin: 0 0 16px; font-size: 16px; line-height: 1.6;">Ruby Veterinary Clinic · 1 Ruby Lane, London, GB</p>
+  <p style="margin: 0 0 16px; font-size: 16px; line-height: 1.6;"><a href="https://ruby-veterinary.com" style="color: #5b2d2d;">Contact us</a> · <a href="https://calendly.com/ezeonyekachukwu97/30min" style="color: #5b2d2d;">Book an appointment</a> · <a href="mailto:hello@example.com" style="color: #5b2d2d;">hello@example.com</a></p>
+  <p style="margin: 0 0 16px; font-size: 16px; line-height: 1.6;">+2348139640640</p>
+  
+</div>
+</td></tr>
+          </table>
+        </td>
+      </tr>
+    </table>
+  </body>
+</html>
+",
+  "subject": "Prescription approved",
+  "text": "Prescription approved
+
+Hi Mabel,
+
+The clinical team has approved your prescription request. Your order can now continue through fulfilment.
+Reference: rx_fixture
+
+Pet: Biscuit
+Order: ord_fixture
+Decision: Approved
+
+Thank you for your patience.
+
+Ruby Veterinary Clinic
+1 Ruby Lane, London, GB
++2348139640640
+hello@example.com",
+}
+`;
+
+exports[`TemplateRenderer prescription-queried matches its subject, HTML, and text snapshot 1`] = `
+{
+  "headers": {},
+  "html": "<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="color-scheme" content="light">
+    <title>A question about your prescription request</title>
+    <style>
+@media only screen and (max-width: 520px) {
+  .card-inner {
+    padding: 24px 18px;
+  }
+
+  h1 {
+    font-size: 22px;
+  }
+}
+</style>
+  </head>
+  <body style="margin: 0; padding: 0; background: #f5f1e8; color: #26221d; font-family: Arial, Helvetica, sans-serif;">
+    <div class="preheader" style="visibility: hidden; opacity: 0; color: transparent; height: 0; width: 0; overflow: hidden; display: none;">The clinical team needs a little more information.</div>
+    <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0">
+      <tr>
+        <td align="center">
+          <table role="presentation" class="shell" cellspacing="0" cellpadding="0" border="0" style="width: 100%; max-width: 640px; margin: 0 auto; padding: 24px 12px;" width="100%">
+            <tr><td><div class="brand" style="padding: 8px 4px 18px; font-size: 20px; font-weight: 700; letter-spacing: 0.02em;">
+    <a href="https://ruby-veterinary.com" style="color: #5b2d2d; text-decoration: none;">Ruby Veterinary Clinic</a>
+</div>
+</td></tr>
+            <tr>
+              <td>
+                <table role="presentation" class="card" cellspacing="0" cellpadding="0" border="0" style="width: 100%; background: #ffffff; border-radius: 14px; border: 1px solid #e7dfd1;" width="100%">
+                  <tr><td class="card-inner" style="padding: 32px;"><h1 style="margin: 0 0 18px; font-size: 26px; line-height: 1.25; color: #3d2424;">We need more information</h1>
+<p style="margin: 0 0 16px; font-size: 16px; line-height: 1.6;">Hi Mabel,</p>
+<p style="margin: 0 0 16px; font-size: 16px; line-height: 1.6;">The clinical team has a question about your prescription request. Please reply to the clinic with the requested information so the review can continue.</p>
+<p class="reference" style="margin: 0 0 16px; line-height: 1.6; font-size: 13px; color: #6d6258;">Reference: rx_fixture</p>
+<table role="presentation" class="details" style="width: 100%; border-collapse: collapse; margin: 20px 0 24px;" width="100%">
+  <tbody>
+    <tr><th style="text-align: left; vertical-align: top; width: 38%; padding: 10px 12px 10px 0; border-bottom: 1px solid #eee6da; color: #6d6258; font-size: 14px; font-weight: 600;" width="38%" align="left" valign="top">Pet</th><td style="vertical-align: top; padding: 10px 0; border-bottom: 1px solid #eee6da; font-size: 15px;" valign="top">Biscuit</td></tr>
+    <tr><th style="text-align: left; vertical-align: top; width: 38%; padding: 10px 12px 10px 0; border-bottom: 1px solid #eee6da; color: #6d6258; font-size: 14px; font-weight: 600;" width="38%" align="left" valign="top">Order</th><td style="vertical-align: top; padding: 10px 0; border-bottom: 1px solid #eee6da; font-size: 15px;" valign="top">ord_fixture</td></tr>
+    <tr><th style="text-align: left; vertical-align: top; width: 38%; padding: 10px 12px 10px 0; border-bottom: 1px solid #eee6da; color: #6d6258; font-size: 14px; font-weight: 600;" width="38%" align="left" valign="top">Question</th><td style="vertical-align: top; padding: 10px 0; border-bottom: 1px solid #eee6da; font-size: 15px;" valign="top">Has Biscuit taken this medication before?</td></tr>
+  </tbody>
+</table>
+<a class="button" href="https://ruby-veterinary.com/contact" style="display: inline-block; background: #5b2d2d; text-decoration: none; padding: 13px 22px; border-radius: 8px; font-size: 16px; font-weight: 700; margin: 4px 0 22px; color: #ffffff;">Contact the clinic</a>
+
+
+<p style="margin: 0 0 16px; font-size: 16px; line-height: 1.6;">The request remains open while we wait for your reply.</p>
+</td></tr>
+                </table>
+              </td>
+            </tr>
+            <tr><td><div class="footer" style="padding: 22px 6px 0; color: #756b61; font-size: 13px; line-height: 1.6;">
+  <p style="margin: 0 0 16px; font-size: 16px; line-height: 1.6;">Ruby Veterinary Clinic · 1 Ruby Lane, London, GB</p>
+  <p style="margin: 0 0 16px; font-size: 16px; line-height: 1.6;"><a href="https://ruby-veterinary.com" style="color: #5b2d2d;">Contact us</a> · <a href="https://calendly.com/ezeonyekachukwu97/30min" style="color: #5b2d2d;">Book an appointment</a> · <a href="mailto:hello@example.com" style="color: #5b2d2d;">hello@example.com</a></p>
+  <p style="margin: 0 0 16px; font-size: 16px; line-height: 1.6;">+2348139640640</p>
+  
+</div>
+</td></tr>
+          </table>
+        </td>
+      </tr>
+    </table>
+  </body>
+</html>
+",
+  "subject": "A question about your prescription request",
+  "text": "We need more information
+
+Hi Mabel,
+
+The clinical team has a question about your prescription request. Please reply to the clinic with the requested information so the review can continue.
+Reference: rx_fixture
+
+Pet: Biscuit
+Order: ord_fixture
+Question: Has Biscuit taken this medication before?
+Contact the clinic: https://ruby-veterinary.com/contact
+
+The request remains open while we wait for your reply.
+
+Ruby Veterinary Clinic
+1 Ruby Lane, London, GB
++2348139640640
+hello@example.com",
+}
+`;
+
+exports[`TemplateRenderer prescription-rejected matches its subject, HTML, and text snapshot 1`] = `
+{
+  "headers": {},
+  "html": "<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="color-scheme" content="light">
+    <title>Prescription request update</title>
+    <style>
+@media only screen and (max-width: 520px) {
+  .card-inner {
+    padding: 24px 18px;
+  }
+
+  h1 {
+    font-size: 22px;
+  }
+}
+</style>
+  </head>
+  <body style="margin: 0; padding: 0; background: #f5f1e8; color: #26221d; font-family: Arial, Helvetica, sans-serif;">
+    <div class="preheader" style="visibility: hidden; opacity: 0; color: transparent; height: 0; width: 0; overflow: hidden; display: none;">The clinical team has reviewed your request.</div>
+    <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0">
+      <tr>
+        <td align="center">
+          <table role="presentation" class="shell" cellspacing="0" cellpadding="0" border="0" style="width: 100%; max-width: 640px; margin: 0 auto; padding: 24px 12px;" width="100%">
+            <tr><td><div class="brand" style="padding: 8px 4px 18px; font-size: 20px; font-weight: 700; letter-spacing: 0.02em;">
+    <a href="https://ruby-veterinary.com" style="color: #5b2d2d; text-decoration: none;">Ruby Veterinary Clinic</a>
+</div>
+</td></tr>
+            <tr>
+              <td>
+                <table role="presentation" class="card" cellspacing="0" cellpadding="0" border="0" style="width: 100%; background: #ffffff; border-radius: 14px; border: 1px solid #e7dfd1;" width="100%">
+                  <tr><td class="card-inner" style="padding: 32px;"><h1 style="margin: 0 0 18px; font-size: 26px; line-height: 1.25; color: #3d2424;">Prescription request not approved</h1>
+<p style="margin: 0 0 16px; font-size: 16px; line-height: 1.6;">Hi Mabel,</p>
+<p style="margin: 0 0 16px; font-size: 16px; line-height: 1.6;">The clinical team has reviewed your prescription request and could not approve it in its current form. Please contact the clinic if you would like to discuss the decision.</p>
+<p class="reference" style="margin: 0 0 16px; line-height: 1.6; font-size: 13px; color: #6d6258;">Reference: rx_fixture</p>
+<table role="presentation" class="details" style="width: 100%; border-collapse: collapse; margin: 20px 0 24px;" width="100%">
+  <tbody>
+    <tr><th style="text-align: left; vertical-align: top; width: 38%; padding: 10px 12px 10px 0; border-bottom: 1px solid #eee6da; color: #6d6258; font-size: 14px; font-weight: 600;" width="38%" align="left" valign="top">Pet</th><td style="vertical-align: top; padding: 10px 0; border-bottom: 1px solid #eee6da; font-size: 15px;" valign="top">Biscuit</td></tr>
+    <tr><th style="text-align: left; vertical-align: top; width: 38%; padding: 10px 12px 10px 0; border-bottom: 1px solid #eee6da; color: #6d6258; font-size: 14px; font-weight: 600;" width="38%" align="left" valign="top">Order</th><td style="vertical-align: top; padding: 10px 0; border-bottom: 1px solid #eee6da; font-size: 15px;" valign="top">ord_fixture</td></tr>
+    <tr><th style="text-align: left; vertical-align: top; width: 38%; padding: 10px 12px 10px 0; border-bottom: 1px solid #eee6da; color: #6d6258; font-size: 14px; font-weight: 600;" width="38%" align="left" valign="top">Reason</th><td style="vertical-align: top; padding: 10px 0; border-bottom: 1px solid #eee6da; font-size: 15px;" valign="top">Further examination required</td></tr>
+  </tbody>
+</table>
+<a class="button" href="https://ruby-veterinary.com/contact" style="display: inline-block; background: #5b2d2d; text-decoration: none; padding: 13px 22px; border-radius: 8px; font-size: 16px; font-weight: 700; margin: 4px 0 22px; color: #ffffff;">Contact the clinic</a>
+
+
+<p style="margin: 0 0 16px; font-size: 16px; line-height: 1.6;">The clinic is happy to help you find the right next step.</p>
+</td></tr>
+                </table>
+              </td>
+            </tr>
+            <tr><td><div class="footer" style="padding: 22px 6px 0; color: #756b61; font-size: 13px; line-height: 1.6;">
+  <p style="margin: 0 0 16px; font-size: 16px; line-height: 1.6;">Ruby Veterinary Clinic · 1 Ruby Lane, London, GB</p>
+  <p style="margin: 0 0 16px; font-size: 16px; line-height: 1.6;"><a href="https://ruby-veterinary.com" style="color: #5b2d2d;">Contact us</a> · <a href="https://calendly.com/ezeonyekachukwu97/30min" style="color: #5b2d2d;">Book an appointment</a> · <a href="mailto:hello@example.com" style="color: #5b2d2d;">hello@example.com</a></p>
+  <p style="margin: 0 0 16px; font-size: 16px; line-height: 1.6;">+2348139640640</p>
+  
+</div>
+</td></tr>
+          </table>
+        </td>
+      </tr>
+    </table>
+  </body>
+</html>
+",
+  "subject": "Prescription request update",
+  "text": "Prescription request not approved
+
+Hi Mabel,
+
+The clinical team has reviewed your prescription request and could not approve it in its current form. Please contact the clinic if you would like to discuss the decision.
+Reference: rx_fixture
+
+Pet: Biscuit
+Order: ord_fixture
+Reason: Further examination required
+Contact the clinic: https://ruby-veterinary.com/contact
+
+The clinic is happy to help you find the right next step.
+
+Ruby Veterinary Clinic
+1 Ruby Lane, London, GB
++2348139640640
+hello@example.com",
+}
+`;
+
+exports[`TemplateRenderer prescription-submitted matches its subject, HTML, and text snapshot 1`] = `
+{
+  "headers": {},
+  "html": "<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="color-scheme" content="light">
+    <title>Prescription request submitted</title>
+    <style>
+@media only screen and (max-width: 520px) {
+  .card-inner {
+    padding: 24px 18px;
+  }
+
+  h1 {
+    font-size: 22px;
+  }
+}
+</style>
+  </head>
+  <body style="margin: 0; padding: 0; background: #f5f1e8; color: #26221d; font-family: Arial, Helvetica, sans-serif;">
+    <div class="preheader" style="visibility: hidden; opacity: 0; color: transparent; height: 0; width: 0; overflow: hidden; display: none;">The clinical team will review your request.</div>
+    <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0">
+      <tr>
+        <td align="center">
+          <table role="presentation" class="shell" cellspacing="0" cellpadding="0" border="0" style="width: 100%; max-width: 640px; margin: 0 auto; padding: 24px 12px;" width="100%">
+            <tr><td><div class="brand" style="padding: 8px 4px 18px; font-size: 20px; font-weight: 700; letter-spacing: 0.02em;">
+    <a href="https://ruby-veterinary.com" style="color: #5b2d2d; text-decoration: none;">Ruby Veterinary Clinic</a>
+</div>
+</td></tr>
+            <tr>
+              <td>
+                <table role="presentation" class="card" cellspacing="0" cellpadding="0" border="0" style="width: 100%; background: #ffffff; border-radius: 14px; border: 1px solid #e7dfd1;" width="100%">
+                  <tr><td class="card-inner" style="padding: 32px;"><h1 style="margin: 0 0 18px; font-size: 26px; line-height: 1.25; color: #3d2424;">Prescription request submitted</h1>
+<p style="margin: 0 0 16px; font-size: 16px; line-height: 1.6;">Hi Mabel,</p>
+<p style="margin: 0 0 16px; font-size: 16px; line-height: 1.6;">Your prescription request has been sent to the clinical team for review. We will email you when a decision is available.</p>
+<p class="reference" style="margin: 0 0 16px; line-height: 1.6; font-size: 13px; color: #6d6258;">Reference: rx_fixture</p>
+<table role="presentation" class="details" style="width: 100%; border-collapse: collapse; margin: 20px 0 24px;" width="100%">
+  <tbody>
+    <tr><th style="text-align: left; vertical-align: top; width: 38%; padding: 10px 12px 10px 0; border-bottom: 1px solid #eee6da; color: #6d6258; font-size: 14px; font-weight: 600;" width="38%" align="left" valign="top">Pet</th><td style="vertical-align: top; padding: 10px 0; border-bottom: 1px solid #eee6da; font-size: 15px;" valign="top">Biscuit</td></tr>
+    <tr><th style="text-align: left; vertical-align: top; width: 38%; padding: 10px 12px 10px 0; border-bottom: 1px solid #eee6da; color: #6d6258; font-size: 14px; font-weight: 600;" width="38%" align="left" valign="top">Order</th><td style="vertical-align: top; padding: 10px 0; border-bottom: 1px solid #eee6da; font-size: 15px;" valign="top">ord_fixture</td></tr>
+    <tr><th style="text-align: left; vertical-align: top; width: 38%; padding: 10px 12px 10px 0; border-bottom: 1px solid #eee6da; color: #6d6258; font-size: 14px; font-weight: 600;" width="38%" align="left" valign="top">Items</th><td style="vertical-align: top; padding: 10px 0; border-bottom: 1px solid #eee6da; font-size: 15px;" valign="top">2 prescription items</td></tr>
+  </tbody>
+</table>
+
+
+<p style="margin: 0 0 16px; font-size: 16px; line-height: 1.6;">You do not need to do anything else right now.</p>
+</td></tr>
+                </table>
+              </td>
+            </tr>
+            <tr><td><div class="footer" style="padding: 22px 6px 0; color: #756b61; font-size: 13px; line-height: 1.6;">
+  <p style="margin: 0 0 16px; font-size: 16px; line-height: 1.6;">Ruby Veterinary Clinic · 1 Ruby Lane, London, GB</p>
+  <p style="margin: 0 0 16px; font-size: 16px; line-height: 1.6;"><a href="https://ruby-veterinary.com" style="color: #5b2d2d;">Contact us</a> · <a href="https://calendly.com/ezeonyekachukwu97/30min" style="color: #5b2d2d;">Book an appointment</a> · <a href="mailto:hello@example.com" style="color: #5b2d2d;">hello@example.com</a></p>
+  <p style="margin: 0 0 16px; font-size: 16px; line-height: 1.6;">+2348139640640</p>
+  
+</div>
+</td></tr>
+          </table>
+        </td>
+      </tr>
+    </table>
+  </body>
+</html>
+",
+  "subject": "Prescription request submitted",
+  "text": "Prescription request submitted
+
+Hi Mabel,
+
+Your prescription request has been sent to the clinical team for review. We will email you when a decision is available.
+Reference: rx_fixture
+
+Pet: Biscuit
+Order: ord_fixture
+Items: 2 prescription items
+
+You do not need to do anything else right now.
+
+Ruby Veterinary Clinic
+1 Ruby Lane, London, GB
++2348139640640
+hello@example.com",
+}
+`;
+
+exports[`TemplateRenderer staff-invitation matches its subject, HTML, and text snapshot 1`] = `
+{
+  "headers": {},
+  "html": "<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="color-scheme" content="light">
+    <title>You are invited to the Ruby Veterinary staff portal</title>
+    <style>
+@media only screen and (max-width: 520px) {
+  .card-inner {
+    padding: 24px 18px;
+  }
+
+  h1 {
+    font-size: 22px;
+  }
+}
+</style>
+  </head>
+  <body style="margin: 0; padding: 0; background: #f5f1e8; color: #26221d; font-family: Arial, Helvetica, sans-serif;">
+    <div class="preheader" style="visibility: hidden; opacity: 0; color: transparent; height: 0; width: 0; overflow: hidden; display: none;">Set your password to activate your staff account.</div>
+    <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0">
+      <tr>
+        <td align="center">
+          <table role="presentation" class="shell" cellspacing="0" cellpadding="0" border="0" style="width: 100%; max-width: 640px; margin: 0 auto; padding: 24px 12px;" width="100%">
+            <tr><td><div class="brand" style="padding: 8px 4px 18px; font-size: 20px; font-weight: 700; letter-spacing: 0.02em;">
+    <a href="https://ruby-veterinary.com" style="color: #5b2d2d; text-decoration: none;">Ruby Veterinary Clinic</a>
+</div>
+</td></tr>
+            <tr>
+              <td>
+                <table role="presentation" class="card" cellspacing="0" cellpadding="0" border="0" style="width: 100%; background: #ffffff; border-radius: 14px; border: 1px solid #e7dfd1;" width="100%">
+                  <tr><td class="card-inner" style="padding: 32px;"><h1 style="margin: 0 0 18px; font-size: 26px; line-height: 1.25; color: #3d2424;">Staff account invitation</h1>
+<p style="margin: 0 0 16px; font-size: 16px; line-height: 1.6;">Hi Alex,</p>
+<p style="margin: 0 0 16px; font-size: 16px; line-height: 1.6;">You have been invited to the Ruby Veterinary staff portal. Use the secure link below to set your password and activate your account.</p>
+
+<table role="presentation" class="details" style="width: 100%; border-collapse: collapse; margin: 20px 0 24px;" width="100%">
+  <tbody>
+    <tr><th style="text-align: left; vertical-align: top; width: 38%; padding: 10px 12px 10px 0; border-bottom: 1px solid #eee6da; color: #6d6258; font-size: 14px; font-weight: 600;" width="38%" align="left" valign="top">Role</th><td style="vertical-align: top; padding: 10px 0; border-bottom: 1px solid #eee6da; font-size: 15px;" valign="top">Receptionist</td></tr>
+    <tr><th style="text-align: left; vertical-align: top; width: 38%; padding: 10px 12px 10px 0; border-bottom: 1px solid #eee6da; color: #6d6258; font-size: 14px; font-weight: 600;" width="38%" align="left" valign="top">Expires</th><td style="vertical-align: top; padding: 10px 0; border-bottom: 1px solid #eee6da; font-size: 15px;" valign="top">48 hours</td></tr>
+  </tbody>
+</table>
+<a class="button" href="https://ruby-veterinary.com/staff/set-password/fixture" style="display: inline-block; background: #5b2d2d; text-decoration: none; padding: 13px 22px; border-radius: 8px; font-size: 16px; font-weight: 700; margin: 4px 0 22px; color: #ffffff;">Set your password</a>
+
+
+<p style="margin: 0 0 16px; font-size: 16px; line-height: 1.6;">If you were not expecting this invitation, please contact the practice manager.</p>
+</td></tr>
+                </table>
+              </td>
+            </tr>
+            <tr><td><div class="footer" style="padding: 22px 6px 0; color: #756b61; font-size: 13px; line-height: 1.6;">
+  <p style="margin: 0 0 16px; font-size: 16px; line-height: 1.6;">Ruby Veterinary Clinic · 1 Ruby Lane, London, GB</p>
+  <p style="margin: 0 0 16px; font-size: 16px; line-height: 1.6;"><a href="https://ruby-veterinary.com" style="color: #5b2d2d;">Contact us</a> · <a href="https://calendly.com/ezeonyekachukwu97/30min" style="color: #5b2d2d;">Book an appointment</a> · <a href="mailto:hello@example.com" style="color: #5b2d2d;">hello@example.com</a></p>
+  <p style="margin: 0 0 16px; font-size: 16px; line-height: 1.6;">+2348139640640</p>
+  
+</div>
+</td></tr>
+          </table>
+        </td>
+      </tr>
+    </table>
+  </body>
+</html>
+",
+  "subject": "You are invited to the Ruby Veterinary staff portal",
+  "text": "Staff account invitation
+
+Hi Alex,
+
+You have been invited to the Ruby Veterinary staff portal. Use the secure link below to set your password and activate your account.
+
+Role: Receptionist
+Expires: 48 hours
+Set your password: https://ruby-veterinary.com/staff/set-password/fixture
+
+If you were not expecting this invitation, please contact the practice manager.
+
+Ruby Veterinary Clinic
+1 Ruby Lane, London, GB
++2348139640640
+hello@example.com",
+}
+`;
+
+exports[`TemplateRenderer staff-role-changed matches its subject, HTML, and text snapshot 1`] = `
+{
+  "headers": {},
+  "html": "<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="color-scheme" content="light">
+    <title>Your staff role has changed</title>
+    <style>
+@media only screen and (max-width: 520px) {
+  .card-inner {
+    padding: 24px 18px;
+  }
+
+  h1 {
+    font-size: 22px;
+  }
+}
+</style>
+  </head>
+  <body style="margin: 0; padding: 0; background: #f5f1e8; color: #26221d; font-family: Arial, Helvetica, sans-serif;">
+    <div class="preheader" style="visibility: hidden; opacity: 0; color: transparent; height: 0; width: 0; overflow: hidden; display: none;">Your access permissions have been updated.</div>
+    <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0">
+      <tr>
+        <td align="center">
+          <table role="presentation" class="shell" cellspacing="0" cellpadding="0" border="0" style="width: 100%; max-width: 640px; margin: 0 auto; padding: 24px 12px;" width="100%">
+            <tr><td><div class="brand" style="padding: 8px 4px 18px; font-size: 20px; font-weight: 700; letter-spacing: 0.02em;">
+    <a href="https://ruby-veterinary.com" style="color: #5b2d2d; text-decoration: none;">Ruby Veterinary Clinic</a>
+</div>
+</td></tr>
+            <tr>
+              <td>
+                <table role="presentation" class="card" cellspacing="0" cellpadding="0" border="0" style="width: 100%; background: #ffffff; border-radius: 14px; border: 1px solid #e7dfd1;" width="100%">
+                  <tr><td class="card-inner" style="padding: 32px;"><h1 style="margin: 0 0 18px; font-size: 26px; line-height: 1.25; color: #3d2424;">Staff role updated</h1>
+<p style="margin: 0 0 16px; font-size: 16px; line-height: 1.6;">Hi Alex,</p>
+<p style="margin: 0 0 16px; font-size: 16px; line-height: 1.6;">Your role at Ruby Veterinary Clinic has changed. The new permissions apply the next time you sign in.</p>
+
+<table role="presentation" class="details" style="width: 100%; border-collapse: collapse; margin: 20px 0 24px;" width="100%">
+  <tbody>
+    <tr><th style="text-align: left; vertical-align: top; width: 38%; padding: 10px 12px 10px 0; border-bottom: 1px solid #eee6da; color: #6d6258; font-size: 14px; font-weight: 600;" width="38%" align="left" valign="top">Previous role</th><td style="vertical-align: top; padding: 10px 0; border-bottom: 1px solid #eee6da; font-size: 15px;" valign="top">Receptionist</td></tr>
+    <tr><th style="text-align: left; vertical-align: top; width: 38%; padding: 10px 12px 10px 0; border-bottom: 1px solid #eee6da; color: #6d6258; font-size: 14px; font-weight: 600;" width="38%" align="left" valign="top">New role</th><td style="vertical-align: top; padding: 10px 0; border-bottom: 1px solid #eee6da; font-size: 15px;" valign="top">Practice manager</td></tr>
+    <tr><th style="text-align: left; vertical-align: top; width: 38%; padding: 10px 12px 10px 0; border-bottom: 1px solid #eee6da; color: #6d6258; font-size: 14px; font-weight: 600;" width="38%" align="left" valign="top">Changed</th><td style="vertical-align: top; padding: 10px 0; border-bottom: 1px solid #eee6da; font-size: 15px;" valign="top">Just now</td></tr>
+  </tbody>
+</table>
+
+
+<p style="margin: 0 0 16px; font-size: 16px; line-height: 1.6;">Contact the practice manager if this change was unexpected.</p>
+</td></tr>
+                </table>
+              </td>
+            </tr>
+            <tr><td><div class="footer" style="padding: 22px 6px 0; color: #756b61; font-size: 13px; line-height: 1.6;">
+  <p style="margin: 0 0 16px; font-size: 16px; line-height: 1.6;">Ruby Veterinary Clinic · 1 Ruby Lane, London, GB</p>
+  <p style="margin: 0 0 16px; font-size: 16px; line-height: 1.6;"><a href="https://ruby-veterinary.com" style="color: #5b2d2d;">Contact us</a> · <a href="https://calendly.com/ezeonyekachukwu97/30min" style="color: #5b2d2d;">Book an appointment</a> · <a href="mailto:hello@example.com" style="color: #5b2d2d;">hello@example.com</a></p>
+  <p style="margin: 0 0 16px; font-size: 16px; line-height: 1.6;">+2348139640640</p>
+  
+</div>
+</td></tr>
+          </table>
+        </td>
+      </tr>
+    </table>
+  </body>
+</html>
+",
+  "subject": "Your staff role has changed",
+  "text": "Staff role updated
+
+Hi Alex,
+
+Your role at Ruby Veterinary Clinic has changed. The new permissions apply the next time you sign in.
+
+Previous role: Receptionist
+New role: Practice manager
+Changed: Just now
+
+Contact the practice manager if this change was unexpected.
+
+Ruby Veterinary Clinic
+1 Ruby Lane, London, GB
++2348139640640
+hello@example.com",
+}
+`;
+
+exports[`TemplateRenderer subscription-activated matches its subject, HTML, and text snapshot 1`] = `
+{
+  "headers": {},
+  "html": "<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="color-scheme" content="light">
+    <title>Your subscription is active</title>
+    <style>
+@media only screen and (max-width: 520px) {
+  .card-inner {
+    padding: 24px 18px;
+  }
+
+  h1 {
+    font-size: 22px;
+  }
+}
+</style>
+  </head>
+  <body style="margin: 0; padding: 0; background: #f5f1e8; color: #26221d; font-family: Arial, Helvetica, sans-serif;">
+    <div class="preheader" style="visibility: hidden; opacity: 0; color: transparent; height: 0; width: 0; overflow: hidden; display: none;">Your repeat order schedule has started.</div>
+    <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0">
+      <tr>
+        <td align="center">
+          <table role="presentation" class="shell" cellspacing="0" cellpadding="0" border="0" style="width: 100%; max-width: 640px; margin: 0 auto; padding: 24px 12px;" width="100%">
+            <tr><td><div class="brand" style="padding: 8px 4px 18px; font-size: 20px; font-weight: 700; letter-spacing: 0.02em;">
+    <a href="https://ruby-veterinary.com" style="color: #5b2d2d; text-decoration: none;">Ruby Veterinary Clinic</a>
+</div>
+</td></tr>
+            <tr>
+              <td>
+                <table role="presentation" class="card" cellspacing="0" cellpadding="0" border="0" style="width: 100%; background: #ffffff; border-radius: 14px; border: 1px solid #e7dfd1;" width="100%">
+                  <tr><td class="card-inner" style="padding: 32px;"><h1 style="margin: 0 0 18px; font-size: 26px; line-height: 1.25; color: #3d2424;">Subscription activated</h1>
+<p style="margin: 0 0 16px; font-size: 16px; line-height: 1.6;">Hi Mabel,</p>
+<p style="margin: 0 0 16px; font-size: 16px; line-height: 1.6;">Your subscription is active. We will prepare the next order according to your schedule and notify you before it is charged.</p>
+<p class="reference" style="margin: 0 0 16px; line-height: 1.6; font-size: 13px; color: #6d6258;">Reference: sub_fixture</p>
+<table role="presentation" class="details" style="width: 100%; border-collapse: collapse; margin: 20px 0 24px;" width="100%">
+  <tbody>
+    <tr><th style="text-align: left; vertical-align: top; width: 38%; padding: 10px 12px 10px 0; border-bottom: 1px solid #eee6da; color: #6d6258; font-size: 14px; font-weight: 600;" width="38%" align="left" valign="top">Subscription</th><td style="vertical-align: top; padding: 10px 0; border-bottom: 1px solid #eee6da; font-size: 15px;" valign="top">sub_fixture</td></tr>
+    <tr><th style="text-align: left; vertical-align: top; width: 38%; padding: 10px 12px 10px 0; border-bottom: 1px solid #eee6da; color: #6d6258; font-size: 14px; font-weight: 600;" width="38%" align="left" valign="top">Next order</th><td style="vertical-align: top; padding: 10px 0; border-bottom: 1px solid #eee6da; font-size: 15px;" valign="top">15 January 2027</td></tr>
+    <tr><th style="text-align: left; vertical-align: top; width: 38%; padding: 10px 12px 10px 0; border-bottom: 1px solid #eee6da; color: #6d6258; font-size: 14px; font-weight: 600;" width="38%" align="left" valign="top">Frequency</th><td style="vertical-align: top; padding: 10px 0; border-bottom: 1px solid #eee6da; font-size: 15px;" valign="top">Every 8 weeks</td></tr>
+  </tbody>
+</table>
+
+
+<p style="margin: 0 0 16px; font-size: 16px; line-height: 1.6;">You can manage the subscription from your account.</p>
+</td></tr>
+                </table>
+              </td>
+            </tr>
+            <tr><td><div class="footer" style="padding: 22px 6px 0; color: #756b61; font-size: 13px; line-height: 1.6;">
+  <p style="margin: 0 0 16px; font-size: 16px; line-height: 1.6;">Ruby Veterinary Clinic · 1 Ruby Lane, London, GB</p>
+  <p style="margin: 0 0 16px; font-size: 16px; line-height: 1.6;"><a href="https://ruby-veterinary.com" style="color: #5b2d2d;">Contact us</a> · <a href="https://calendly.com/ezeonyekachukwu97/30min" style="color: #5b2d2d;">Book an appointment</a> · <a href="mailto:hello@example.com" style="color: #5b2d2d;">hello@example.com</a></p>
+  <p style="margin: 0 0 16px; font-size: 16px; line-height: 1.6;">+2348139640640</p>
+  
+</div>
+</td></tr>
+          </table>
+        </td>
+      </tr>
+    </table>
+  </body>
+</html>
+",
+  "subject": "Your subscription is active",
+  "text": "Subscription activated
+
+Hi Mabel,
+
+Your subscription is active. We will prepare the next order according to your schedule and notify you before it is charged.
+Reference: sub_fixture
+
+Subscription: sub_fixture
+Next order: 15 January 2027
+Frequency: Every 8 weeks
+
+You can manage the subscription from your account.
+
+Ruby Veterinary Clinic
+1 Ruby Lane, London, GB
++2348139640640
+hello@example.com",
+}
+`;
+
+exports[`TemplateRenderer subscription-cancelled matches its subject, HTML, and text snapshot 1`] = `
+{
+  "headers": {},
+  "html": "<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="color-scheme" content="light">
+    <title>Your subscription has been cancelled</title>
+    <style>
+@media only screen and (max-width: 520px) {
+  .card-inner {
+    padding: 24px 18px;
+  }
+
+  h1 {
+    font-size: 22px;
+  }
+}
+</style>
+  </head>
+  <body style="margin: 0; padding: 0; background: #f5f1e8; color: #26221d; font-family: Arial, Helvetica, sans-serif;">
+    <div class="preheader" style="visibility: hidden; opacity: 0; color: transparent; height: 0; width: 0; overflow: hidden; display: none;">The repeat order schedule has ended.</div>
+    <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0">
+      <tr>
+        <td align="center">
+          <table role="presentation" class="shell" cellspacing="0" cellpadding="0" border="0" style="width: 100%; max-width: 640px; margin: 0 auto; padding: 24px 12px;" width="100%">
+            <tr><td><div class="brand" style="padding: 8px 4px 18px; font-size: 20px; font-weight: 700; letter-spacing: 0.02em;">
+    <a href="https://ruby-veterinary.com" style="color: #5b2d2d; text-decoration: none;">Ruby Veterinary Clinic</a>
+</div>
+</td></tr>
+            <tr>
+              <td>
+                <table role="presentation" class="card" cellspacing="0" cellpadding="0" border="0" style="width: 100%; background: #ffffff; border-radius: 14px; border: 1px solid #e7dfd1;" width="100%">
+                  <tr><td class="card-inner" style="padding: 32px;"><h1 style="margin: 0 0 18px; font-size: 26px; line-height: 1.25; color: #3d2424;">Subscription cancelled</h1>
+<p style="margin: 0 0 16px; font-size: 16px; line-height: 1.6;">Hi Mabel,</p>
+<p style="margin: 0 0 16px; font-size: 16px; line-height: 1.6;">Your subscription has been cancelled. Existing orders are unaffected and will continue through their normal fulfilment.</p>
+<p class="reference" style="margin: 0 0 16px; line-height: 1.6; font-size: 13px; color: #6d6258;">Reference: sub_fixture</p>
+<table role="presentation" class="details" style="width: 100%; border-collapse: collapse; margin: 20px 0 24px;" width="100%">
+  <tbody>
+    <tr><th style="text-align: left; vertical-align: top; width: 38%; padding: 10px 12px 10px 0; border-bottom: 1px solid #eee6da; color: #6d6258; font-size: 14px; font-weight: 600;" width="38%" align="left" valign="top">Subscription</th><td style="vertical-align: top; padding: 10px 0; border-bottom: 1px solid #eee6da; font-size: 15px;" valign="top">sub_fixture</td></tr>
+    <tr><th style="text-align: left; vertical-align: top; width: 38%; padding: 10px 12px 10px 0; border-bottom: 1px solid #eee6da; color: #6d6258; font-size: 14px; font-weight: 600;" width="38%" align="left" valign="top">Status</th><td style="vertical-align: top; padding: 10px 0; border-bottom: 1px solid #eee6da; font-size: 15px;" valign="top">Cancelled</td></tr>
+  </tbody>
+</table>
+
+
+<p style="margin: 0 0 16px; font-size: 16px; line-height: 1.6;">Thank you for being a Ruby Veterinary Clinic client.</p>
+</td></tr>
+                </table>
+              </td>
+            </tr>
+            <tr><td><div class="footer" style="padding: 22px 6px 0; color: #756b61; font-size: 13px; line-height: 1.6;">
+  <p style="margin: 0 0 16px; font-size: 16px; line-height: 1.6;">Ruby Veterinary Clinic · 1 Ruby Lane, London, GB</p>
+  <p style="margin: 0 0 16px; font-size: 16px; line-height: 1.6;"><a href="https://ruby-veterinary.com" style="color: #5b2d2d;">Contact us</a> · <a href="https://calendly.com/ezeonyekachukwu97/30min" style="color: #5b2d2d;">Book an appointment</a> · <a href="mailto:hello@example.com" style="color: #5b2d2d;">hello@example.com</a></p>
+  <p style="margin: 0 0 16px; font-size: 16px; line-height: 1.6;">+2348139640640</p>
+  
+</div>
+</td></tr>
+          </table>
+        </td>
+      </tr>
+    </table>
+  </body>
+</html>
+",
+  "subject": "Your subscription has been cancelled",
+  "text": "Subscription cancelled
+
+Hi Mabel,
+
+Your subscription has been cancelled. Existing orders are unaffected and will continue through their normal fulfilment.
+Reference: sub_fixture
+
+Subscription: sub_fixture
+Status: Cancelled
+
+Thank you for being a Ruby Veterinary Clinic client.
+
+Ruby Veterinary Clinic
+1 Ruby Lane, London, GB
++2348139640640
+hello@example.com",
+}
+`;
+
+exports[`TemplateRenderer subscription-paused matches its subject, HTML, and text snapshot 1`] = `
+{
+  "headers": {},
+  "html": "<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="color-scheme" content="light">
+    <title>Your subscription is paused</title>
+    <style>
+@media only screen and (max-width: 520px) {
+  .card-inner {
+    padding: 24px 18px;
+  }
+
+  h1 {
+    font-size: 22px;
+  }
+}
+</style>
+  </head>
+  <body style="margin: 0; padding: 0; background: #f5f1e8; color: #26221d; font-family: Arial, Helvetica, sans-serif;">
+    <div class="preheader" style="visibility: hidden; opacity: 0; color: transparent; height: 0; width: 0; overflow: hidden; display: none;">No orders will be created while it is paused.</div>
+    <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0">
+      <tr>
+        <td align="center">
+          <table role="presentation" class="shell" cellspacing="0" cellpadding="0" border="0" style="width: 100%; max-width: 640px; margin: 0 auto; padding: 24px 12px;" width="100%">
+            <tr><td><div class="brand" style="padding: 8px 4px 18px; font-size: 20px; font-weight: 700; letter-spacing: 0.02em;">
+    <a href="https://ruby-veterinary.com" style="color: #5b2d2d; text-decoration: none;">Ruby Veterinary Clinic</a>
+</div>
+</td></tr>
+            <tr>
+              <td>
+                <table role="presentation" class="card" cellspacing="0" cellpadding="0" border="0" style="width: 100%; background: #ffffff; border-radius: 14px; border: 1px solid #e7dfd1;" width="100%">
+                  <tr><td class="card-inner" style="padding: 32px;"><h1 style="margin: 0 0 18px; font-size: 26px; line-height: 1.25; color: #3d2424;">Subscription paused</h1>
+<p style="margin: 0 0 16px; font-size: 16px; line-height: 1.6;">Hi Mabel,</p>
+<p style="margin: 0 0 16px; font-size: 16px; line-height: 1.6;">Your subscription has been paused. No further orders will be created until you resume it.</p>
+<p class="reference" style="margin: 0 0 16px; line-height: 1.6; font-size: 13px; color: #6d6258;">Reference: sub_fixture</p>
+<table role="presentation" class="details" style="width: 100%; border-collapse: collapse; margin: 20px 0 24px;" width="100%">
+  <tbody>
+    <tr><th style="text-align: left; vertical-align: top; width: 38%; padding: 10px 12px 10px 0; border-bottom: 1px solid #eee6da; color: #6d6258; font-size: 14px; font-weight: 600;" width="38%" align="left" valign="top">Subscription</th><td style="vertical-align: top; padding: 10px 0; border-bottom: 1px solid #eee6da; font-size: 15px;" valign="top">sub_fixture</td></tr>
+    <tr><th style="text-align: left; vertical-align: top; width: 38%; padding: 10px 12px 10px 0; border-bottom: 1px solid #eee6da; color: #6d6258; font-size: 14px; font-weight: 600;" width="38%" align="left" valign="top">Status</th><td style="vertical-align: top; padding: 10px 0; border-bottom: 1px solid #eee6da; font-size: 15px;" valign="top">Paused</td></tr>
+  </tbody>
+</table>
+
+
+<p style="margin: 0 0 16px; font-size: 16px; line-height: 1.6;">You can resume at any time from your account.</p>
+</td></tr>
+                </table>
+              </td>
+            </tr>
+            <tr><td><div class="footer" style="padding: 22px 6px 0; color: #756b61; font-size: 13px; line-height: 1.6;">
+  <p style="margin: 0 0 16px; font-size: 16px; line-height: 1.6;">Ruby Veterinary Clinic · 1 Ruby Lane, London, GB</p>
+  <p style="margin: 0 0 16px; font-size: 16px; line-height: 1.6;"><a href="https://ruby-veterinary.com" style="color: #5b2d2d;">Contact us</a> · <a href="https://calendly.com/ezeonyekachukwu97/30min" style="color: #5b2d2d;">Book an appointment</a> · <a href="mailto:hello@example.com" style="color: #5b2d2d;">hello@example.com</a></p>
+  <p style="margin: 0 0 16px; font-size: 16px; line-height: 1.6;">+2348139640640</p>
+  
+</div>
+</td></tr>
+          </table>
+        </td>
+      </tr>
+    </table>
+  </body>
+</html>
+",
+  "subject": "Your subscription is paused",
+  "text": "Subscription paused
+
+Hi Mabel,
+
+Your subscription has been paused. No further orders will be created until you resume it.
+Reference: sub_fixture
+
+Subscription: sub_fixture
+Status: Paused
+
+You can resume at any time from your account.
+
+Ruby Veterinary Clinic
+1 Ruby Lane, London, GB
++2348139640640
+hello@example.com",
+}
+`;
+
+exports[`TemplateRenderer subscription-renewal-failed matches its subject, HTML, and text snapshot 1`] = `
+{
+  "headers": {},
+  "html": "<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="color-scheme" content="light">
+    <title>Subscription renewal needs attention</title>
+    <style>
+@media only screen and (max-width: 520px) {
+  .card-inner {
+    padding: 24px 18px;
+  }
+
+  h1 {
+    font-size: 22px;
+  }
+}
+</style>
+  </head>
+  <body style="margin: 0; padding: 0; background: #f5f1e8; color: #26221d; font-family: Arial, Helvetica, sans-serif;">
+    <div class="preheader" style="visibility: hidden; opacity: 0; color: transparent; height: 0; width: 0; overflow: hidden; display: none;">We could not renew your subscription.</div>
+    <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0">
+      <tr>
+        <td align="center">
+          <table role="presentation" class="shell" cellspacing="0" cellpadding="0" border="0" style="width: 100%; max-width: 640px; margin: 0 auto; padding: 24px 12px;" width="100%">
+            <tr><td><div class="brand" style="padding: 8px 4px 18px; font-size: 20px; font-weight: 700; letter-spacing: 0.02em;">
+    <a href="https://ruby-veterinary.com" style="color: #5b2d2d; text-decoration: none;">Ruby Veterinary Clinic</a>
+</div>
+</td></tr>
+            <tr>
+              <td>
+                <table role="presentation" class="card" cellspacing="0" cellpadding="0" border="0" style="width: 100%; background: #ffffff; border-radius: 14px; border: 1px solid #e7dfd1;" width="100%">
+                  <tr><td class="card-inner" style="padding: 32px;"><h1 style="margin: 0 0 18px; font-size: 26px; line-height: 1.25; color: #3d2424;">Renewal failed</h1>
+<p style="margin: 0 0 16px; font-size: 16px; line-height: 1.6;">Hi Mabel,</p>
+<p style="margin: 0 0 16px; font-size: 16px; line-height: 1.6;">We could not complete the latest subscription renewal. Please update your payment details or contact the clinic so your schedule can continue.</p>
+<p class="reference" style="margin: 0 0 16px; line-height: 1.6; font-size: 13px; color: #6d6258;">Reference: sub_fixture</p>
+<table role="presentation" class="details" style="width: 100%; border-collapse: collapse; margin: 20px 0 24px;" width="100%">
+  <tbody>
+    <tr><th style="text-align: left; vertical-align: top; width: 38%; padding: 10px 12px 10px 0; border-bottom: 1px solid #eee6da; color: #6d6258; font-size: 14px; font-weight: 600;" width="38%" align="left" valign="top">Subscription</th><td style="vertical-align: top; padding: 10px 0; border-bottom: 1px solid #eee6da; font-size: 15px;" valign="top">sub_fixture</td></tr>
+    <tr><th style="text-align: left; vertical-align: top; width: 38%; padding: 10px 12px 10px 0; border-bottom: 1px solid #eee6da; color: #6d6258; font-size: 14px; font-weight: 600;" width="38%" align="left" valign="top">Status</th><td style="vertical-align: top; padding: 10px 0; border-bottom: 1px solid #eee6da; font-size: 15px;" valign="top">Payment failed</td></tr>
+  </tbody>
+</table>
+<a class="button" href="https://ruby-veterinary.com/account/subscriptions" style="display: inline-block; background: #5b2d2d; text-decoration: none; padding: 13px 22px; border-radius: 8px; font-size: 16px; font-weight: 700; margin: 4px 0 22px; color: #ffffff;">Manage subscription</a>
+
+
+<p style="margin: 0 0 16px; font-size: 16px; line-height: 1.6;">Your subscription remains paused until the issue is resolved.</p>
+</td></tr>
+                </table>
+              </td>
+            </tr>
+            <tr><td><div class="footer" style="padding: 22px 6px 0; color: #756b61; font-size: 13px; line-height: 1.6;">
+  <p style="margin: 0 0 16px; font-size: 16px; line-height: 1.6;">Ruby Veterinary Clinic · 1 Ruby Lane, London, GB</p>
+  <p style="margin: 0 0 16px; font-size: 16px; line-height: 1.6;"><a href="https://ruby-veterinary.com" style="color: #5b2d2d;">Contact us</a> · <a href="https://calendly.com/ezeonyekachukwu97/30min" style="color: #5b2d2d;">Book an appointment</a> · <a href="mailto:hello@example.com" style="color: #5b2d2d;">hello@example.com</a></p>
+  <p style="margin: 0 0 16px; font-size: 16px; line-height: 1.6;">+2348139640640</p>
+  
+</div>
+</td></tr>
+          </table>
+        </td>
+      </tr>
+    </table>
+  </body>
+</html>
+",
+  "subject": "Subscription renewal needs attention",
+  "text": "Renewal failed
+
+Hi Mabel,
+
+We could not complete the latest subscription renewal. Please update your payment details or contact the clinic so your schedule can continue.
+Reference: sub_fixture
+
+Subscription: sub_fixture
+Status: Payment failed
+Manage subscription: https://ruby-veterinary.com/account/subscriptions
+
+Your subscription remains paused until the issue is resolved.
+
+Ruby Veterinary Clinic
+1 Ruby Lane, London, GB
++2348139640640
+hello@example.com",
+}
+`;

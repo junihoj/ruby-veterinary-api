@@ -245,3 +245,16 @@ export class SubscribeNewsletterDto {
   @MaxLength(100)
   source?: string;
 }
+
+export class ConfirmNewsletterDto {
+  @IsOptional()
+  @IsString()
+  @MinLength(1)
+  token?: string;
+}
+
+export class UnsubscribeNewsletterDto {
+  @IsOptional()
+  @IsString()
+  token?: string;
+}

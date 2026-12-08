@@ -99,6 +99,9 @@ export class AcceptIntakeSubmissionHandler implements ICommandHandler<AcceptInta
           clientId: filed.clientId,
           petIds: filed.pets.map((pet) => pet.id),
           userId: row.userId,
+          contactName: row.contactName,
+          contactEmail: row.contactEmail,
+          petNames: filed.pets.map((pet) => pet.name),
         }),
         tx,
       );

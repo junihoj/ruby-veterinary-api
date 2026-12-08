@@ -403,6 +403,49 @@
         ]
       }
     },
+    "GET /newsletter/confirm": {
+      "operationId": "confirmNewsletterRedirect",
+      "statuses": [
+        "302",
+        "500"
+      ],
+      "responseProperties": {}
+    },
+    "POST /newsletter/confirm": {
+      "operationId": "confirmNewsletter",
+      "statuses": [
+        "200",
+        "400",
+        "500"
+      ],
+      "responseProperties": {
+        "200": [
+          "data",
+          "meta"
+        ]
+      }
+    },
+    "GET /newsletter/unsubscribe": {
+      "operationId": "unsubscribeNewsletterRedirect",
+      "statuses": [
+        "302",
+        "500"
+      ],
+      "responseProperties": {}
+    },
+    "POST /newsletter/unsubscribe": {
+      "operationId": "unsubscribeNewsletter",
+      "statuses": [
+        "200",
+        "500"
+      ],
+      "responseProperties": {
+        "200": [
+          "data",
+          "meta"
+        ]
+      }
+    },
     "POST /appointment-requests": {
       "operationId": "createAppointmentRequest",
       "statuses": [
@@ -1388,6 +1431,38 @@
       "statuses": [
         "200",
         "401",
+        "500"
+      ],
+      "responseProperties": {
+        "200": [
+          "data",
+          "meta"
+        ]
+      }
+    },
+    "GET /admin/notifications/deliveries": {
+      "operationId": "listNotificationDeliveries",
+      "statuses": [
+        "200",
+        "401",
+        "403",
+        "500"
+      ],
+      "responseProperties": {
+        "200": [
+          "data",
+          "meta"
+        ]
+      }
+    },
+    "POST /admin/notifications/deliveries/{id}/retry": {
+      "operationId": "retryNotificationDelivery",
+      "statuses": [
+        "200",
+        "400",
+        "401",
+        "403",
+        "404",
         "500"
       ],
       "responseProperties": {

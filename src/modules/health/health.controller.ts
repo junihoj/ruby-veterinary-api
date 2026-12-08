@@ -10,6 +10,7 @@ import { PrismaService } from '../../prisma/prisma.service';
 import { Public } from '../../shared/cross-cutting/decorators';
 import { ObjectStoragePort } from '../../shared/storage/object-storage.port';
 import { AiKbDatabase } from '../ai-assistant/infrastructure/db/ai-kb.database';
+import { EmailPort } from '../notifications/infrastructure/email/email.port';
 
 /**
  * Liveness + readiness (§12 M1 exit criterion: "health endpoint on /api/v1").
@@ -28,6 +29,7 @@ export class HealthController {
     private readonly prisma: PrismaService,
     private readonly storage: ObjectStoragePort,
     private readonly aiKb: AiKbDatabase,
+    private readonly email: EmailPort,
   ) {}
 
   @Get('live')
@@ -44,7 +46,7 @@ export class HealthController {
   @HealthCheck()
   @ApiOperation({
     operationId: 'healthReady',
-    summary: 'Readiness probe (database, storage, AI knowledge base)',
+    summary: 'Readiness probe (database, storage, AI knowledge base, email)',
   })
   @ApiOkResponse({ description: 'Dependencies are reachable' })
   ready() {
@@ -52,6 +54,7 @@ export class HealthController {
       () => this.prismaHealth.pingCheck('database', this.prisma),
       () => this.checkStorage(),
       () => this.checkAiKb(),
+      () => this.checkEmail(),
     ]);
   }
 
@@ -67,6 +70,29 @@ export class HealthController {
           configured: result.configured,
           ...(result.message ? { message: result.message } : {}),
         });
+  }
+
+  /**
+   * SMTP health is reported without ever making the API unready: `degraded`
+   * and `disabled` both remain an up probe with their status attached.
+   */
+  private async checkEmail() {
+    const check = this.indicator.check('email');
+    try {
+      const result = await this.email.health();
+      return check.up({
+        smtpStatus: result.status,
+        configured: result.configured,
+        ...(result.message ? { message: result.message } : {}),
+      });
+    } catch (error) {
+      return check.up({
+        smtpStatus: 'degraded',
+        configured: true,
+        message:
+          error instanceof Error ? error.message : 'Email health check failed.',
+      });
+    }
   }
 
   private async checkAiKb() {

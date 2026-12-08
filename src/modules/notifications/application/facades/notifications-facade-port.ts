@@ -1,9 +1,24 @@
-/**
- * Public API of the Notifications context (§6.1). Other modules depend only on this
- * abstract port, bound to the concrete facade with `useExisting` (§3).
- *
- * M1: shape only — methods arrive with the owning context's phase. Schema: notifications.
- * Consumers: all contexts raising alerts.
- */
+import type {
+  ListNotificationDeliveriesInput,
+  NotificationDeliveryDto,
+  NotificationDeliveryPageDto,
+  SendNotificationInput,
+} from '../dto/notification.dto';
 
-export abstract class NotificationsFacadePort {}
+/**
+ * Public API of the Notifications context (ADR-0010). Other contexts depend
+ * only on this abstract port, bound to the concrete facade with `useExisting`.
+ * Care Coordination uses send/resolveStaffAlertRecipients; Publishing uses
+ * suppressMarketing; Operations/admin uses list/retry.
+ */
+export abstract class NotificationsFacadePort {
+  abstract send(input: SendNotificationInput): Promise<NotificationDeliveryDto>;
+  abstract resolveStaffAlertRecipients(): Promise<string[]>;
+  abstract suppressMarketing(address: string, reason: string): Promise<void>;
+  abstract listDeliveries(
+    input: ListNotificationDeliveriesInput,
+  ): Promise<NotificationDeliveryPageDto>;
+  abstract retryDelivery(
+    deliveryId: string,
+  ): Promise<NotificationDeliveryDto | null>;
+}

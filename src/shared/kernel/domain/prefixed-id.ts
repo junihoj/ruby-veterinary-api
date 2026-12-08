@@ -46,6 +46,7 @@ export const ENTITY_PREFIXES = {
   conversation: 'cvn',
   inboxMessage: 'msg',
   notification: 'ntf',
+  notificationDelivery: 'dlv',
   auditLog: 'aud',
 } as const;
 
