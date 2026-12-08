@@ -514,6 +514,10 @@ describe('Publishing content path (e2e)', () => {
       const confirmToken = new URL(confirmationUrl).searchParams.get('token');
       expect(confirmToken).toBeTruthy();
 
+      // Send the confirmation mail before the user clicks; otherwise one
+      // drain() processes the confirm and welcome events in the same batch.
+      await drainOutbox();
+
       const confirmedRedirect = await server()
         .get(
           `/api/v1/newsletter/confirm?token=${encodeURIComponent(
@@ -551,16 +555,20 @@ describe('Publishing content path (e2e)', () => {
         where: { toAddress: email },
         orderBy: { createdAt: 'asc' },
       });
-      expect(deliveries.map((row) => row.templateId)).toEqual([
-        'newsletter-confirm',
-        'newsletter-welcome',
-      ]);
+      expect(
+        deliveries
+          .map((row) => row.templateId)
+          .sort((a, b) => a.localeCompare(b)),
+      ).toEqual(['newsletter-confirm', 'newsletter-welcome']);
       expect(deliveries.every((row) => row.status === 'sent')).toBe(true);
 
       // Admin delivery visibility and idempotent retry of an already-sent row.
+      const confirmDelivery = deliveries.find(
+        (row) => row.templateId === 'newsletter-confirm',
+      );
       const deliveryId = PrefixedId.format(
         'notificationDelivery',
-        deliveries[0]?.id ?? '',
+        confirmDelivery?.id ?? '',
       );
       const listed = await get(
         '/admin/notifications/deliveries?template=newsletter-confirm&limit=100',
