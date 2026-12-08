@@ -178,6 +178,7 @@ describe('NotificationsService', () => {
         status: 'failed',
         lastError: 'bad context',
         subject: 'Notification failed: appointment-request-received',
+        nextAttemptAt: new Date('9999-12-31T23:59:59.999Z'),
       }),
     );
     expect(jobs.enqueue).not.toHaveBeenCalled();

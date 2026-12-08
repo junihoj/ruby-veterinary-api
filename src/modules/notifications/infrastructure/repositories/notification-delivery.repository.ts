@@ -16,6 +16,8 @@ export interface CreateDeliveryInput {
   correlation?: NotificationCorrelation;
   status?: 'queued' | 'failed' | 'suppressed';
   lastError?: string;
+  /** Terminal failures set a future retry time so the sweeper leaves them alone. */
+  nextAttemptAt?: Date;
 }
 
 export interface ClaimedDelivery {
@@ -83,7 +85,7 @@ export class NotificationDeliveryRepository {
         subject: input.subject,
         status: input.status ?? 'queued',
         attempts: 0,
-        nextAttemptAt: new Date(),
+        nextAttemptAt: input.nextAttemptAt ?? new Date(),
         contextJson: JSON.parse(
           JSON.stringify(input.context),
         ) as Prisma.InputJsonValue,

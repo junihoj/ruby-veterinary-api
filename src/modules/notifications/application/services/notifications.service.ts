@@ -29,6 +29,12 @@ import { MetricsService } from '../../../../shared/observability/metrics.service
 
 export const NOTIFICATION_DELIVERY_JOB = 'notification.deliver';
 const SWEEP_INTERVAL_MS = 30_000;
+/**
+ * Render failures are programming errors, not transport retries. Park them far
+ * enough in the future that the due-row sweeper never picks them up again; an
+ * admin retry explicitly resets next_attempt_at to now.
+ */
+const TERMINAL_RENDER_RETRY_AT = new Date('9999-12-31T23:59:59.999Z');
 
 @Injectable()
 export class NotificationsService {
@@ -81,6 +87,7 @@ export class NotificationsService {
         eventId: input.eventId,
         correlation: input.correlation,
         status: 'failed',
+        nextAttemptAt: TERMINAL_RENDER_RETRY_AT,
         lastError:
           error instanceof Error ? error.message : 'Template rendering failed.',
       });
