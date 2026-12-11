@@ -9,6 +9,12 @@ import { ListChatMessagesHandler } from './application/handlers/list-chat-messag
 import { SendChatMessageHandler } from './application/handlers/send-chat-message.handler';
 import { RequestChatHandoffHandler } from './application/handlers/request-chat-handoff.handler';
 import { TelegramUpdateHandler } from './application/handlers/telegram-update.handler';
+import { ClaimHandoffHandler } from './application/handlers/claim-handoff.handler';
+import { ReleaseHandoffHandler } from './application/handlers/release-handoff.handler';
+import { CloseHandoffHandler } from './application/handlers/close-handoff.handler';
+import { SendStaffMessageHandler } from './application/handlers/send-staff-message.handler';
+import { AddInboxNoteHandler } from './application/handlers/add-inbox-note.handler';
+import { InboxQueryService } from './application/queries/inbox.query';
 import { MessagingProviderPort } from './application/ports/messaging-provider-port';
 import { ChatSessionSweeper } from './application/jobs/chat-session-sweeper.service';
 import { ChatSessionAuthService } from './application/services/chat-session-auth.service';
@@ -19,12 +25,13 @@ import { BotRuleRepository } from './infrastructure/repositories/bot-rule.reposi
 import { ChatSessionRepository } from './infrastructure/repositories/chat-session.repository';
 import { ChatUsageRepository } from './infrastructure/repositories/chat-usage.repository';
 import { ConversationRepository } from './infrastructure/repositories/conversation.repository';
-import { HandoverRepository } from './infrastructure/repositories/handover.repository';
+import { HandoffRepository } from './infrastructure/repositories/handoff.repository';
 import { MessageRepository } from './infrastructure/repositories/message.repository';
 import { ProviderThreadRepository } from './infrastructure/repositories/provider-thread.repository';
 import { WebhookUpdateRepository } from './infrastructure/repositories/webhook-update.repository';
 import { TelegramProviderAdapter } from './infrastructure/providers/telegram-provider.adapter';
 import { ChatController } from './presentation/chat.controller';
+import { AdminInboxController } from './presentation/admin-inbox.controller';
 import { ChatSessionGuard } from './presentation/chat-session.guard';
 import { TelegramWebhookController } from './presentation/webhooks/telegram.webhook.controller';
 
@@ -36,14 +43,18 @@ import { TelegramWebhookController } from './presentation/webhooks/telegram.webh
  */
 @Module({
   imports: [AiAssistantModule],
-  controllers: [ChatController, TelegramWebhookController],
+  controllers: [
+    ChatController,
+    TelegramWebhookController,
+    AdminInboxController,
+  ],
   providers: [
     ConversationRepository,
     ChatSessionRepository,
     MessageRepository,
     ChatUsageRepository,
     BotRuleRepository,
-    HandoverRepository,
+    HandoffRepository,
     ProviderThreadRepository,
     WebhookUpdateRepository,
     ChatSessionAuthService,
@@ -56,6 +67,12 @@ import { TelegramWebhookController } from './presentation/webhooks/telegram.webh
     SendChatMessageHandler,
     RequestChatHandoffHandler,
     TelegramUpdateHandler,
+    ClaimHandoffHandler,
+    ReleaseHandoffHandler,
+    CloseHandoffHandler,
+    SendStaffMessageHandler,
+    AddInboxNoteHandler,
+    InboxQueryService,
     TelegramProviderAdapter,
     {
       provide: MessagingProviderPort,

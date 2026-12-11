@@ -34,6 +34,9 @@ jobs:
       JWT_REFRESH_SECRET: ci-refresh-secret-not-for-production
       JOBS_ENABLED: "false"
       OUTBOX_POLL_MS: "0"
+      PHARMACY_SLA_HOURS: "24"
+      LOW_STOCK_DEFAULT_THRESHOLD: "5"
+      OPS_DASHBOARD_CACHE_SECONDS: "30"
       SWAGGER_ENABLED: "false"
       OPENAPI_SKIP_DOCS: "true"
       S3_ENDPOINT: http://localhost:8333

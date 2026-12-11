@@ -25,6 +25,7 @@ import { ListAdminArticlesQuery } from '../queries/list-admin-articles.query';
 import { ListArticlesQuery } from '../queries/list-articles.query';
 import { ListCategoriesQuery } from '../queries/list-categories.query';
 import { ListTagsQuery } from '../queries/list-tags.query';
+import { NewsletterRepository } from '../../infrastructure/repositories/newsletter.repository';
 
 /**
  * Publishing facade (§3): thin delegation to the command/query buses.
@@ -35,6 +36,7 @@ export class PublishingFacade extends PublishingFacadePort {
   constructor(
     private readonly commands: CommandBus,
     private readonly queries: QueryBus,
+    private readonly newsletter: NewsletterRepository,
   ) {
     super();
   }
@@ -111,5 +113,9 @@ export class PublishingFacade extends PublishingFacadePort {
     command: UnsubscribeNewsletterCommand,
   ): Promise<NewsletterActionDto> {
     return this.commands.execute(command);
+  }
+
+  getNewsletterCounts(): Promise<{ pending: number; confirmed: number }> {
+    return this.newsletter.getCounts();
   }
 }

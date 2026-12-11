@@ -1,17 +1,17 @@
 import { Injectable } from '@nestjs/common';
 import { PrismaService } from '../../../../prisma/prisma.service';
-import type { HandoverSession } from '../../../../generated/prisma/client';
+import type { HandoffSession } from '../../../../generated/prisma/client';
 
 @Injectable()
-export class HandoverRepository {
+export class HandoffRepository {
   constructor(private readonly prisma: PrismaService) {}
 
   async createRequested(
     conversationId: string,
     provider: string,
     reason: string,
-  ): Promise<HandoverSession> {
-    return this.prisma.handoverSession.create({
+  ): Promise<HandoffSession> {
+    return this.prisma.handoffSession.create({
       data: {
         conversationId,
         provider,
@@ -25,8 +25,8 @@ export class HandoverRepository {
   async findOpen(
     conversationId: string,
     provider: string,
-  ): Promise<HandoverSession | null> {
-    return this.prisma.handoverSession.findFirst({
+  ): Promise<HandoffSession | null> {
+    return this.prisma.handoffSession.findFirst({
       where: {
         conversationId,
         provider,
@@ -36,15 +36,32 @@ export class HandoverRepository {
     });
   }
 
+  /** Provider-neutral open handoff (shared inbox handlers). */
+  async findOpenForConversation(
+    conversationId: string,
+  ): Promise<HandoffSession | null> {
+    return this.prisma.handoffSession.findFirst({
+      where: {
+        conversationId,
+        status: { in: ['requested', 'claimed'] },
+      },
+      orderBy: { requestedAt: 'desc' },
+    });
+  }
+
+  async findById(id: string): Promise<HandoffSession | null> {
+    return this.prisma.handoffSession.findUnique({ where: { id } });
+  }
+
   async attachThread(id: string, providerThreadId: string): Promise<void> {
-    await this.prisma.handoverSession.update({
+    await this.prisma.handoffSession.update({
       where: { id },
       data: { providerThreadId },
     });
   }
 
   async claim(id: string, claimedBy: string): Promise<boolean> {
-    const result = await this.prisma.handoverSession.updateMany({
+    const result = await this.prisma.handoffSession.updateMany({
       where: { id, status: 'requested' },
       data: { status: 'claimed', claimedBy, claimedAt: new Date() },
     });
@@ -57,16 +74,25 @@ export class HandoverRepository {
    * thread metadata instead.
    */
   async claimByProvider(id: string): Promise<boolean> {
-    const result = await this.prisma.handoverSession.updateMany({
+    const result = await this.prisma.handoffSession.updateMany({
       where: { id, status: 'requested' },
       data: { status: 'claimed', claimedAt: new Date() },
     });
     return result.count === 1;
   }
 
+  /** Release a claimed handoff back to the waiting queue. */
+  async release(id: string): Promise<boolean> {
+    const result = await this.prisma.handoffSession.updateMany({
+      where: { id, status: 'claimed' },
+      data: { status: 'requested', claimedBy: null, claimedAt: null },
+    });
+    return result.count === 1;
+  }
+
   async resolve(id: string, reason: string): Promise<void> {
     const now = new Date();
-    await this.prisma.handoverSession.update({
+    await this.prisma.handoffSession.update({
       where: { id },
       data: {
         status: 'resolved',
@@ -80,10 +106,21 @@ export class HandoverRepository {
   async findByThreadId(
     provider: string,
     providerThreadId: string,
-  ): Promise<HandoverSession | null> {
-    return this.prisma.handoverSession.findFirst({
+  ): Promise<HandoffSession | null> {
+    return this.prisma.handoffSession.findFirst({
       where: { provider, providerThreadId },
       orderBy: { requestedAt: 'desc' },
     });
+  }
+
+  /** Dashboard counts: open (requested + claimed) and unclaimed (requested). */
+  async countOpen(): Promise<{ active: number; unclaimed: number }> {
+    const [active, unclaimed] = await Promise.all([
+      this.prisma.handoffSession.count({
+        where: { status: { in: ['requested', 'claimed'] } },
+      }),
+      this.prisma.handoffSession.count({ where: { status: 'requested' } }),
+    ]);
+    return { active, unclaimed };
   }
 }

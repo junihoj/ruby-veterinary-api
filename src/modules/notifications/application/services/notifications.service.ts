@@ -255,6 +255,10 @@ export class NotificationsService {
     return this.staffRecipients.resolveStaffAlertRecipients();
   }
 
+  async countFailuresSince(since: Date): Promise<number> {
+    return this.deliveries.countFailuresSince(since);
+  }
+
   async suppressMarketing(address: string, reason: string): Promise<void> {
     await this.suppressions.suppress(address, reason);
   }

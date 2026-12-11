@@ -6,13 +6,16 @@ import {
   OnModuleInit,
 } from '@nestjs/common';
 import { APP_CONFIG, type AppConfig } from '../../../../config/config.types';
+import { IntegrationEventPublisher } from '../../../../shared/integration/integration-event-publisher';
 import {
   ChatSessionRepository,
   type ExpiredChatSession,
 } from '../../infrastructure/repositories/chat-session.repository';
-import { HandoverRepository } from '../../infrastructure/repositories/handover.repository';
+import { HandoffRepository } from '../../infrastructure/repositories/handoff.repository';
 import { ProviderThreadRepository } from '../../infrastructure/repositories/provider-thread.repository';
 import { WebhookUpdateRepository } from '../../infrastructure/repositories/webhook-update.repository';
+import { ChatSessionExpired } from '../events/chat-session-expired.event';
+import { HandoffClosed } from '../events/handoff-closed.event';
 import {
   MessagingProviderPort,
   type ProviderThreadRef,
@@ -35,9 +38,10 @@ export class ChatSessionSweeper implements OnModuleInit, OnModuleDestroy {
   constructor(
     @Inject(APP_CONFIG) private readonly config: AppConfig,
     private readonly sessions: ChatSessionRepository,
-    private readonly handovers: HandoverRepository,
+    private readonly handovers: HandoffRepository,
     private readonly providerThreads: ProviderThreadRepository,
     private readonly webhookUpdates: WebhookUpdateRepository,
+    private readonly events: IntegrationEventPublisher,
     @Inject(MessagingProviderPort)
     private readonly provider: MessagingProviderPort,
   ) {}
@@ -68,6 +72,22 @@ export class ChatSessionSweeper implements OnModuleInit, OnModuleDestroy {
     }
 
     await this.cleanupHandoffs(expired);
+
+    for (const session of expired) {
+      await this.events
+        .publish(
+          new ChatSessionExpired(
+            {
+              sessionId: session.id,
+              conversationId: session.conversationId,
+              wasHandoff: session.wasHandoff,
+            },
+            { aggregateType: 'ChatSession', aggregateId: session.id },
+          ),
+        )
+        .catch(() => undefined);
+    }
+
     try {
       await this.webhookUpdates.prune(
         new Date(now.getTime() - WEBHOOK_RETENTION_MS),
@@ -92,6 +112,16 @@ export class ChatSessionSweeper implements OnModuleInit, OnModuleDestroy {
         );
         if (open) {
           await this.handovers.resolve(open.id, 'expired');
+          await this.events.publish(
+            new HandoffClosed(
+              {
+                handoffId: open.id,
+                conversationId: session.conversationId,
+                reason: 'expired',
+              },
+              { aggregateType: 'HandoffSession', aggregateId: open.id },
+            ),
+          );
         }
         if (!this.provider.isConfigured()) return;
         const thread = await this.providerThreads.findByConversation(

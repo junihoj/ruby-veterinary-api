@@ -8,6 +8,28 @@ import type {
   ChatMessageState,
 } from '../../application/dto/chat.types';
 
+export interface AppendConversationMessageInput {
+  conversationId: string;
+  sessionId?: string | null;
+  direction: 'inbound' | 'outbound';
+  senderType: 'visitor' | 'owner' | 'bot' | 'staff' | 'system';
+  frameType: 'token' | 'staff_message' | 'handoff' | 'system' | 'note';
+  bodyText: string;
+  clientType?: string | null;
+  citations?: CitationDto[] | null;
+  requestId?: string | null;
+  senderUserId?: string | null;
+  visibility?: 'client' | 'internal';
+  /** Explicit dedupe key (provider bridge retries); otherwise generated. */
+  dedupeKey?: string;
+}
+
+export interface AppendedConversationMessage {
+  message: ChatMessageState;
+  seq: number;
+  conversationSeq: number;
+}
+
 @Injectable()
 export class MessageRepository {
   constructor(private readonly prisma: PrismaService) {}
@@ -16,9 +38,12 @@ export class MessageRepository {
     return {
       id: row.id,
       seq: Number(row.seq ?? 0),
+      conversationSeq: Number(row.conversationSeq ?? 0),
       direction: row.direction,
       senderType: row.senderType,
       frameType: row.frameType ?? 'token',
+      visibility: row.visibility,
+      senderUserId: row.senderUserId,
       bodyText: row.bodyText,
       citations: Array.isArray(row.citations)
         ? (row.citations as unknown as CitationDto[])
@@ -28,32 +53,49 @@ export class MessageRepository {
   }
 
   /**
-   * Allocates the next per-session `seq` and inserts the message in one
-   * transaction (ADR-0017 seq allocation). The UPDATE row lock totally orders
-   * concurrent writers.
+   * Allocates the next per-session `seq` (client replay order) and the
+   * conversation-level `conversationSeq` (shared admin stream) in one
+   * transaction. The two UPDATE row locks totally order concurrent writers.
    */
-  async append(
-    input: AppendChatMessageInput,
-  ): Promise<{ message: ChatMessageState; seq: number }> {
+  private async appendTx(
+    input: AppendConversationMessageInput,
+  ): Promise<AppendedConversationMessage> {
     return this.prisma.$transaction(async (tx) => {
-      const updated = await tx.chatSession.update({
-        where: { id: input.sessionId },
-        data: { lastSeq: { increment: 1 }, lastActivityAt: new Date() },
-        select: { lastSeq: true },
+      const now = new Date();
+      let seq = 0;
+      if (input.sessionId) {
+        const updated = await tx.chatSession.update({
+          where: { id: input.sessionId },
+          data: { lastSeq: { increment: 1 }, lastActivityAt: now },
+          select: { lastSeq: true },
+        });
+        seq = Number(updated.lastSeq);
+      }
+
+      const conversation = await tx.conversation.update({
+        where: { id: input.conversationId },
+        data: { lastMessageSeq: { increment: 1 } },
+        select: { lastMessageSeq: true },
       });
-      const seq = Number(updated.lastSeq);
+      const conversationSeq = Number(conversation.lastMessageSeq);
+
       const row = await tx.inboxMessage.create({
         data: {
           conversationId: input.conversationId,
-          sessionId: input.sessionId,
-          seq: BigInt(seq),
+          sessionId: input.sessionId ?? null,
+          seq: input.sessionId ? BigInt(seq) : null,
+          conversationSeq: BigInt(conversationSeq),
           direction: input.direction,
           senderType: input.senderType,
           frameType: input.frameType,
+          visibility: input.visibility ?? 'client',
+          senderUserId: input.senderUserId ?? null,
           bodyText: input.bodyText,
           clientType: input.clientType ?? null,
           requestId: input.requestId ?? null,
-          dedupeKey: `chat:${input.sessionId}:${seq}`,
+          dedupeKey:
+            input.dedupeKey ??
+            `chat:${input.sessionId ?? input.conversationId}:${conversationSeq}`,
           status: 'sent',
           ...(input.citations
             ? {
@@ -62,8 +104,26 @@ export class MessageRepository {
             : {}),
         },
       });
-      return { message: this.map(row), seq };
+      return {
+        message: this.map(row),
+        seq,
+        conversationSeq,
+      };
     });
+  }
+
+  async append(
+    input: AppendChatMessageInput,
+  ): Promise<{ message: ChatMessageState; seq: number }> {
+    const result = await this.appendTx(input);
+    return { message: result.message, seq: result.seq };
+  }
+
+  /** Admin/staff persistence (reply, note, handoff frames) with no reply body echo. */
+  appendConversationMessage(
+    input: AppendConversationMessageInput,
+  ): Promise<AppendedConversationMessage> {
+    return this.appendTx(input);
   }
 
   async updateBody(
@@ -92,8 +152,26 @@ export class MessageRepository {
         sessionId,
         seq: { gt: BigInt(afterSeq) },
         createdAt: { gt: since },
+        visibility: 'client',
       },
       orderBy: { seq: 'asc' },
+    });
+    return rows.map((row) => this.map(row));
+  }
+
+  /** Admin thread read ordered by the shared conversation sequence. */
+  async listByConversation(
+    conversationId: string,
+    afterSeq: number,
+    limit: number,
+  ): Promise<ChatMessageState[]> {
+    const rows = await this.prisma.inboxMessage.findMany({
+      where: {
+        conversationId,
+        conversationSeq: { gt: BigInt(afterSeq) },
+      },
+      orderBy: { conversationSeq: 'asc' },
+      take: limit,
     });
     return rows.map((row) => this.map(row));
   }
@@ -109,6 +187,7 @@ export class MessageRepository {
         sessionId,
         senderType: { in: ['visitor', 'owner'] },
         frameType: 'token',
+        visibility: 'client',
       },
       orderBy: { seq: 'desc' },
     });

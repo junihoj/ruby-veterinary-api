@@ -11,6 +11,8 @@ import { MetricsService } from '../observability/metrics.service';
 import { EventDeliveryService } from './event-delivery.service';
 import { reconstructIntegrationEvent } from './event-registry';
 
+const OUTBOX_DEAD_EVENT = 'OutboxEventDead';
+
 interface ClaimedEvent {
   id: string;
   eventName: string;
@@ -152,6 +154,33 @@ export class OutboxDispatcher implements OnModuleInit, OnModuleDestroy {
         availableAt: dead ? new Date() : new Date(Date.now() + backoffMs),
       },
     });
+
+    if (dead && row.eventName !== OUTBOX_DEAD_EVENT) {
+      // Emit a durable dead-letter signal so Operations can raise `outbox_dead`.
+      // Guarded by the event name so a poisoned dead-letter cannot recurse.
+      await this.prisma.outboxEvent
+        .create({
+          data: {
+            eventName: OUTBOX_DEAD_EVENT,
+            aggregateType: 'OutboxEvent',
+            aggregateId: row.id,
+            payload: {
+              eventId: row.id,
+              eventName: row.eventName,
+              attempts,
+              lastError: message.slice(0, 500),
+              deadAt: new Date().toISOString(),
+            },
+            occurredAt: new Date(),
+          },
+        })
+        .catch((insertError: unknown) => {
+          this.logger.error(
+            `Failed to record OutboxEventDead for ${row.id}`,
+            insertError,
+          );
+        });
+    }
 
     this.metrics.increment(dead ? 'outbox_dead_total' : 'outbox_retry_total', {
       event: row.eventName,

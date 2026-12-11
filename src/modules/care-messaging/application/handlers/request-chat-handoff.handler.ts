@@ -1,14 +1,16 @@
 import { Inject, Injectable, Logger } from '@nestjs/common';
 import { APP_CONFIG, type AppConfig } from '../../../../config/config.types';
+import { IntegrationEventPublisher } from '../../../../shared/integration/integration-event-publisher';
 import { ChatSessionRepository } from '../../infrastructure/repositories/chat-session.repository';
 import { ConversationRepository } from '../../infrastructure/repositories/conversation.repository';
-import { HandoverRepository } from '../../infrastructure/repositories/handover.repository';
+import { HandoffRepository } from '../../infrastructure/repositories/handoff.repository';
 import { MessageRepository } from '../../infrastructure/repositories/message.repository';
 import { ProviderThreadRepository } from '../../infrastructure/repositories/provider-thread.repository';
 import {
   MessagingProviderPort,
   type ProviderThreadRef,
 } from '../ports/messaging-provider-port';
+import { HandoffRequested } from '../events/handoff-requested.event';
 import { handoffConfirmation } from '../services/safe-responses';
 import type { ChatEmitter } from '../dto/chat.frames';
 import type { ResolvedChatSession } from '../dto/chat.types';
@@ -27,10 +29,11 @@ export class RequestChatHandoffHandler {
     private readonly sessions: ChatSessionRepository,
     private readonly conversations: ConversationRepository,
     private readonly messages: MessageRepository,
-    private readonly handovers: HandoverRepository,
+    private readonly handovers: HandoffRepository,
     private readonly providerThreads: ProviderThreadRepository,
     @Inject(MessagingProviderPort)
     private readonly provider: MessagingProviderPort,
+    private readonly events: IntegrationEventPublisher,
     @Inject(APP_CONFIG) private readonly config: AppConfig,
   ) {}
 
@@ -68,6 +71,17 @@ export class RequestChatHandoffHandler {
 
     if (isNewHandover) {
       await this.openProviderThread(context, handover.id);
+      await this.events.publish(
+        new HandoffRequested(
+          {
+            handoffId: handover.id,
+            conversationId: context.conversationId,
+            provider: handover.provider,
+            reason: handover.requestedReason,
+          },
+          { aggregateType: 'HandoffSession', aggregateId: handover.id },
+        ),
+      );
     }
 
     const handoffMessage = await this.messages.append({

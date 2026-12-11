@@ -20,6 +20,8 @@ import { SubscriptionRepository } from './repositories/subscription.repository';
 import { StockConflictError } from './errors';
 import { computeTotals, fromPence, toPence } from '../application/money';
 import { firstDueDate } from '../application/subscription-schedule';
+import { IntegrationEventPublisher } from '../../../shared/integration/integration-event-publisher';
+import { SubscriptionRenewalFailed } from '../application/events/subscription-renewal-failed.event';
 
 const MAX_CLAIMS_PER_TICK = 25;
 const SUBSCRIPTION_QUANTITY = 1;
@@ -48,6 +50,7 @@ export class SubscriptionTickService implements OnModuleInit, OnModuleDestroy {
     private readonly orders: OrderRepository,
     private readonly payments: PaymentRepository,
     private readonly gateway: PaymentGatewayPort,
+    private readonly events: IntegrationEventPublisher,
   ) {}
 
   onModuleInit(): void {
@@ -109,6 +112,11 @@ export class SubscriptionTickService implements OnModuleInit, OnModuleDestroy {
     // invariant) — re-enable here once the loop exists.
     if (subscription.product.requiresPrescription) {
       await this.subscriptions.pause(subscription.id);
+      await this.raiseRenewalFailed(
+        subscription.id,
+        dueAt,
+        'prescription_requires_review',
+      );
       this.logger.warn(
         `Subscription ${subscription.id}: paused — prescription items cannot auto-order yet.`,
       );
@@ -151,6 +159,11 @@ export class SubscriptionTickService implements OnModuleInit, OnModuleDestroy {
       // Gateway down: no order was placed, so re-open the due window and
       // retry on the next tick.
       await this.subscriptions.reclaim(subscription.id, advancedTo, dueAt);
+      await this.raiseRenewalFailed(
+        subscription.id,
+        dueAt,
+        'payment_gateway_unavailable',
+      );
       return;
     }
 
@@ -172,6 +185,11 @@ export class SubscriptionTickService implements OnModuleInit, OnModuleDestroy {
       if (error instanceof StockConflictError) {
         // "A due row that cannot reserve stock is paused, not ordered."
         await this.subscriptions.pause(subscription.id);
+        await this.raiseRenewalFailed(
+          subscription.id,
+          dueAt,
+          'stock_unavailable',
+        );
         this.logger.warn(
           `Subscription ${subscription.id}: paused — stock unavailable for the due order.`,
         );
@@ -187,5 +205,29 @@ export class SubscriptionTickService implements OnModuleInit, OnModuleDestroy {
     if (payment) {
       await this.payments.confirmCapture(payment.id, orderId);
     }
+  }
+
+  private async raiseRenewalFailed(
+    subscriptionId: string,
+    dueAt: Date,
+    reason: string,
+  ): Promise<void> {
+    await this.events
+      .publish(
+        new SubscriptionRenewalFailed(
+          {
+            subscriptionId,
+            period: dueAt.toISOString(),
+            reason,
+          },
+          { aggregateType: 'Subscription', aggregateId: subscriptionId },
+        ),
+      )
+      .catch((error: unknown) => {
+        this.logger.error(
+          `Failed to publish SubscriptionRenewalFailed for ${subscriptionId}`,
+          error instanceof Error ? error.stack : String(error),
+        );
+      });
   }
 }

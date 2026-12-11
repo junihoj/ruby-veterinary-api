@@ -10,9 +10,11 @@ export type AlertSource = 'appointment_request' | 'intake_submission';
 
 /**
  * Form alert routing (care-coordination.md invariants): every arrived form
- * records a dashboard row and one email row per resolved staff recipient. The
- * email rows stay `queued` until Notifications emits `NotificationDelivered`
- * with status `sent`; this path never claims provider delivery itself.
+ * records one email ledger row per resolved staff recipient. Dashboard alert
+ * state lives in `operations.alerts` (M10); the email rows are linked to their
+ * alert by the `AlertRaised` consumer. The email rows stay `queued` until
+ * Notifications emits `NotificationDelivered` with status `sent`; this path
+ * never claims provider delivery itself.
  *
  * The whole path is post-commit best effort and NEVER rejects: the owner's 201
  * does not depend on alerts or mail.
@@ -32,13 +34,6 @@ export class FormAlertService {
     body: string;
   }): Promise<void> {
     try {
-      await this.alerts.create({
-        sourceType: input.sourceType,
-        sourceId: input.sourceId,
-        channel: 'admin_dashboard',
-        destination: null,
-      });
-
       const recipients = await this.notifications.resolveStaffAlertRecipients();
       const context = this.staffContext(input);
 

@@ -33,6 +33,11 @@ export class ResponseMetaResponse {
 
   @ApiPropertyOptional({ type: () => PaginationMetaResponse })
   pagination?: PaginationMetaResponse;
+
+  @ApiPropertyOptional({
+    description: 'True when the response was served from a short-TTL cache.',
+  })
+  cached?: boolean;
 }
 
 export class ErrorDetailResponse {
@@ -1816,3 +1821,138 @@ export class AuditLogEntryResponse {
   @ApiProperty()
   createdAt: string;
 }
+
+// ---------------------------------------------------------------------------
+// Operations - alerts, dashboard, shared inbox (M10)
+// ---------------------------------------------------------------------------
+
+export class AlertResponse {
+  @ApiProperty() id: string;
+  @ApiProperty() type: string;
+  @ApiProperty({ enum: ['info', 'warning', 'critical'] }) severity: string;
+  @ApiProperty({ enum: ['open', 'acknowledged', 'resolved'] }) status: string;
+  @ApiProperty() title: string;
+  @ApiProperty() summary: string;
+  @ApiProperty() sourceType: string;
+  @ApiProperty() sourceId: string;
+  @ApiPropertyOptional({ type: () => Object, nullable: true })
+  payload?: unknown;
+  @ApiProperty() repeatCount: number;
+  @ApiProperty() firstSeenAt: string;
+  @ApiProperty() lastSeenAt: string;
+  @ApiProperty() createdAt: string;
+  @ApiProperty({ nullable: true }) acknowledgedBy: string | null;
+  @ApiProperty({ nullable: true }) acknowledgedAt: string | null;
+  @ApiProperty({ nullable: true }) resolvedBy: string | null;
+  @ApiProperty({ nullable: true }) resolvedAt: string | null;
+}
+
+export class DashboardAlertCountsResponse {
+  @ApiProperty() info: number;
+  @ApiProperty() warning: number;
+  @ApiProperty() critical: number;
+  @ApiProperty() total: number;
+}
+
+export class DashboardIntakeCountsResponse {
+  @ApiProperty() newAppointmentRequests: number;
+  @ApiProperty() intakeAwaitingTriage: number;
+  @ApiProperty() newHistoryUploads: number;
+}
+
+export class DashboardPharmacyCountsResponse {
+  @ApiProperty() pending: number;
+  @ApiProperty() queried: number;
+  @ApiProperty({ nullable: true }) oldestPendingAgeSeconds: number | null;
+}
+
+export class DashboardOrderCountsResponse {
+  @ApiProperty() awaitingPrescription: number;
+  @ApiProperty() awaitingPayment: number;
+  @ApiProperty() awaitingFulfilment: number;
+}
+
+export class DashboardInventoryCountsResponse {
+  @ApiProperty() lowStock: number;
+}
+
+export class DashboardInboxCountsResponse {
+  @ApiProperty() activeHandoffs: number;
+  @ApiProperty() unclaimedHandoffs: number;
+}
+
+export class DashboardNotificationCountsResponse {
+  @ApiProperty() failuresLast24h: number;
+}
+
+export class DashboardNewsletterCountsResponse {
+  @ApiProperty() pending: number;
+  @ApiProperty() confirmed: number;
+}
+
+export class DashboardResponse {
+  @ApiProperty({ type: () => DashboardAlertCountsResponse })
+  alerts: DashboardAlertCountsResponse;
+  @ApiProperty({ type: () => DashboardIntakeCountsResponse })
+  intake: DashboardIntakeCountsResponse;
+  @ApiProperty({ type: () => DashboardPharmacyCountsResponse })
+  pharmacy: DashboardPharmacyCountsResponse;
+  @ApiProperty({ type: () => DashboardOrderCountsResponse })
+  orders: DashboardOrderCountsResponse;
+  @ApiProperty({ type: () => DashboardInventoryCountsResponse })
+  inventory: DashboardInventoryCountsResponse;
+  @ApiProperty({ type: () => DashboardInboxCountsResponse })
+  inbox: DashboardInboxCountsResponse;
+  @ApiProperty({ type: () => DashboardNotificationCountsResponse })
+  notifications: DashboardNotificationCountsResponse;
+  @ApiProperty({ type: () => DashboardNewsletterCountsResponse })
+  newsletter: DashboardNewsletterCountsResponse;
+  @ApiProperty() generatedAt: string;
+  @ApiProperty() cacheTtlSeconds: number;
+}
+
+export class InboxHandoffResponse {
+  @ApiProperty() id: string;
+  @ApiProperty() status: string;
+  @ApiProperty() provider: string;
+  @ApiProperty({ nullable: true }) claimedBy: string | null;
+  @ApiProperty({ nullable: true }) claimedAt: string | null;
+  @ApiProperty() requestedAt: string;
+}
+
+export class InboxConversationResponse {
+  @ApiProperty() id: string;
+  @ApiProperty({ enum: ['bot', 'waiting', 'claimed', 'closed'] }) state: string;
+  @ApiProperty() rawStatus: string;
+  @ApiProperty() channel: string;
+  @ApiProperty({ nullable: true }) contactName: string | null;
+  @ApiProperty() contactIdentity: string;
+  @ApiProperty() emergencyFlag: boolean;
+  @ApiProperty() lastInboundAt: string;
+  @ApiProperty({ nullable: true }) lastOutboundAt: string | null;
+  @ApiProperty() lastMessageSeq: number;
+  @ApiPropertyOptional({ type: () => InboxHandoffResponse, nullable: true })
+  handoff?: InboxHandoffResponse | null;
+  @ApiProperty({ nullable: true }) assigneeUserId: string | null;
+  @ApiProperty({ nullable: true }) sessionStatus: string | null;
+  @ApiProperty({ nullable: true }) clientType: string | null;
+  @ApiProperty({ nullable: true }) clientId: string | null;
+  @ApiProperty({ nullable: true }) userId: string | null;
+}
+
+export class InboxConversationDetailResponse extends InboxConversationResponse {}
+
+export class InboxMessageResponse {
+  @ApiProperty() id: string;
+  @ApiProperty() conversationSeq: number;
+  @ApiProperty() seq: number;
+  @ApiProperty({ enum: ['inbound', 'outbound'] }) direction: string;
+  @ApiProperty() senderType: string;
+  @ApiProperty({ nullable: true }) senderUserId: string | null;
+  @ApiProperty() frameType: string;
+  @ApiProperty({ enum: ['client', 'internal'] }) visibility: string;
+  @ApiProperty() body: string;
+  @ApiProperty() createdAt: string;
+}
+
+export class InboxNoteResponse extends InboxMessageResponse {}

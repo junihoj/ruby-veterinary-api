@@ -1,11 +1,13 @@
 import { randomUUID } from 'node:crypto';
 import { Inject, Injectable } from '@nestjs/common';
 import { APP_CONFIG, type AppConfig } from '../../../../config/config.types';
+import { IntegrationEventPublisher } from '../../../../shared/integration/integration-event-publisher';
 import { ChatSessionRepository } from '../../infrastructure/repositories/chat-session.repository';
 import { ConversationRepository } from '../../infrastructure/repositories/conversation.repository';
 import { MessageRepository } from '../../infrastructure/repositories/message.repository';
 import { ChatSessionAuthService } from '../services/chat-session-auth.service';
 import { CHAT_NOTICE } from '../services/safe-responses';
+import { ChatSessionStarted } from '../events/chat-session-started.event';
 import type { StartSessionInput, StartSessionResult } from '../dto/chat.types';
 
 @Injectable()
@@ -15,6 +17,7 @@ export class StartChatSessionHandler {
     private readonly sessions: ChatSessionRepository,
     private readonly messages: MessageRepository,
     private readonly auth: ChatSessionAuthService,
+    private readonly events: IntegrationEventPublisher,
     @Inject(APP_CONFIG) private readonly config: AppConfig,
   ) {}
 
@@ -53,6 +56,17 @@ export class StartChatSessionHandler {
       seq: 0,
       expiresAt,
     };
+
+    await this.events.publish(
+      new ChatSessionStarted(
+        {
+          sessionId: session.id,
+          conversationId: conversation.id,
+          clientType: input.clientType,
+        },
+        { aggregateType: 'ChatSession', aggregateId: session.id },
+      ),
+    );
 
     if (input.clientType === 'mobile') {
       result.accessToken = await this.auth.signAccessToken(session.id);

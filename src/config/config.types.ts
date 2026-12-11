@@ -416,6 +416,28 @@ export class EnvVariables {
   @IsOptional()
   @IsString()
   CLINIC_LOGO_URL?: string;
+
+  // -------------------------------------------------------------------------
+  // M10 — operations alerts, dashboard, and monitoring jobs
+  // -------------------------------------------------------------------------
+
+  @IsOptional()
+  @Matches(/^\d+$/, {
+    message: 'PHARMACY_SLA_HOURS must be a positive integer.',
+  })
+  PHARMACY_SLA_HOURS: string = '24';
+
+  @IsOptional()
+  @Matches(/^\d+$/, {
+    message: 'LOW_STOCK_DEFAULT_THRESHOLD must be a non-negative integer.',
+  })
+  LOW_STOCK_DEFAULT_THRESHOLD: string = '5';
+
+  @IsOptional()
+  @Matches(/^\d+$/, {
+    message: 'OPS_DASHBOARD_CACHE_SECONDS must be a positive integer.',
+  })
+  OPS_DASHBOARD_CACHE_SECONDS: string = '30';
 }
 
 export interface S3Config {
@@ -526,6 +548,12 @@ export interface CacheConfig {
   maxEntries: number;
 }
 
+export interface OperationsConfig {
+  pharmacySlaHours: number;
+  lowStockDefaultThreshold: number;
+  dashboardCacheSeconds: number;
+}
+
 export interface AppConfig {
   databaseUrl: string;
   nodeEnv: 'development' | 'test' | 'production';
@@ -553,6 +581,7 @@ export interface AppConfig {
   cache: CacheConfig;
   auditMaxDiffBytes: number;
   idempotencyRetentionHours: number;
+  operations: OperationsConfig;
 }
 
 const DEV_NEWSLETTER_TOKEN_SECRET = 'dev-newsletter-token-secret-change-me';
@@ -828,6 +857,11 @@ export function buildAppConfig(env: EnvVariables): AppConfig {
     },
     auditMaxDiffBytes: Number(env.AUDIT_MAX_DIFF_BYTES),
     idempotencyRetentionHours: Number(env.IDEMPOTENCY_RETENTION_HOURS),
+    operations: {
+      pharmacySlaHours: Number(env.PHARMACY_SLA_HOURS),
+      lowStockDefaultThreshold: Number(env.LOW_STOCK_DEFAULT_THRESHOLD),
+      dashboardCacheSeconds: Number(env.OPS_DASHBOARD_CACHE_SECONDS),
+    },
   });
 }
 

@@ -1440,6 +1440,139 @@
         ]
       }
     },
+    "GET /admin/inbox/conversations": {
+      "operationId": "listInboxConversations",
+      "statuses": [
+        "200",
+        "400",
+        "401",
+        "403",
+        "500"
+      ],
+      "responseProperties": {
+        "200": [
+          "data",
+          "meta"
+        ]
+      }
+    },
+    "GET /admin/inbox/conversations/{id}": {
+      "operationId": "getInboxConversation",
+      "statuses": [
+        "200",
+        "401",
+        "403",
+        "404",
+        "500"
+      ],
+      "responseProperties": {
+        "200": [
+          "data",
+          "meta"
+        ]
+      }
+    },
+    "GET /admin/inbox/conversations/{id}/messages": {
+      "operationId": "listInboxMessages",
+      "statuses": [
+        "200",
+        "400",
+        "401",
+        "403",
+        "404",
+        "500"
+      ],
+      "responseProperties": {
+        "200": [
+          "data",
+          "meta"
+        ]
+      }
+    },
+    "POST /admin/inbox/conversations/{id}/messages": {
+      "operationId": "sendInboxMessage",
+      "statuses": [
+        "200",
+        "400",
+        "401",
+        "403",
+        "404",
+        "409",
+        "500"
+      ],
+      "responseProperties": {
+        "200": [
+          "data",
+          "meta"
+        ]
+      }
+    },
+    "POST /admin/inbox/conversations/{id}/claim": {
+      "operationId": "claimInboxConversation",
+      "statuses": [
+        "200",
+        "401",
+        "403",
+        "404",
+        "409",
+        "500"
+      ],
+      "responseProperties": {
+        "200": [
+          "data",
+          "meta"
+        ]
+      }
+    },
+    "POST /admin/inbox/conversations/{id}/release": {
+      "operationId": "releaseInboxConversation",
+      "statuses": [
+        "200",
+        "401",
+        "403",
+        "404",
+        "500"
+      ],
+      "responseProperties": {
+        "200": [
+          "data",
+          "meta"
+        ]
+      }
+    },
+    "POST /admin/inbox/conversations/{id}/close": {
+      "operationId": "closeInboxConversation",
+      "statuses": [
+        "200",
+        "401",
+        "403",
+        "404",
+        "500"
+      ],
+      "responseProperties": {
+        "200": [
+          "data",
+          "meta"
+        ]
+      }
+    },
+    "POST /admin/inbox/conversations/{id}/notes": {
+      "operationId": "addInboxNote",
+      "statuses": [
+        "200",
+        "400",
+        "401",
+        "403",
+        "404",
+        "500"
+      ],
+      "responseProperties": {
+        "200": [
+          "data",
+          "meta"
+        ]
+      }
+    },
     "GET /admin/notifications/deliveries": {
       "operationId": "listNotificationDeliveries",
       "statuses": [
@@ -1477,6 +1610,89 @@
       "statuses": [
         "200",
         "400",
+        "401",
+        "403",
+        "500"
+      ],
+      "responseProperties": {
+        "200": [
+          "data",
+          "meta"
+        ]
+      }
+    },
+    "GET /admin/alerts": {
+      "operationId": "listAdminAlerts",
+      "statuses": [
+        "200",
+        "400",
+        "401",
+        "403",
+        "500"
+      ],
+      "responseProperties": {
+        "200": [
+          "data",
+          "meta"
+        ]
+      }
+    },
+    "GET /admin/alerts/{id}": {
+      "operationId": "getAdminAlert",
+      "statuses": [
+        "200",
+        "400",
+        "401",
+        "403",
+        "404",
+        "500"
+      ],
+      "responseProperties": {
+        "200": [
+          "data",
+          "meta"
+        ]
+      }
+    },
+    "POST /admin/alerts/{id}/acknowledge": {
+      "operationId": "acknowledgeAdminAlert",
+      "statuses": [
+        "200",
+        "400",
+        "401",
+        "403",
+        "404",
+        "409",
+        "500"
+      ],
+      "responseProperties": {
+        "200": [
+          "data",
+          "meta"
+        ]
+      }
+    },
+    "POST /admin/alerts/{id}/resolve": {
+      "operationId": "resolveAdminAlert",
+      "statuses": [
+        "200",
+        "400",
+        "401",
+        "403",
+        "404",
+        "500"
+      ],
+      "responseProperties": {
+        "200": [
+          "data",
+          "meta"
+        ]
+      }
+    },
+    "GET /admin/dashboard": {
+      "operationId": "getAdminDashboard",
+      "statuses": [
+        "200",
         "401",
         "403",
         "500"

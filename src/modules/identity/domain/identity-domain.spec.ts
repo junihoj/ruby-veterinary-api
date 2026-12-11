@@ -70,6 +70,7 @@ describe('identity/domain', () => {
           'catalog:write',
           'care:write',
           'content:write',
+          'ops:alerts',
           'ops:inbox',
           'ops:read',
           'rx:review',
@@ -101,6 +102,12 @@ describe('identity/domain', () => {
       }
     });
 
+    it('grants ops:alerts to receptionist and practice_manager (M10)', () => {
+      expect(permissionsForRoles(['receptionist'])).toContain('ops:alerts');
+      expect(permissionsForRoles(['practice_manager'])).toContain('ops:alerts');
+      expect(permissionsForRoles(['veterinarian'])).not.toContain('ops:alerts');
+    });
+
     it('accumulates additively across roles', () => {
       const permissions = permissionsForRoles([
         'receptionist',
@@ -113,6 +120,7 @@ describe('identity/domain', () => {
           'catalog:write',
           'care:write',
           'content:write',
+          'ops:alerts',
           'ops:inbox',
           'ops:read',
           'rx:review',

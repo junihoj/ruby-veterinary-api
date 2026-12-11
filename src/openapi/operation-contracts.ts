@@ -3,6 +3,7 @@ import {
   AcceptIntakeResultResponse,
   AiDocumentPageResponse,
   AiDocumentSummaryResponse,
+  AlertResponse,
   AppointmentRequestResponse,
   ArticleDetailResponse,
   ArticleSummaryResponse,
@@ -23,12 +24,17 @@ import {
   ClientResponse,
   CreateAppointmentRequestResultResponse,
   CreateIntakeSubmissionResultResponse,
+  DashboardResponse,
   DownloadFileGrantResponse,
   DownloadFileUploadResponse,
   DownloadUrlResponse,
   HealthLiveResponse,
   HealthReadyResponse,
   HistoryUploadResponse,
+  InboxConversationDetailResponse,
+  InboxConversationResponse,
+  InboxMessageResponse,
+  InboxNoteResponse,
   IntakeStatusResponse,
   IntakeSubmissionResponse,
   MedicalHistoryRecordResponse,
@@ -287,4 +293,32 @@ export const OPERATION_CONTRACTS: Readonly<Record<string, OperationContract>> =
 
     // Operations
     listAuditLog: { model: AuditLogEntryResponse, shape: 'paginated' },
+    listAdminAlerts: { model: AlertResponse, shape: 'paginated' },
+    getAdminAlert: { model: AlertResponse, shape: 'single' },
+    acknowledgeAdminAlert: { model: AlertResponse, shape: 'single' },
+    resolveAdminAlert: { model: AlertResponse, shape: 'single' },
+    getAdminDashboard: { model: DashboardResponse, shape: 'single' },
+    listInboxConversations: {
+      model: InboxConversationResponse,
+      shape: 'paginated',
+    },
+    getInboxConversation: {
+      model: InboxConversationDetailResponse,
+      shape: 'single',
+    },
+    listInboxMessages: { model: InboxMessageResponse, shape: 'paginated' },
+    sendInboxMessage: { model: InboxMessageResponse, shape: 'single' },
+    claimInboxConversation: {
+      model: InboxConversationDetailResponse,
+      shape: 'single',
+    },
+    releaseInboxConversation: {
+      model: InboxConversationDetailResponse,
+      shape: 'single',
+    },
+    closeInboxConversation: {
+      model: InboxConversationDetailResponse,
+      shape: 'single',
+    },
+    addInboxNote: { model: InboxNoteResponse, shape: 'single' },
   };

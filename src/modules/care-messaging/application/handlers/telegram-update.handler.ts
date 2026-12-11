@@ -1,21 +1,20 @@
-import { Inject, Injectable, Logger } from '@nestjs/common';
+import { HttpException, Inject, Injectable, Logger } from '@nestjs/common';
 import { APP_CONFIG, type AppConfig } from '../../../../config/config.types';
 import type {
-  HandoverSession,
+  HandoffSession,
   ProviderThread,
 } from '../../../../generated/prisma/client';
-import { ChatSessionRepository } from '../../infrastructure/repositories/chat-session.repository';
-import { ConversationRepository } from '../../infrastructure/repositories/conversation.repository';
-import { HandoverRepository } from '../../infrastructure/repositories/handover.repository';
-import { MessageRepository } from '../../infrastructure/repositories/message.repository';
+import { HandoffRepository } from '../../infrastructure/repositories/handoff.repository';
 import { ProviderThreadRepository } from '../../infrastructure/repositories/provider-thread.repository';
 import { WebhookUpdateRepository } from '../../infrastructure/repositories/webhook-update.repository';
 import {
   MessagingProviderPort,
   type ProviderThreadRef,
 } from '../ports/messaging-provider-port';
-import { ChatGateway } from '../../infrastructure/gateway/chat.gateway';
-import type { ChatSessionState } from '../dto/chat.types';
+import { ClaimHandoffHandler } from './claim-handoff.handler';
+import { CloseHandoffHandler } from './close-handoff.handler';
+import { AddInboxNoteHandler } from './add-inbox-note.handler';
+import { SendStaffMessageHandler } from './send-staff-message.handler';
 
 interface TelegramUser {
   id?: number | string;
@@ -45,8 +44,11 @@ const USAGE =
 
 /**
  * Inbound Telegram update handler (api-specification §Telegram Webhook).
- * Updates are deduped before any side effect. Only forum-group topic messages
- * are processed; DMs and the General topic are ignored.
+ *
+ * Command and reply effects go through the same shared inbox handlers as the
+ * REST API, so the two surfaces cannot diverge. Updates are deduped before any
+ * side effect. Only forum-group topic messages are processed; DMs and the
+ * General topic are ignored.
  */
 @Injectable()
 export class TelegramUpdateHandler {
@@ -56,11 +58,11 @@ export class TelegramUpdateHandler {
     @Inject(APP_CONFIG) private readonly config: AppConfig,
     private readonly webhookUpdates: WebhookUpdateRepository,
     private readonly providerThreads: ProviderThreadRepository,
-    private readonly handovers: HandoverRepository,
-    private readonly sessions: ChatSessionRepository,
-    private readonly conversations: ConversationRepository,
-    private readonly messages: MessageRepository,
-    private readonly gateway: ChatGateway,
+    private readonly handoffs: HandoffRepository,
+    private readonly claimHandoff: ClaimHandoffHandler,
+    private readonly closeHandoff: CloseHandoffHandler,
+    private readonly addNote: AddInboxNoteHandler,
+    private readonly sendStaffMessage: SendStaffMessageHandler,
     @Inject(MessagingProviderPort)
     private readonly provider: MessagingProviderPort,
   ) {}
@@ -99,11 +101,11 @@ export class TelegramUpdateHandler {
     );
     if (!thread) return;
 
-    const handover = await this.handovers.findByThreadId(
+    const handoff = await this.handoffs.findByThreadId(
       'telegram',
       String(threadId),
     );
-    const open = handover && OPEN_STATES.has(handover.status) ? handover : null;
+    const open = handoff && OPEN_STATES.has(handoff.status) ? handoff : null;
     const text = message.text.trim();
 
     if (text.startsWith('/')) {
@@ -122,64 +124,36 @@ export class TelegramUpdateHandler {
     text: string,
     message: TelegramMessage,
     thread: ProviderThread,
-    handover: HandoverSession | null,
+    handoff: HandoffSession | null,
   ): Promise<void> {
     const [rawCommand, ...rest] = text.split(/\s+/);
     const command = rawCommand.split('@')[0].toLowerCase();
     const staffName = this.staffName(message.from);
 
     if (command === '/claim') {
-      if (!handover) {
+      if (!handoff) {
         await this.reply(thread, 'No active handoff is linked to this topic.');
         return;
       }
-      if (handover.status === 'claimed') {
-        const claimer = this.claimedBy(thread);
-        await this.reply(
-          thread,
-          claimer
-            ? `Already claimed by ${claimer.name}.`
-            : 'This handoff is already claimed.',
-        );
+      if (handoff.status === 'claimed') {
+        await this.reply(thread, this.alreadyClaimed(thread));
         return;
       }
 
-      const won = await this.handovers.claimByProvider(handover.id);
-      if (!won) {
-        const current = await this.handovers.findByThreadId(
-          'telegram',
-          thread.providerThreadId,
-        );
-        const claimer = current ? this.claimedBy(thread) : null;
-        await this.reply(
-          thread,
-          claimer
-            ? `Already claimed by ${claimer.name}.`
-            : 'Another staff member claimed this handoff first.',
-        );
-        return;
+      try {
+        await this.claimHandoff.execute({
+          conversationId: handoff.conversationId,
+          actorUserId: null,
+          actorName: staffName,
+        });
+      } catch (error) {
+        if (this.codeOf(error) === 'HANDOFF_ALREADY_CLAIMED') {
+          await this.reply(thread, this.alreadyClaimed(thread));
+          return;
+        }
+        throw error;
       }
 
-      await this.conversations.setStatus(
-        handover.conversationId,
-        'human_active',
-      );
-      await this.mergeMetadata(thread, {
-        claimed_by: {
-          id: String(message.from?.id ?? ''),
-          name: staffName,
-        },
-        claimed_at: new Date().toISOString(),
-      });
-
-      const session = await this.sessions.findActiveByConversation(
-        handover.conversationId,
-        ['handoff'],
-      );
-      if (session) {
-        await this.emitHandoff(session, 'accepted', staffName);
-        await this.sessions.extendHandoff(session.id, this.handoffExpiry());
-      }
       await this.reply(
         thread,
         `Claimed by ${staffName}. Messages you send here reach the visitor.`,
@@ -188,27 +162,23 @@ export class TelegramUpdateHandler {
     }
 
     if (command === '/close') {
-      if (!handover) {
+      if (!handoff) {
         await this.reply(thread, 'No active handoff is linked to this topic.');
         return;
       }
       const reason = rest.join(' ').trim() || 'staff_closed';
-      await this.handovers.resolve(handover.id, reason);
-      await this.conversations.setStatus(handover.conversationId, 'closed');
-
-      const session = await this.sessions.findActiveByConversation(
-        handover.conversationId,
-        ['handoff'],
-      );
-      if (session) {
-        await this.emitHandoff(session, 'closed');
-        await this.sessions.markClosed(session.id);
-      }
+      await this.closeHandoff.execute({
+        conversationId: handoff.conversationId,
+        reason,
+        closeProviderThread: false,
+      });
       await this.reply(
         thread,
         'Handoff closed. The visitor has been notified.',
       );
-      await this.provider.closeThread(this.ref(thread));
+      if (this.provider.isConfigured()) {
+        await this.provider.closeThread(this.ref(thread)).catch(() => {});
+      }
       return;
     }
 
@@ -218,19 +188,14 @@ export class TelegramUpdateHandler {
         await this.reply(thread, 'Usage: /note <text>');
         return;
       }
-      if (!handover) {
+      if (!handoff) {
         await this.reply(thread, 'No active handoff is linked to this topic.');
         return;
       }
-      const existing = this.metadata(thread).notes;
-      const notes: unknown[] = Array.isArray(existing)
-        ? existing.slice(-49)
-        : [];
-      await this.mergeMetadata(thread, {
-        notes: [
-          ...notes,
-          { text: note, by: staffName, at: new Date().toISOString() },
-        ],
+      await this.addNote.execute({
+        conversationId: handoff.conversationId,
+        bodyText: note,
+        actorUserId: null,
       });
       await this.reply(
         thread,
@@ -243,76 +208,33 @@ export class TelegramUpdateHandler {
   }
 
   private async bridgeStaffMessage(
-    handover: HandoverSession,
+    handoff: HandoffSession,
     thread: ProviderThread,
     message: TelegramMessage,
     text: string,
   ): Promise<void> {
-    const session = await this.sessions.findActiveByConversation(
-      handover.conversationId,
-      ['handoff'],
-    );
-    if (!session) {
-      await this.reply(
-        thread,
-        "The visitor's chat has expired; this reply was not delivered.",
-      );
-      return;
-    }
-
     const staffName = this.staffName(message.from);
-    const stored = await this.messages.append({
-      sessionId: session.id,
-      conversationId: handover.conversationId,
-      direction: 'outbound',
-      senderType: 'staff',
-      frameType: 'staff_message',
-      bodyText: text,
-      clientType: session.clientType,
-    });
-    this.gateway.broadcastToSession(session.id, {
-      seq: stored.seq,
-      type: 'staff_message',
-      text,
-      senderName: staffName,
-    });
-
-    if (handover.status === 'requested') {
-      await this.conversations.setStatus(
-        handover.conversationId,
-        'human_active',
-      );
+    try {
+      await this.sendStaffMessage.execute({
+        conversationId: handoff.conversationId,
+        bodyText: text,
+        actorUserId: null,
+        actorName: staffName,
+        mirrorToProvider: false,
+      });
+    } catch (error) {
+      if (this.codeOf(error) === 'CHAT_SESSION_EXPIRED') {
+        await this.reply(
+          thread,
+          "The visitor's chat has expired; this reply was not delivered.",
+        );
+        return;
+      }
+      throw error;
     }
-    await this.conversations.touchOutbound(handover.conversationId);
-    await this.sessions.extendHandoff(session.id, this.handoffExpiry());
 
     // Acknowledge on the Telegram side so staff know the bridge delivered it.
     await this.reply(thread, 'Sent to the visitor.');
-  }
-
-  private async emitHandoff(
-    session: ChatSessionState,
-    state: 'accepted' | 'closed',
-    staffName?: string,
-  ): Promise<void> {
-    const payload = {
-      state,
-      ...(staffName ? { staffName } : {}),
-    };
-    const stored = await this.messages.append({
-      sessionId: session.id,
-      conversationId: session.conversationId,
-      direction: 'outbound',
-      senderType: 'system',
-      frameType: 'handoff',
-      bodyText: JSON.stringify(payload),
-      clientType: session.clientType,
-    });
-    this.gateway.broadcastToSession(session.id, {
-      seq: stored.seq,
-      type: 'handoff',
-      ...payload,
-    });
   }
 
   private async reply(thread: ProviderThread, text: string): Promise<void> {
@@ -337,23 +259,15 @@ export class TelegramUpdateHandler {
     return (thread.metadata as Record<string, unknown> | null) ?? {};
   }
 
-  private claimedBy(thread: ProviderThread): { name: string } | null {
+  private alreadyClaimed(thread: ProviderThread): string {
     const value = this.metadata(thread).claimed_by;
     if (value && typeof value === 'object' && 'name' in value) {
       const name = (value as { name?: unknown }).name;
-      if (typeof name === 'string' && name.length > 0) return { name };
+      if (typeof name === 'string' && name.length > 0) {
+        return `Already claimed by ${name}.`;
+      }
     }
-    return null;
-  }
-
-  private async mergeMetadata(
-    thread: ProviderThread,
-    patch: Record<string, unknown>,
-  ): Promise<void> {
-    await this.providerThreads.updateMetadata(thread.id, {
-      ...this.metadata(thread),
-      ...patch,
-    });
+    return 'Another staff member claimed this handoff first.';
   }
 
   private staffName(from: TelegramUser | undefined): string {
@@ -366,9 +280,11 @@ export class TelegramUpdateHandler {
     return 'Clinic staff';
   }
 
-  private handoffExpiry(): Date {
-    return new Date(
-      Date.now() + this.config.chat.handoffRetentionHours * 3_600_000,
-    );
+  private codeOf(error: unknown): string | null {
+    if (!(error instanceof HttpException)) return null;
+    const response = error.getResponse();
+    if (typeof response !== 'object' || response === null) return null;
+    const code = (response as { code?: unknown }).code;
+    return typeof code === 'string' ? code : null;
   }
 }

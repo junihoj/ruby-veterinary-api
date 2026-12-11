@@ -25,8 +25,10 @@ import { ListHistoryUploadsQuery } from '../queries/list-history-uploads.query';
 import { ListIntakeSubmissionsQuery } from '../queries/list-intake-submissions.query';
 import {
   CareCoordinationFacadePort,
+  CareDashboardCounts,
   PagedResult,
 } from './care-coordination-facade-port';
+import { CareDashboardRepository } from '../../infrastructure/repositories/care-dashboard.repository';
 
 /**
  * Concrete facade for the CareCoordination context (§3). Body is bus
@@ -37,6 +39,7 @@ export class CareCoordinationFacade extends CareCoordinationFacadePort {
   constructor(
     private readonly commands: CommandBus,
     private readonly queries: QueryBus,
+    private readonly dashboard: CareDashboardRepository,
   ) {
     super();
   }
@@ -94,5 +97,8 @@ export class CareCoordinationFacade extends CareCoordinationFacadePort {
     command: UpdateHistoryUploadCommand,
   ): Promise<HistoryUploadDto> {
     return this.commands.execute(command);
+  }
+  getDashboardCounts(): Promise<CareDashboardCounts> {
+    return this.dashboard.getCounts();
   }
 }

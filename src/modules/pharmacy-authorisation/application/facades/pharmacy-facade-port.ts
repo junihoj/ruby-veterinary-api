@@ -11,6 +11,20 @@ import type {
 import type { GetPrescriptionRequestQuery } from '../queries/get-prescription-request.query';
 import type { ListPrescriptionQueueQuery } from '../queries/list-prescription-queue.query';
 
+export interface PharmacyDashboardCounts {
+  pending: number;
+  queried: number;
+  oldestPendingAgeSeconds: number | null;
+}
+
+export interface PharmacySlaBreach {
+  prescriptionRequestId: string;
+  orderId: string;
+  status: string;
+  requestedAt: string;
+  ageHours: number;
+}
+
 /**
  * Public API of the PharmacyAuthorisation context (§6.1). Other modules depend only on this
  * abstract port, bound to the concrete facade with `useExisting` (§3).
@@ -44,4 +58,8 @@ export abstract class PharmacyFacadePort {
   abstract getOrderStatus(orderId: string): Promise<string | null>;
   /** True when every prescription request of the order is approved. */
   abstract isApproved(orderId: string): Promise<boolean>;
+
+  /** M10 dashboard + SLA monitoring reads. */
+  abstract getDashboardCounts(): Promise<PharmacyDashboardCounts>;
+  abstract listSlaBreaches(hours: number): Promise<PharmacySlaBreach[]>;
 }

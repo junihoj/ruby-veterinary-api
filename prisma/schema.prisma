@@ -480,7 +480,8 @@ model FormSubmissionAlert {
   id          String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
   sourceType  String   @map("source_type") @db.Text // appointment_request | intake_submission
   sourceId    String   @map("source_id") @db.Uuid // polymorphic; no FK
-  channel     String   @db.Text // admin_dashboard | email | whatsapp
+  alertId     String?  @map("alert_id") @db.Uuid // operations.alerts.id; cross-schema
+  channel     String   @db.Text // email | whatsapp (legacy admin_dashboard rows are backfilled away)
   destination String?  @db.Text
   status      String   @default("queued") @db.Text // queued | delivered | failed | unknown
   attempts    Int      @default(0) @db.SmallInt
@@ -658,6 +659,7 @@ model ProductVariant {
   currency        String   @db.Char(3) // ISO 4217
   stockQuantity   Int      @map("stock_quantity") @default(0)
   stockReserved   Int      @map("stock_reserved") @default(0)
+  lowStockThreshold Int?   @map("low_stock_threshold") // per-variant override; null uses LOW_STOCK_DEFAULT_THRESHOLD
   weightGrams     Int?     @map("weight_grams") // null for virtual/downloadable
   isDefault       Boolean  @map("is_default") @default(false)
   active          Boolean  @default(true)
@@ -1092,6 +1094,7 @@ model Conversation {
   direction       String    @default("inbound") @db.Text // inbound | outbound
   status          String    @default("bot_active") @db.Text // bot_active | awaiting_handover | human_active | closed | blocked
   emergencyFlag   Boolean   @default(false) @map("emergency_flag")
+  lastMessageSeq  BigInt    @default(0) @map("last_message_seq")
   lastInboundAt   DateTime  @map("last_inbound_at") @db.Timestamptz
   lastOutboundAt  DateTime? @map("last_outbound_at") @db.Timestamptz
   createdAt       DateTime  @default(now()) @map("created_at") @db.Timestamptz
@@ -1099,7 +1102,7 @@ model Conversation {
 
   messages        InboxMessage[]
   menuStates      ConversationMenuState[]
-  handovers       HandoverSession[]
+  handoffs        HandoffSession[]
   chatSessions    ChatSession[]
   providerThreads ProviderThread[]
 
@@ -1117,7 +1120,9 @@ model InboxMessage {
   conversationId    String   @map("conversation_id") @db.Uuid
   sessionId         String?  @map("session_id") @db.Uuid
   seq               BigInt?
-  frameType         String?  @map("frame_type") @db.Text // token | staff_message | handoff | system
+  conversationSeq   BigInt?  @map("conversation_seq")
+  frameType         String?  @map("frame_type") @db.Text // token | staff_message | handoff | system | note
+  visibility        String   @default("client") @db.Text // client | internal
   providerMessageId String?  @map("provider_message_id") @db.Text
   direction         String   @db.Text // inbound | outbound
   senderType        String   @map("sender_type") @db.Text // visitor | owner | bot | staff | system
@@ -1136,6 +1141,7 @@ model InboxMessage {
   session      ChatSession? @relation(fields: [sessionId], references: [id], onDelete: Cascade)
 
   @@unique([sessionId, seq], map: "uq_inbox_messages_session_seq")
+  @@unique([conversationId, conversationSeq], map: "ix_inbox_messages_conversation_seq")
   @@index([conversationId, createdAt], map: "ix_inbox_messages_conversation")
   @@map("inbox_messages")
   @@schema("messaging")
@@ -1257,8 +1263,8 @@ model ConversationMenuState {
   @@schema("messaging")
 }
 
-/// messaging.handover_sessions — bot→human handover claims (first claim wins; partial index in raw SQL)
-model HandoverSession {
+/// messaging.handoff_sessions — bot→human handoff claims (first claim wins; partial index in raw SQL)
+model HandoffSession {
   id                   String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
   conversationId       String    @map("conversation_id") @db.Uuid
   provider             String    @default("telegram") @db.Text // telegram | whatsapp
@@ -1276,8 +1282,8 @@ model HandoverSession {
 
   conversation Conversation @relation(fields: [conversationId], references: [id])
 
-  // ix_handover_open partial index lives in migration raw SQL
-  @@map("handover_sessions")
+  // ix_handoff_open partial index lives in migration raw SQL
+  @@map("handoff_sessions")
   @@schema("messaging")
 }
 
@@ -1425,6 +1431,33 @@ model DashboardPreference {
   updatedAt       DateTime @updatedAt @map("updated_at") @db.Timestamptz
 
   @@map("dashboard_preferences")
+  @@schema("operations")
+}
+
+/// operations.alerts — durable staff-facing alert state (M10). Dedupe uses a
+/// partial unique index on open/acknowledged rows (raw SQL migration).
+model Alert {
+  id             String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  type           String    @db.Text
+  severity       String    @db.Text // info | warning | critical
+  status         String    @default("open") @db.Text // open | acknowledged | resolved
+  title          String    @db.Text
+  summary        String    @db.Text
+  sourceType     String    @map("source_type") @db.Text
+  sourceId       String    @map("source_id") @db.Text
+  dedupeKey      String    @map("dedupe_key") @db.Text
+  payload        Json?
+  repeatCount    Int       @default(0) @map("repeat_count")
+  firstSeenAt    DateTime  @map("first_seen_at") @db.Timestamptz
+  lastSeenAt     DateTime  @map("last_seen_at") @db.Timestamptz
+  createdAt      DateTime  @default(now()) @map("created_at") @db.Timestamptz
+  acknowledgedBy String?   @map("acknowledged_by") @db.Uuid
+  acknowledgedAt DateTime? @map("acknowledged_at") @db.Timestamptz
+  resolvedBy     String?   @map("resolved_by") @db.Uuid
+  resolvedAt     DateTime? @map("resolved_at") @db.Timestamptz
+
+  @@index([sourceType, sourceId], map: "ix_alerts_source")
+  @@map("alerts")
   @@schema("operations")
 }
 

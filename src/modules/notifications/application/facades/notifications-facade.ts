@@ -36,4 +36,8 @@ export class NotificationsFacade extends NotificationsFacadePort {
   retryDelivery(deliveryId: string): Promise<NotificationDeliveryDto | null> {
     return this.notifications.retry(deliveryId);
   }
+
+  countFailuresSince(since: Date): Promise<number> {
+    return this.notifications.countFailuresSince(since);
+  }
 }

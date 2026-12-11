@@ -80,4 +80,19 @@ export class NewsletterRepository {
     });
     return db.newsletterSubscriber.findUnique({ where: { id } });
   }
+
+  /** Dashboard counts; unsubscribed rows are excluded. */
+  async getCounts(): Promise<{ pending: number; confirmed: number }> {
+    const rows = await this.prisma.newsletterSubscriber.groupBy({
+      by: ['status'],
+      where: { status: { in: ['pending', 'confirmed'] } },
+      _count: { _all: true },
+    });
+    const result = { pending: 0, confirmed: 0 };
+    for (const row of rows) {
+      if (row.status === 'pending') result.pending = row._count._all;
+      if (row.status === 'confirmed') result.confirmed = row._count._all;
+    }
+    return result;
+  }
 }

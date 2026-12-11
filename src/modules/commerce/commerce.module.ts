@@ -37,6 +37,7 @@ import { OrderRepository } from './infrastructure/repositories/order.repository'
 import { PaymentRepository } from './infrastructure/repositories/payment.repository';
 import { ProductRepository } from './infrastructure/repositories/product.repository';
 import { SubscriptionRepository } from './infrastructure/repositories/subscription.repository';
+import { CommerceDashboardRepository } from './infrastructure/repositories/commerce-dashboard.repository';
 import { MockPaymentGateway } from './infrastructure/payment/mock-payment.gateway';
 import { PaymentGatewayPort } from './infrastructure/payment/payment-gateway.port';
 import { SubscriptionTickService } from './infrastructure/subscription-tick.service';
@@ -90,6 +91,7 @@ import { SubscriptionsController } from './presentation/subscriptions.controller
     PaymentRepository,
     DownloadRepository,
     SubscriptionRepository,
+    CommerceDashboardRepository,
     SubscriptionTickService,
     IdempotencyStore,
     // Deterministic mock gateway; the real adapter swaps in behind the same

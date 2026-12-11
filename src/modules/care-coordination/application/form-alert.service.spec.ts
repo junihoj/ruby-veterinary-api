@@ -22,11 +22,8 @@ function facade(overrides: {
 }
 
 describe('FormAlertService', () => {
-  it('writes a dashboard row plus per-recipient queued email rows', async () => {
-    const create = jest
-      .fn()
-      .mockResolvedValueOnce({ id: 'alert-dashboard' })
-      .mockResolvedValueOnce({ id: 'alert-email' });
+  it('writes one queued email ledger row per recipient', async () => {
+    const create = jest.fn().mockResolvedValueOnce({ id: 'alert-email' });
     const markDelivered = jest.fn();
     const markFailed = jest.fn();
     const alerts = {
@@ -45,15 +42,8 @@ describe('FormAlertService', () => {
       body: 'Mabel',
     });
 
-    expect(create).toHaveBeenNthCalledWith(
-      1,
-      expect.objectContaining({
-        channel: 'admin_dashboard',
-        destination: null,
-      }),
-    );
-    expect(create).toHaveBeenNthCalledWith(
-      2,
+    expect(create).toHaveBeenCalledTimes(1);
+    expect(create).toHaveBeenCalledWith(
       expect.objectContaining({
         channel: 'email',
         destination: 'frontdesk@example.com',
@@ -75,7 +65,6 @@ describe('FormAlertService', () => {
   it('creates one email row per resolved recipient', async () => {
     const create = jest
       .fn()
-      .mockResolvedValueOnce({ id: 'dashboard' })
       .mockResolvedValueOnce({ id: 'email-1' })
       .mockResolvedValueOnce({ id: 'email-2' });
     const send = jest.fn().mockResolvedValue({ status: 'queued' });
@@ -106,10 +95,7 @@ describe('FormAlertService', () => {
   });
 
   it('marks the email row failed when dispatch throws, and still resolves', async () => {
-    const create = jest
-      .fn()
-      .mockResolvedValueOnce({ id: 'alert-dashboard' })
-      .mockResolvedValueOnce({ id: 'alert-email' });
+    const create = jest.fn().mockResolvedValueOnce({ id: 'alert-email' });
     const markDelivered = jest.fn();
     const markFailed = jest.fn();
     const alerts = {
@@ -135,10 +121,7 @@ describe('FormAlertService', () => {
   });
 
   it('marks the email row failed when dispatch returns a terminal failure', async () => {
-    const create = jest
-      .fn()
-      .mockResolvedValueOnce({ id: 'alert-dashboard' })
-      .mockResolvedValueOnce({ id: 'alert-email' });
+    const create = jest.fn().mockResolvedValueOnce({ id: 'alert-email' });
     const markFailed = jest.fn();
     const alerts = {
       create,

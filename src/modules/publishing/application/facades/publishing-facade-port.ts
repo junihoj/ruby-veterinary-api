@@ -71,4 +71,10 @@ export abstract class PublishingFacadePort {
   abstract unsubscribeNewsletter(
     command: UnsubscribeNewsletterCommand,
   ): Promise<NewsletterActionDto>;
+
+  /** M10 dashboard: pending + confirmed subscribers. */
+  abstract getNewsletterCounts(): Promise<{
+    pending: number;
+    confirmed: number;
+  }>;
 }

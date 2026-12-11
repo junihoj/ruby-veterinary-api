@@ -28,3 +28,8 @@ process.env.NEWSLETTER_UNSUBSCRIBE_REDIRECT_URL ??=
   'http://localhost:3001/newsletter/unsubscribed';
 // The commerce e2e helpers sign webhooks with this fixed development secret.
 process.env.PAYMENT_WEBHOOK_SECRET ??= 'dev-payment-webhook-secret-change-me';
+// M10 operations values are pinned so alert scans and dashboard cache timing
+// are deterministic regardless of a developer's `.env`.
+process.env.PHARMACY_SLA_HOURS ??= '24';
+process.env.LOW_STOCK_DEFAULT_THRESHOLD ??= '5';
+process.env.OPS_DASHBOARD_CACHE_SECONDS ??= '30';

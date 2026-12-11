@@ -29,6 +29,12 @@ export interface PagedResult<T> {
   hasMore: boolean;
 }
 
+export interface CareDashboardCounts {
+  newAppointmentRequests: number;
+  intakeAwaitingTriage: number;
+  newHistoryUploads: number;
+}
+
 /**
  * Public API of the CareCoordination context (§6.1). Other modules depend
  * only on this abstract port, bound to the concrete facade with
@@ -70,4 +76,7 @@ export abstract class CareCoordinationFacadePort {
   abstract updateHistoryUpload(
     command: UpdateHistoryUploadCommand,
   ): Promise<HistoryUploadDto>;
+
+  /** Live operational counts (M10 dashboard). */
+  abstract getDashboardCounts(): Promise<CareDashboardCounts>;
 }

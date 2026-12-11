@@ -1,10 +1,12 @@
 import { Logger } from '@nestjs/common';
 import { CommandHandler, ICommandHandler } from '@nestjs/cqrs';
 import { IdempotencyStore } from '../../../../shared/idempotency/idempotency.store';
+import { IntegrationEventPublisher } from '../../../../shared/integration/integration-event-publisher';
 import { PharmacyFacadePort } from '../../../pharmacy-authorisation/application/facades/pharmacy-facade-port';
 import { PaymentRepository } from '../../infrastructure/repositories/payment.repository';
 import { HandlePaymentWebhookCommand } from '../commands/handle-payment-webhook.command';
 import { PaymentWebhookAckDto } from '../dto/commerce.responses.dto';
+import { PaymentFailed } from '../events/payment-failed.event';
 
 /**
  * Payment webhook processing (webhooks.yaml): verify → immediate 200 →
@@ -20,6 +22,7 @@ export class HandlePaymentWebhookHandler implements ICommandHandler<HandlePaymen
     private readonly payments: PaymentRepository,
     private readonly store: IdempotencyStore,
     private readonly pharmacy: PharmacyFacadePort,
+    private readonly events: IntegrationEventPublisher,
   ) {}
 
   async execute(
@@ -60,13 +63,26 @@ export class HandlePaymentWebhookHandler implements ICommandHandler<HandlePaymen
         });
         break;
       }
-      case 'payment_intent.payment_failed':
-        await this.payments.failPending(
+      case 'payment_intent.payment_failed': {
+        const failed = await this.payments.failPending(
           payment.id,
           payment.orderId,
           'gateway_declined',
         );
+        if (failed) {
+          await this.events.publish(
+            new PaymentFailed(
+              {
+                paymentId: payment.id,
+                orderId: payment.orderId,
+                failureCode: 'gateway_declined',
+              },
+              { aggregateType: 'Payment', aggregateId: payment.id },
+            ),
+          );
+        }
         break;
+      }
       case 'charge.refunded':
         await this.payments.refundCaptured(payment.id, payment.orderId);
         break;

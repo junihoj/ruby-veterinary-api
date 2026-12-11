@@ -20,8 +20,10 @@ import { TriageAppointmentRequestHandler } from './application/handlers/triage-a
 import { UpdateHistoryUploadHandler } from './application/handlers/update-history-upload.handler';
 import { UpdateIntakeSubmissionHandler } from './application/handlers/update-intake-submission.handler';
 import { FormAlertDeliveryHandler } from './application/handlers/form-alert-delivery.handler';
+import { FormAlertLinkHandler } from './application/handlers/form-alert-link.handler';
 import { AppointmentRequestRepository } from './infrastructure/repositories/appointment-request.repository';
 import { FormSubmissionAlertRepository } from './infrastructure/repositories/form-submission-alert.repository';
+import { CareDashboardRepository } from './infrastructure/repositories/care-dashboard.repository';
 import { HistoryUploadRepository } from './infrastructure/repositories/history-upload.repository';
 import { IntakeSubmissionRepository } from './infrastructure/repositories/intake-submission.repository';
 import { AdminAppointmentRequestsController } from './presentation/admin-appointment-requests.controller';
@@ -74,8 +76,10 @@ const HANDLERS = [
     IntakeSubmissionRepository,
     HistoryUploadRepository,
     FormSubmissionAlertRepository,
+    CareDashboardRepository,
     FormAlertService,
     FormAlertDeliveryHandler,
+    FormAlertLinkHandler,
     IdempotencyStore,
     ...HANDLERS,
     CareCoordinationFacade,

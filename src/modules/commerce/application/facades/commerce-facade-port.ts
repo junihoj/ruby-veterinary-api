@@ -40,6 +40,24 @@ export interface PagedResult<T> {
   hasMore: boolean;
 }
 
+export interface CommerceDashboardCounts {
+  awaitingPrescription: number;
+  awaitingPayment: number;
+  awaitingFulfilment: number;
+  lowStock: number;
+}
+
+export interface LowStockVariant {
+  variantId: string;
+  productId: string;
+  sku: string;
+  name: string;
+  stockQuantity: number;
+  stockReserved: number;
+  available: number;
+  threshold: number;
+}
+
 /**
  * Public API of the Commerce context (§6.1). Other modules depend only on
  * this abstract port, bound to the concrete facade with `useExisting` (§3).
@@ -94,4 +112,12 @@ export abstract class CommerceFacadePort {
   abstract handlePaymentWebhook(
     command: HandlePaymentWebhookCommand,
   ): Promise<PaymentWebhookAckDto>;
+
+  /** M10 dashboard + low-stock monitoring reads. */
+  abstract getDashboardCounts(
+    defaultThreshold: number,
+  ): Promise<CommerceDashboardCounts>;
+  abstract listLowStockVariants(
+    defaultThreshold: number,
+  ): Promise<LowStockVariant[]>;
 }

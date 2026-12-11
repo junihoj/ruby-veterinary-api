@@ -43,11 +43,13 @@ export const ENTITY_PREFIXES = {
   downloadGrant: 'dgr',
   prescriptionRequest: 'rx',
   prescriptionDecision: 'rxd',
-  conversation: 'cvn',
-  inboxMessage: 'msg',
   notification: 'ntf',
   notificationDelivery: 'dlv',
   auditLog: 'aud',
+  alert: 'alr',
+  conversation: 'cnv',
+  handoff: 'hof',
+  inboxMessage: 'msg',
 } as const;
 
 export type EntityName = keyof typeof ENTITY_PREFIXES;

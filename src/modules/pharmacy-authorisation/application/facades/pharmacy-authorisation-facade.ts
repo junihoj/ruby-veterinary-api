@@ -17,6 +17,11 @@ import {
 } from '../queries/order-prescription-state.query';
 import { ListPrescriptionQueueQuery } from '../queries/list-prescription-queue.query';
 import { PharmacyFacadePort } from './pharmacy-facade-port';
+import {
+  PharmacyDashboardCounts,
+  PharmacySlaBreach,
+} from './pharmacy-facade-port';
+import { PharmacyDashboardRepository } from '../../infrastructure/repositories/pharmacy-dashboard.repository';
 
 /**
  * Concrete facade for the PharmacyAuthorisation context (§3). Body is bus
@@ -27,6 +32,7 @@ export class PharmacyAuthorisationFacade extends PharmacyFacadePort {
   constructor(
     private readonly commands: CommandBus,
     private readonly queries: QueryBus,
+    private readonly dashboard: PharmacyDashboardRepository,
   ) {
     super();
   }
@@ -62,5 +68,11 @@ export class PharmacyAuthorisationFacade extends PharmacyFacadePort {
   }
   isApproved(orderId: string): Promise<boolean> {
     return this.queries.execute(new IsOrderApprovedQuery(orderId));
+  }
+  getDashboardCounts(): Promise<PharmacyDashboardCounts> {
+    return this.dashboard.getCounts();
+  }
+  listSlaBreaches(hours: number): Promise<PharmacySlaBreach[]> {
+    return this.dashboard.listSlaBreaches(hours);
   }
 }

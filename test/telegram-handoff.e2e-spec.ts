@@ -261,7 +261,7 @@ describe('Telegram handoff — webhook, topics, staff bridge (e2e, M6b)', () => 
     });
     expect(thread?.providerThreadId).toBe(String(topicSequence));
 
-    const handover = await prisma.handoverSession.findFirst({
+    const handover = await prisma.handoffSession.findFirst({
       where: { conversationId: session.conversationId },
       orderBy: { requestedAt: 'desc' },
     });
@@ -327,20 +327,22 @@ describe('Telegram handoff — webhook, topics, staff bridge (e2e, M6b)', () => 
     expect(stored?.bodyText).toBe('Hi, I can help with that.');
     expect(stored?.senderType).toBe('staff');
 
-    // /note is internal: no visitor frame, no transcript row.
+    // /note is internal: persisted in the stream with visibility=internal and
+    // frame_type=note, never broadcast and never mirrored to the provider.
     const beforeNote = await prisma.inboxMessage.count({
       where: { sessionId },
     });
     await postUpdate(
       telegramMessage(1003, threadId, '/note Owner prefers a call after 5pm.'),
     ).expect(200);
-    const noted = await prisma.providerThread.findUniqueOrThrow({
-      where: { id: thread.id },
+    const note = await prisma.inboxMessage.findFirstOrThrow({
+      where: { sessionId, frameType: 'note' },
+      orderBy: { conversationSeq: 'desc' },
     });
-    const notes = (noted.metadata as { notes?: unknown[] }).notes;
-    expect(notes).toHaveLength(1);
+    expect(note.visibility).toBe('internal');
+    expect(note.bodyText).toBe('Owner prefers a call after 5pm.');
     expect(await prisma.inboxMessage.count({ where: { sessionId } })).toBe(
-      beforeNote,
+      beforeNote + 1,
     );
 
     // /close → closed frame, archived topic, terminal session.
@@ -358,7 +360,7 @@ describe('Telegram handoff — webhook, topics, staff bridge (e2e, M6b)', () => 
       ),
     ).toBe(true);
 
-    const resolved = await prisma.handoverSession.findFirstOrThrow({
+    const resolved = await prisma.handoffSession.findFirstOrThrow({
       where: { conversationId: session.conversationId },
       orderBy: { requestedAt: 'desc' },
     });

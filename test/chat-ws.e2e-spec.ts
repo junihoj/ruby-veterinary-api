@@ -239,7 +239,7 @@ describe('Chat WebSocket — frames, safety, handoff (e2e, M6a)', () => {
     });
     expect(conversation?.status).toBe('awaiting_handover');
 
-    const handover = await prisma.handoverSession.findFirst({
+    const handover = await prisma.handoffSession.findFirst({
       where: { conversationId: session!.conversationId },
       orderBy: { requestedAt: 'desc' },
     });

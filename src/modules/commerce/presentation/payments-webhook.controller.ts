@@ -18,9 +18,11 @@ import {
 import { SkipThrottle } from '@nestjs/throttler';
 import { APP_CONFIG } from '../../../config/config.types';
 import type { AppConfig } from '../../../config/config.types';
+import { IntegrationEventPublisher } from '../../../shared/integration/integration-event-publisher';
 import { Public } from '../../../shared/cross-cutting/decorators';
 import { HandlePaymentWebhookCommand } from '../application/commands/handle-payment-webhook.command';
 import { PaymentWebhookAckDto } from '../application/dto/commerce.responses.dto';
+import { PaymentWebhookRejected } from '../application/events/payment-webhook-rejected.event';
 import { CommerceFacadePort } from '../application/facades/commerce-facade-port';
 import {
   sha256Hex,
@@ -48,6 +50,7 @@ export class PaymentsWebhookController {
   constructor(
     @Inject(APP_CONFIG) private readonly config: AppConfig,
     private readonly commerce: CommerceFacadePort,
+    private readonly events: IntegrationEventPublisher,
   ) {}
 
   @Post('payments')
@@ -76,6 +79,22 @@ export class PaymentsWebhookController {
         this.config.paymentWebhookSecret,
       )
     ) {
+      await this.events
+        .publish(
+          new PaymentWebhookRejected(
+            {
+              hourBucket: new Date().toISOString().slice(0, 13),
+              reason: 'invalid_signature',
+            },
+            { aggregateType: 'PaymentWebhook' },
+          ),
+        )
+        .catch((error: unknown) => {
+          this.logger.error(
+            'Failed to publish PaymentWebhookRejected',
+            error instanceof Error ? error.stack : String(error),
+          );
+        });
       throw new HttpException(
         {
           code: 'INVALID_SIGNATURE',

@@ -36,6 +36,11 @@ import { ListOrdersQuery } from '../queries/list-orders.query';
 import { ListProductsQuery } from '../queries/list-products.query';
 import { ListSubscriptionsQuery } from '../queries/list-subscriptions.query';
 import { CommerceFacadePort, PagedResult } from './commerce-facade-port';
+import {
+  CommerceDashboardCounts,
+  LowStockVariant,
+} from './commerce-facade-port';
+import { CommerceDashboardRepository } from '../../infrastructure/repositories/commerce-dashboard.repository';
 
 /**
  * Concrete facade for the Commerce context (§3). Body is bus delegation only —
@@ -46,6 +51,7 @@ export class CommerceFacade implements CommerceFacadePort {
   constructor(
     private readonly commands: CommandBus,
     private readonly queries: QueryBus,
+    private readonly dashboard: CommerceDashboardRepository,
   ) {}
 
   listProducts(
@@ -129,5 +135,13 @@ export class CommerceFacade implements CommerceFacadePort {
     command: HandlePaymentWebhookCommand,
   ): Promise<PaymentWebhookAckDto> {
     return this.commands.execute(command);
+  }
+  getDashboardCounts(
+    defaultThreshold: number,
+  ): Promise<CommerceDashboardCounts> {
+    return this.dashboard.getCounts(defaultThreshold);
+  }
+  listLowStockVariants(defaultThreshold: number): Promise<LowStockVariant[]> {
+    return this.dashboard.listLowStock(defaultThreshold);
   }
 }

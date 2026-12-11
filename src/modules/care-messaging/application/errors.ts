@@ -70,3 +70,51 @@ export function isExpiredError(error: unknown): boolean {
     (response as { code?: string }).code === 'UNAUTHORIZED'
   );
 }
+
+/** Shared inbox contract errors (operations.yaml). */
+export function conversationNotFound(): HttpException {
+  return new HttpException(
+    { code: 'CONVERSATION_NOT_FOUND', message: 'Conversation not found.' },
+    HttpStatus.NOT_FOUND,
+  );
+}
+
+export function handoffNotFound(): HttpException {
+  return new HttpException(
+    {
+      code: 'HANDOFF_NOT_FOUND',
+      message: 'No open handoff for this conversation.',
+    },
+    HttpStatus.NOT_FOUND,
+  );
+}
+
+export function handoffAlreadyClaimed(): HttpException {
+  return new HttpException(
+    {
+      code: 'HANDOFF_ALREADY_CLAIMED',
+      message: 'Another staff member claimed this conversation first.',
+    },
+    HttpStatus.CONFLICT,
+  );
+}
+
+export function handoffNotOpen(): HttpException {
+  return new HttpException(
+    {
+      code: 'HANDOFF_NOT_OPEN',
+      message: 'The conversation has no open handoff.',
+    },
+    HttpStatus.CONFLICT,
+  );
+}
+
+export function chatSessionExpired(): HttpException {
+  return new HttpException(
+    {
+      code: 'CHAT_SESSION_EXPIRED',
+      message: "The visitor's chat session has expired.",
+    },
+    HttpStatus.CONFLICT,
+  );
+}

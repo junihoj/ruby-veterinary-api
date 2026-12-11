@@ -1,17 +1,22 @@
 import { Inject, Injectable } from '@nestjs/common';
 import { APP_CONFIG, type AppConfig } from '../../../../config/config.types';
+import { IntegrationEventPublisher } from '../../../../shared/integration/integration-event-publisher';
 import {
   AiAssistantPort,
   type AnswerResult,
 } from '../../../ai-assistant/application/ports/ai-assistant-port';
 import { ChatSessionRepository } from '../../infrastructure/repositories/chat-session.repository';
 import { ChatUsageRepository } from '../../infrastructure/repositories/chat-usage.repository';
+import { ConversationRepository } from '../../infrastructure/repositories/conversation.repository';
 import { MessageRepository } from '../../infrastructure/repositories/message.repository';
 import { ProviderThreadRepository } from '../../infrastructure/repositories/provider-thread.repository';
 import {
   MessagingProviderPort,
   type ProviderThreadRef,
 } from '../ports/messaging-provider-port';
+import { ChatMessageReceived } from '../events/chat-message-received.event';
+import { EmergencyDetected } from '../events/emergency-detected.event';
+import { PrivateDataDetected } from '../events/private-data-detected.event';
 import { ChatRateLimiter } from '../services/rate-limiter.service';
 import { MessageClassifierService } from '../services/message-classifier.service';
 import {
@@ -36,10 +41,12 @@ export class SendChatMessageHandler {
   constructor(
     private readonly messages: MessageRepository,
     private readonly sessions: ChatSessionRepository,
+    private readonly conversations: ConversationRepository,
     private readonly usage: ChatUsageRepository,
     private readonly classifier: MessageClassifierService,
     private readonly limiter: ChatRateLimiter,
     private readonly providerThreads: ProviderThreadRepository,
+    private readonly events: IntegrationEventPublisher,
     @Inject(AiAssistantPort) private readonly ai: AiAssistantPort,
     @Inject(MessagingProviderPort)
     private readonly provider: MessagingProviderPort,
@@ -117,6 +124,21 @@ export class SendChatMessageHandler {
     });
     emit({ seq: userMessage.seq, type: 'done', messageSeq: userMessage.seq });
 
+    await this.events.publish(
+      new ChatMessageReceived(
+        {
+          messageId: userMessage.message.id,
+          conversationId: context.conversationId,
+          sessionId: session.id,
+          direction: 'inbound',
+          senderType: 'visitor',
+          frameType: 'token',
+          conversationSeq: userMessage.message.conversationSeq,
+        },
+        { aggregateType: 'InboxMessage', aggregateId: userMessage.message.id },
+      ),
+    );
+
     // A human has taken over: relay to the provider thread; the bot stays silent.
     if (session.status === 'handoff') {
       await this.sessions.extendHandoff(
@@ -131,6 +153,20 @@ export class SendChatMessageHandler {
 
     const classification = this.classifier.classify(text);
     if (classification === 'emergency') {
+      await this.conversations.markEmergency(context.conversationId);
+      await this.events.publish(
+        new EmergencyDetected(
+          {
+            conversationId: context.conversationId,
+            sessionId: session.id,
+            messageId: userMessage.message.id,
+          },
+          {
+            aggregateType: 'Conversation',
+            aggregateId: context.conversationId,
+          },
+        ),
+      );
       await this.fixedResponse(
         context,
         emergencyResponse(this.config.clinic.phone),
@@ -139,6 +175,19 @@ export class SendChatMessageHandler {
       return;
     }
     if (classification === 'private_data') {
+      await this.events.publish(
+        new PrivateDataDetected(
+          {
+            conversationId: context.conversationId,
+            sessionId: session.id,
+            messageId: userMessage.message.id,
+          },
+          {
+            aggregateType: 'Conversation',
+            aggregateId: context.conversationId,
+          },
+        ),
+      );
       await this.fixedResponse(
         context,
         privateDataResponse(

@@ -15,6 +15,7 @@ import { QueryPrescriptionHandler } from './application/handlers/query-prescript
 import { RejectPrescriptionHandler } from './application/handlers/reject-prescription.handler';
 import { SubmitPrescriptionHoldHandler } from './application/handlers/submit-prescription-hold.handler';
 import { PatientAssociationRepository } from './infrastructure/repositories/patient-association.repository';
+import { PharmacyDashboardRepository } from './infrastructure/repositories/pharmacy-dashboard.repository';
 import { PrescriptionDecisionRepository } from './infrastructure/repositories/prescription-decision.repository';
 import { PrescriptionRequestRepository } from './infrastructure/repositories/prescription-request.repository';
 import { RxAuditRepository } from './infrastructure/repositories/rx-audit.repository';
@@ -43,6 +44,7 @@ export const pharmacyHandlers = [
     PrescriptionDecisionRepository,
     RxAuditRepository,
     PatientAssociationRepository,
+    PharmacyDashboardRepository,
     IdempotencyStore,
   ],
   exports: [PharmacyFacadePort],

@@ -114,28 +114,30 @@ describe('Care path — intake, acceptance, uploads, records (e2e)', () => {
       ).data.appointmentRequestId;
       expect(appointmentId).toMatch(/^apt_/);
 
-      // Alerts: dashboard row queued, email row queued until the outbox proves
-      // transport success through NotificationDelivered.
+      // M10: `form_submission_alerts` is the email ledger only; dashboard alert
+      // state lives in `operations.alerts` and is linked back by `alert_id`.
+      const sourceId = PrefixedId.tryAnyToUuid(appointmentId) ?? '';
       const alerts = await prisma.formSubmissionAlert.findMany({
-        where: {
-          sourceType: 'appointment_request',
-          sourceId: PrefixedId.tryAnyToUuid(appointmentId) ?? '',
-        },
+        where: { sourceType: 'appointment_request', sourceId },
       });
-      expect(alerts).toHaveLength(2);
-      const emailAlert = alerts.find((a) => a.channel === 'email');
-      const dashboardAlert = alerts.find(
-        (a) => a.channel === 'admin_dashboard',
-      );
-      expect(emailAlert?.status).toBe('queued');
-      expect(dashboardAlert?.status).toBe('queued');
+      expect(alerts).toHaveLength(1);
+      const emailAlert = alerts[0];
+      expect(emailAlert.channel).toBe('email');
+      expect(emailAlert.status).toBe('queued');
 
       await drainOutbox();
+      const operationsAlert = await prisma.alert.findFirstOrThrow({
+        where: { sourceType: 'appointment_request', sourceId },
+      });
+      expect(operationsAlert.type).toBe('form_appointment_request');
       await expect(
         prisma.formSubmissionAlert.findUniqueOrThrow({
-          where: { id: emailAlert?.id ?? '' },
+          where: { id: emailAlert.id },
         }),
-      ).resolves.toMatchObject({ status: 'delivered' });
+      ).resolves.toMatchObject({
+        status: 'delivered',
+        alertId: operationsAlert.id,
+      });
 
       // Staff queue + triage transitions.
       const queue = await get('/admin/appointment-requests', staffToken).expect(
@@ -210,7 +212,8 @@ describe('Care path — intake, acceptance, uploads, records (e2e)', () => {
           sourceId: PrefixedId.tryAnyToUuid(intakeId) ?? '',
         },
       });
-      expect(alerts).toHaveLength(2);
+      expect(alerts).toHaveLength(1);
+      expect(alerts[0].channel).toBe('email');
 
       // Status read: Bearer-only and owner-scoped.
       await get(`/clients/intake/${intakeId}/status`).expect(401);

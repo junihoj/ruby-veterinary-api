@@ -15,9 +15,13 @@ export interface ChatSessionState {
 export interface ChatMessageState {
   id: string;
   seq: number;
+  /** Shared conversation stream order (admin inbox). */
+  conversationSeq: number;
   direction: string;
   senderType: string;
   frameType: string;
+  visibility: string;
+  senderUserId: string | null;
   bodyText: string;
   citations: CitationDto[] | null;
   createdAt: Date;
@@ -49,9 +53,10 @@ export interface AppendChatMessageInput {
   conversationId: string;
   direction: 'inbound' | 'outbound';
   senderType: 'visitor' | 'owner' | 'bot' | 'staff' | 'system';
-  frameType: 'token' | 'staff_message' | 'handoff' | 'system';
+  frameType: 'token' | 'staff_message' | 'handoff' | 'system' | 'note';
   bodyText: string;
   clientType?: string | null;
   citations?: CitationDto[] | null;
   requestId?: string | null;
+  visibility?: 'client' | 'internal';
 }

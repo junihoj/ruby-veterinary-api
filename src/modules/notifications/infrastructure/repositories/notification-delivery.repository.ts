@@ -270,6 +270,16 @@ export class NotificationDeliveryRepository {
     };
   }
 
+  /** Dashboard: failed/dead deliveries created since the cutoff. */
+  async countFailuresSince(since: Date): Promise<number> {
+    return this.prisma.notificationDelivery.count({
+      where: {
+        status: { in: ['failed', 'dead'] },
+        createdAt: { gte: since },
+      },
+    });
+  }
+
   async findDueIds(now: Date, limit: number): Promise<string[]> {
     const rows = await this.prisma.notificationDelivery.findMany({
       where: {

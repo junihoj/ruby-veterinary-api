@@ -21,4 +21,5 @@ export abstract class NotificationsFacadePort {
   abstract retryDelivery(
     deliveryId: string,
   ): Promise<NotificationDeliveryDto | null>;
+  abstract countFailuresSince(since: Date): Promise<number>;
 }
