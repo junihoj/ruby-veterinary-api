@@ -1,4 +1,4 @@
-import { toPence } from './money';
+import { toMinor } from './money';
 import { badRequest } from './errors';
 import type { CartComponentRow, CartItemRow } from './dto/commerce.mapper';
 
@@ -26,12 +26,12 @@ export function componentUnitPence(component: CartComponentRow): number {
         candidate.componentVariantId === component.variantId),
   );
   return option?.priceOverride != null
-    ? toPence(option.priceOverride.toString())
-    : toPence(component.variant.price.toString());
+    ? toMinor(option.priceOverride.toString())
+    : toMinor(component.variant.price.toString());
 }
 
 export function lineUnitPence(item: CartItemRow): number {
-  if (item.variant) return toPence(item.variant.price.toString());
+  if (item.variant) return toMinor(item.variant.price.toString());
   if (item.components.length > 0) {
     return item.components.reduce(
       (sum, component) =>

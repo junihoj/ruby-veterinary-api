@@ -5,6 +5,7 @@ import { ClientPatientRecordsModule } from '../client-patient-records/client-pat
 import { PharmacyAuthorisationFacade } from './application/facades/pharmacy-authorisation-facade';
 import { PharmacyFacadePort } from './application/facades/pharmacy-facade-port';
 import { ApprovePrescriptionHandler } from './application/handlers/approve-prescription.handler';
+import { ExpirePrescriptionDecisionsHandler } from './application/handlers/expire-prescription-decisions.handler';
 import {
   GetOrderPrescriptionStatusHandler,
   IsOrderApprovedHandler,
@@ -13,6 +14,7 @@ import { GetPrescriptionRequestHandler } from './application/handlers/get-prescr
 import { ListPrescriptionQueueHandler } from './application/handlers/list-prescription-queue.handler';
 import { QueryPrescriptionHandler } from './application/handlers/query-prescription.handler';
 import { RejectPrescriptionHandler } from './application/handlers/reject-prescription.handler';
+import { RespondToPrescriptionHandler } from './application/handlers/respond-to-prescription.handler';
 import { SubmitPrescriptionHoldHandler } from './application/handlers/submit-prescription-hold.handler';
 import { PatientAssociationRepository } from './infrastructure/repositories/patient-association.repository';
 import { PharmacyDashboardRepository } from './infrastructure/repositories/pharmacy-dashboard.repository';
@@ -29,6 +31,8 @@ export const pharmacyHandlers = [
   ApprovePrescriptionHandler,
   RejectPrescriptionHandler,
   QueryPrescriptionHandler,
+  RespondToPrescriptionHandler,
+  ExpirePrescriptionDecisionsHandler,
   GetOrderPrescriptionStatusHandler,
   IsOrderApprovedHandler,
 ];

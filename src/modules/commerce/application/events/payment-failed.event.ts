@@ -3,6 +3,7 @@ import { IntegrationEvent } from '../../../../shared/integration/integration-eve
 export interface PaymentFailedPayload {
   paymentId: string;
   orderId: string;
+  userId: string;
   failureCode: string;
 }
 

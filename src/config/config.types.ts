@@ -75,15 +75,95 @@ export class EnvVariables {
   @IsString()
   PAYMENT_WEBHOOK_SECRET?: string;
 
-  // M3b — subscription auto-refill tick (ms). 0 disables the in-process
-  // timer; the default runs it every minute in dev/prod. E2E forces 0 via
-  // test/setup-env.ts so auto-orders never race assertions. Kept as a
-  // string like other env-typed values (no implicit conversion at boot).
+  // -------------------------------------------------------------------------
+  // M11 — commerce correctness: configurable money, Paystack, subscriptions
+  // -------------------------------------------------------------------------
+
+  @IsOptional()
+  @Matches(/^[A-Z]{3}$/, {
+    message: 'CLINIC_CURRENCY must be a 3-letter ISO 4217 code.',
+  })
+  CLINIC_CURRENCY: string = 'NGN';
+
+  @IsOptional()
+  @Matches(/^\d+(\.\d{1,4})?$/, {
+    message: 'VAT_RATE_PERCENT must be a non-negative percentage.',
+  })
+  VAT_RATE_PERCENT: string = '7.5';
+
+  // Minor units (kobo for NGN). Applied only to `ship`.
   @IsOptional()
   @Matches(/^\d+$/, {
-    message: 'SUBSCRIPTIONS_TICK_MS must be a non-negative integer.',
+    message: 'SHIPPING_FLAT_AMOUNT must be a non-negative integer.',
   })
-  SUBSCRIPTIONS_TICK_MS: string = '60000';
+  SHIPPING_FLAT_AMOUNT: string = '0';
+
+  @IsOptional()
+  @IsIn(['mock', 'paystack'])
+  PAYMENT_PROVIDER: string = 'mock';
+
+  @IsOptional()
+  @IsString()
+  PAYSTACK_SECRET_KEY?: string;
+
+  @IsOptional()
+  @IsString()
+  PAYSTACK_PUBLIC_KEY?: string;
+
+  @IsOptional()
+  @IsString()
+  PAYSTACK_API_BASE_URL: string = 'https://api.paystack.co';
+
+  @IsOptional()
+  @Matches(/^\d+$/, {
+    message: 'PAYSTACK_TIMEOUT_MS must be a positive integer.',
+  })
+  PAYSTACK_TIMEOUT_MS: string = '15000';
+
+  @IsOptional()
+  @IsString()
+  PAYMENT_CALLBACK_URL: string = 'http://localhost:3001/checkout/return';
+
+  @IsOptional()
+  @Matches(/^\d+$/, {
+    message: 'PAYMENT_WINDOW_HOURS must be a positive integer.',
+  })
+  PAYMENT_WINDOW_HOURS: string = '24';
+
+  @IsOptional()
+  @Matches(/^\d+$/, {
+    message: 'RX_PAYMENT_WINDOW_HOURS must be a positive integer.',
+  })
+  RX_PAYMENT_WINDOW_HOURS: string = '72';
+
+  @IsOptional()
+  @Matches(/^\d+$/, {
+    message: 'RX_DECISION_WINDOW_DAYS must be a positive integer.',
+  })
+  RX_DECISION_WINDOW_DAYS: string = '14';
+
+  @IsOptional()
+  @IsString()
+  SUBSCRIPTIONS_RENEWAL_CRON: string = '*/5 * * * *';
+
+  @IsOptional()
+  @Matches(/^\d+$/, {
+    message: 'SUBSCRIPTIONS_MAX_ATTEMPTS must be a positive integer.',
+  })
+  SUBSCRIPTIONS_MAX_ATTEMPTS: string = '3';
+
+  @IsOptional()
+  @Matches(/^\d+(\s*,\s*\d+)*$/, {
+    message:
+      'SUBSCRIPTIONS_RETRY_DAYS must be a comma-separated list of integers.',
+  })
+  SUBSCRIPTIONS_RETRY_DAYS: string = '1,3,5';
+
+  @IsOptional()
+  @Matches(/^\d+$/, {
+    message: 'CART_ABANDONED_AFTER_HOURS must be a positive integer.',
+  })
+  CART_ABANDONED_AFTER_HOURS: string = '24';
 
   // -------------------------------------------------------------------------
   // M6a — hybrid messaging + RAG AI assistant (ADR-0017)
@@ -554,6 +634,40 @@ export interface OperationsConfig {
   dashboardCacheSeconds: number;
 }
 
+export type PaymentProviderName = 'mock' | 'paystack';
+
+export interface MoneyConfig {
+  currency: string;
+  vatRatePercent: number;
+  shippingFlatAmountMinor: number;
+}
+
+export interface PaystackConfig {
+  secretKey: string;
+  publicKey?: string;
+  apiBaseUrl: string;
+  timeoutMs: number;
+}
+
+export interface PaymentsConfig {
+  provider: PaymentProviderName;
+  callbackUrl: string;
+  windowHours: number;
+  rxPaymentWindowHours: number;
+  rxDecisionWindowDays: number;
+  paystack?: PaystackConfig;
+}
+
+export interface SubscriptionsConfig {
+  renewalCron: string;
+  maxAttempts: number;
+  retryDays: number[];
+}
+
+export interface CommerceConfig {
+  cartAbandonedAfterHours: number;
+}
+
 export interface AppConfig {
   databaseUrl: string;
   nodeEnv: 'development' | 'test' | 'production';
@@ -566,7 +680,6 @@ export interface AppConfig {
   corsOrigins: string[];
   s3?: S3Config;
   paymentWebhookSecret?: string;
-  subscriptionsTickMs: number;
   formAlertEmail: string;
   ai: AiConfig;
   chat: ChatConfig;
@@ -582,6 +695,10 @@ export interface AppConfig {
   auditMaxDiffBytes: number;
   idempotencyRetentionHours: number;
   operations: OperationsConfig;
+  money: MoneyConfig;
+  payments: PaymentsConfig;
+  subscriptions: SubscriptionsConfig;
+  commerce: CommerceConfig;
 }
 
 const DEV_NEWSLETTER_TOKEN_SECRET = 'dev-newsletter-token-secret-change-me';
@@ -713,8 +830,63 @@ function assertEmailConfig(env: EnvVariables): void {
   parseStaffAlertRecipients(env.STAFF_ALERT_RECIPIENTS);
 }
 
+const PAYSTACK_CURRENCIES = new Set(['NGN', 'GHS', 'ZAR', 'KES', 'USD']);
+
+/** M11 money/payment boot checks, including the production refusal rules. */
+function assertCommerceConfig(env: EnvVariables): void {
+  requireAbsoluteUrl('PAYMENT_CALLBACK_URL', env.PAYMENT_CALLBACK_URL);
+  requirePositiveInt('PAYMENT_WINDOW_HOURS', env.PAYMENT_WINDOW_HOURS);
+  requirePositiveInt('RX_PAYMENT_WINDOW_HOURS', env.RX_PAYMENT_WINDOW_HOURS);
+  requirePositiveInt('RX_DECISION_WINDOW_DAYS', env.RX_DECISION_WINDOW_DAYS);
+  requirePositiveInt(
+    'SUBSCRIPTIONS_MAX_ATTEMPTS',
+    env.SUBSCRIPTIONS_MAX_ATTEMPTS,
+    20,
+  );
+  requirePositiveInt(
+    'CART_ABANDONED_AFTER_HOURS',
+    env.CART_ABANDONED_AFTER_HOURS,
+  );
+  requirePositiveInt('PAYSTACK_TIMEOUT_MS', env.PAYSTACK_TIMEOUT_MS);
+
+  const vat = Number(env.VAT_RATE_PERCENT);
+  if (!Number.isFinite(vat) || vat < 0 || vat > 100) {
+    throw new Error('VAT_RATE_PERCENT must be between 0 and 100.');
+  }
+  const retryDays = env.SUBSCRIPTIONS_RETRY_DAYS.split(',').map((value) =>
+    Number(value.trim()),
+  );
+  if (retryDays.some((days) => !Number.isInteger(days) || days <= 0)) {
+    throw new Error('SUBSCRIPTIONS_RETRY_DAYS must list positive integers.');
+  }
+
+  if (env.NODE_ENV === 'production') {
+    if (env.PAYMENT_PROVIDER === 'mock') {
+      throw new Error(
+        'PAYMENT_PROVIDER must not be "mock" in production; configure Paystack.',
+      );
+    }
+    if (env.PAYMENT_PROVIDER === 'paystack') {
+      if (
+        !env.PAYSTACK_SECRET_KEY ||
+        env.PAYSTACK_SECRET_KEY.trim().length === 0
+      ) {
+        throw new Error(
+          'PAYSTACK_SECRET_KEY is required when PAYMENT_PROVIDER=paystack.',
+        );
+      }
+      if (!PAYSTACK_CURRENCIES.has(env.CLINIC_CURRENCY)) {
+        throw new Error(
+          `Paystack cannot settle ${env.CLINIC_CURRENCY}; choose a supported currency.`,
+        );
+      }
+    }
+  }
+}
+
 export function buildAppConfig(env: EnvVariables): AppConfig {
   assertEmailConfig(env);
+  assertCommerceConfig(env);
   const s3 =
     env.S3_ENDPOINT && env.S3_ACCESS_KEY && env.S3_SECRET_KEY
       ? {
@@ -735,6 +907,18 @@ export function buildAppConfig(env: EnvVariables): AppConfig {
           apiBaseUrl:
             env.TELEGRAM_API_BASE_URL?.trim().replace(/\/+$/, '') ||
             'https://api.telegram.org',
+        }
+      : undefined;
+
+  const paystack =
+    env.PAYSTACK_SECRET_KEY && env.PAYSTACK_SECRET_KEY.trim().length > 0
+      ? {
+          secretKey: env.PAYSTACK_SECRET_KEY,
+          ...(env.PAYSTACK_PUBLIC_KEY
+            ? { publicKey: env.PAYSTACK_PUBLIC_KEY }
+            : {}),
+          apiBaseUrl: env.PAYSTACK_API_BASE_URL.replace(/\/+$/, ''),
+          timeoutMs: Number(env.PAYSTACK_TIMEOUT_MS),
         }
       : undefined;
 
@@ -776,7 +960,6 @@ export function buildAppConfig(env: EnvVariables): AppConfig {
     ...(env.PAYMENT_WEBHOOK_SECRET
       ? { paymentWebhookSecret: env.PAYMENT_WEBHOOK_SECRET }
       : {}),
-    subscriptionsTickMs: Number(env.SUBSCRIPTIONS_TICK_MS),
     formAlertEmail: env.FORM_ALERT_EMAIL,
     ai: {
       ...(env.AI_KB_DATABASE_URL
@@ -861,6 +1044,29 @@ export function buildAppConfig(env: EnvVariables): AppConfig {
       pharmacySlaHours: Number(env.PHARMACY_SLA_HOURS),
       lowStockDefaultThreshold: Number(env.LOW_STOCK_DEFAULT_THRESHOLD),
       dashboardCacheSeconds: Number(env.OPS_DASHBOARD_CACHE_SECONDS),
+    },
+    money: {
+      currency: env.CLINIC_CURRENCY,
+      vatRatePercent: Number(env.VAT_RATE_PERCENT),
+      shippingFlatAmountMinor: Number(env.SHIPPING_FLAT_AMOUNT),
+    },
+    payments: {
+      provider: env.PAYMENT_PROVIDER as PaymentProviderName,
+      callbackUrl: env.PAYMENT_CALLBACK_URL,
+      windowHours: Number(env.PAYMENT_WINDOW_HOURS),
+      rxPaymentWindowHours: Number(env.RX_PAYMENT_WINDOW_HOURS),
+      rxDecisionWindowDays: Number(env.RX_DECISION_WINDOW_DAYS),
+      ...(paystack ? { paystack } : {}),
+    },
+    subscriptions: {
+      renewalCron: env.SUBSCRIPTIONS_RENEWAL_CRON,
+      maxAttempts: Number(env.SUBSCRIPTIONS_MAX_ATTEMPTS),
+      retryDays: env.SUBSCRIPTIONS_RETRY_DAYS.split(',').map((value) =>
+        Number(value.trim()),
+      ),
+    },
+    commerce: {
+      cartAbandonedAfterHours: Number(env.CART_ABANDONED_AFTER_HOURS),
     },
   });
 }

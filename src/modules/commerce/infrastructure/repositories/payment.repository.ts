@@ -1,77 +1,191 @@
 import { Injectable } from '@nestjs/common';
+import { Prisma } from '../../../../generated/prisma/client';
 import { PrismaService } from '../../../../prisma/prisma.service';
+
+export interface PaymentRow {
+  id: string;
+  orderId: string;
+  userId: string;
+  gateway: string;
+  gatewayPaymentRef: string;
+  status: string;
+  amount: string;
+  currency: string;
+  authorizationCode: string | null;
+  refundedAmount: string;
+}
+
+export interface CaptureResult {
+  captured: boolean;
+  grantIds: string[];
+  productIds: string[];
+}
 
 /**
  * Payment lifecycle writes (commerce.md payments). All transitions are
- * conditional (`pending → …` only), so a duplicate or late webhook event is
- * a no-op — "duplicate capture events update status, never double-fulfil".
- * Capture/failure/refund span payments + orders + stock, but every table is
- * commerce-schema, and this is its single writer.
- *
- * `confirmCapture` is the *shared* capture path (M3b): the payment webhook
- * and the subscription timer both call it, and it is self-contained — it
- * loads the order's lines itself, settles component/variant stock, issues
- * download grants for downloadable lines, and completes a fully-digital
- * fulfilment.
+ * conditional (`pending → …` only), so duplicate or late webhook events are
+ * no-ops. `confirmCapture` is the shared capture path used by the webhook and
+ * durable subscription renewals.
  */
 @Injectable()
 export class PaymentRepository {
   constructor(private readonly prisma: PrismaService) {}
 
-  /** Ids only: every transition method re-loads what it needs in its own tx. */
   async findByGatewayRef(
     gatewayPaymentRef: string,
-  ): Promise<{ id: string; orderId: string } | null> {
+  ): Promise<PaymentRow | null> {
     if (!gatewayPaymentRef) return null;
-    return this.prisma.payment.findFirst({
+    const row = await this.prisma.payment.findFirst({
       where: { gatewayPaymentRef },
-      select: { id: true, orderId: true },
+      select: {
+        id: true,
+        orderId: true,
+        gateway: true,
+        gatewayPaymentRef: true,
+        status: true,
+        amount: true,
+        currency: true,
+        authorizationCode: true,
+        refundedAmount: true,
+        order: { select: { userId: true } },
+      },
     });
+    return row
+      ? {
+          id: row.id,
+          orderId: row.orderId,
+          userId: row.order.userId,
+          gateway: row.gateway,
+          gatewayPaymentRef: row.gatewayPaymentRef,
+          status: row.status,
+          amount: row.amount.toString(),
+          currency: row.currency,
+          authorizationCode: row.authorizationCode,
+          refundedAmount: row.refundedAmount.toString(),
+        }
+      : null;
   }
 
-  /** The pending payment on a freshly placed order (subscription tick). */
   async findPendingByOrder(orderId: string) {
     return this.prisma.payment.findFirst({
       where: { orderId, status: 'pending' },
+      select: {
+        id: true,
+        amount: true,
+        currency: true,
+        gatewayPaymentRef: true,
+      },
+    });
+  }
+
+  async findById(paymentId: string) {
+    const row = await this.prisma.payment.findUnique({
+      where: { id: paymentId },
+      include: { order: { select: { id: true, userId: true } } },
+    });
+    return row ? { ...row, amount: row.amount.toString() } : null;
+  }
+
+  async listByOrder(orderId: string) {
+    return this.prisma.payment.findMany({
+      where: { orderId },
+      orderBy: [{ createdAt: 'desc' }, { id: 'desc' }],
+    });
+  }
+
+  /** M11: creates the pending row for an issued hosted-checkout session. */
+  async createPendingWithSession(input: {
+    orderId: string;
+    gateway: string;
+    gatewayPaymentRef: string;
+    amount: string;
+    currency: string;
+    checkoutUrl: string;
+    idempotencyKey?: string | null;
+  }): Promise<string> {
+    const row = await this.prisma.payment.create({
+      data: {
+        orderId: input.orderId,
+        gateway: input.gateway,
+        gatewayPaymentRef: input.gatewayPaymentRef,
+        status: 'pending',
+        amount: input.amount,
+        currency: input.currency,
+        checkoutUrl: input.checkoutUrl,
+        ...(input.idempotencyKey
+          ? { idempotencyKey: input.idempotencyKey }
+          : {}),
+      },
       select: { id: true },
+    });
+    return row.id;
+  }
+
+  async findCapturedByOrder(orderId: string) {
+    return this.prisma.payment.findFirst({
+      where: { orderId, status: { in: ['captured', 'partially_refunded'] } },
+      select: {
+        id: true,
+        amount: true,
+        currency: true,
+        refundedAmount: true,
+        gatewayPaymentRef: true,
+        status: true,
+        authorizationCode: true,
+        gateway: true,
+      },
+    });
+  }
+
+  async setCheckoutUrl(paymentId: string, checkoutUrl: string): Promise<void> {
+    await this.prisma.payment.updateMany({
+      where: { id: paymentId },
+      data: { checkoutUrl },
     });
   }
 
   /**
-   * payment_intent.succeeded (and subscription auto-orders): pending →
-   * captured, reserved stock settles (quantity decremented, reservation
-   * released) per variant or composite component, one download grant per
-   * paid downloadable line (skipDuplicates on `uq_product_download_grants`
-   * makes re-issued captures no-ops), and a digital fulfilment completes
-   * immediately.
-   *
-   * Order flip: `pending_payment → paid` always; an `awaiting_prescription`
-   * order only flips when `releaseHeld` is set — the handler asks the
-   * pharmacy facade whether every request is approved (Flow 4 invariant: no
-   * code path moves an Rx order to paid without the pharmacy's release).
-   *
-   * Returns false when the payment was not pending (already processed).
+   * `payment_succeeded`: pending → captured, reserved stock settles, one
+   * download grant per paid downloadable line, a digital fulfilment completes
+   * immediately, and the order (pending_payment | awaiting_payment) becomes
+   * paid. Returns false when the payment was not pending (already processed).
    */
   async confirmCapture(
     paymentId: string,
     orderId: string,
-    options?: { releaseHeld?: boolean },
-  ): Promise<boolean> {
+    options: {
+      providerEventId?: string | null;
+      authorizationCode?: string | null;
+    } = {},
+  ): Promise<CaptureResult> {
     return this.prisma.$transaction(async (tx) => {
       const claimed = await tx.payment.updateMany({
         where: { id: paymentId, status: 'pending' },
-        data: { status: 'captured', capturedAt: new Date() },
+        data: {
+          status: 'captured',
+          capturedAt: new Date(),
+          ...(options.providerEventId
+            ? { providerEventId: options.providerEventId }
+            : {}),
+          ...(options.authorizationCode
+            ? { authorizationCode: options.authorizationCode }
+            : {}),
+        },
       });
-      if (claimed.count === 0) return false;
+      if (claimed.count === 0) {
+        return { captured: false, grantIds: [], productIds: [] };
+      }
 
       await tx.order.updateMany({
         where: {
           id: orderId,
-          status: options?.releaseHeld
-            ? { in: ['pending_payment', 'awaiting_prescription'] }
-            : 'pending_payment',
+          status: { in: ['pending_payment', 'awaiting_payment'] },
         },
-        data: { status: 'paid' },
+        data: {
+          status: 'paid',
+          paidAt: new Date(),
+          reservationExpiresAt: null,
+        },
       });
 
       const items = await tx.orderItem.findMany({
@@ -83,8 +197,7 @@ export class PaymentRepository {
       });
 
       // Settle stock exactly where it was reserved: component variants for
-      // composite lines (the fixed-price parent carrier holds no stock),
-      // the line variant otherwise.
+      // composite lines, the line variant otherwise.
       for (const item of items) {
         if (item.components.length > 0) {
           for (const component of item.components) {
@@ -106,148 +219,171 @@ export class PaymentRepository {
         }
       }
 
-      // Download grants: one per paid line whose product is downloadable.
-      const grantRows = items
-        .filter((item) => item.product.isDownloadable)
-        .map((item) => ({ orderItemId: item.id, productId: item.productId }));
-      if (grantRows.length > 0) {
+      const grantItems = items.filter((item) => item.product.isDownloadable);
+      if (grantItems.length > 0) {
         await tx.productDownloadGrant.createMany({
-          data: grantRows,
+          data: grantItems.map((item) => ({
+            orderItemId: item.id,
+            productId: item.productId,
+          })),
           skipDuplicates: true,
         });
       }
+      const grants = grantItems.length
+        ? await tx.productDownloadGrant.findMany({
+            where: { orderItem: { orderId } },
+            select: { id: true, productId: true },
+          })
+        : [];
 
-      // A `digital` fulfilment is only ever created for a cart whose every
-      // line is virtual/downloadable (derived flags, checked at checkout),
-      // so completing by method is equivalent to re-deriving the lines here —
-      // and stays correct for composite digital carts.
-      await tx.fulfilment.updateMany({
-        where: { orderId, method: 'digital', status: 'pending' },
-        data: { status: 'delivered', completedAt: new Date() },
+      // Digital fulfilment completes automatically at capture and records the
+      // same transition history as a staff action (M11).
+      const digital = await tx.fulfilment.findFirst({
+        where: { orderId, method: 'digital' },
       });
+      if (digital && digital.status !== 'delivered') {
+        await tx.fulfilment.update({
+          where: { id: digital.id },
+          data: { status: 'delivered', completedAt: new Date() },
+        });
+        await tx.fulfilmentEvent.create({
+          data: {
+            fulfilmentId: digital.id,
+            orderId,
+            fromStatus: digital.status,
+            toStatus: 'delivered',
+            metadata: { automatic: true, reason: 'payment_captured' },
+          },
+        });
+        await tx.order.updateMany({
+          where: { id: orderId, status: 'paid' },
+          data: { status: 'fulfilled' },
+        });
+      }
 
-      return true;
+      return {
+        captured: true,
+        grantIds: grants.map((grant) => grant.id),
+        productIds: grants.map((grant) => grant.productId),
+      };
     });
   }
 
   /**
-   * payment_intent.payment_failed: pending → failed, order cancelled, the
-   * reservation is released honestly (a cancelled order must not hold stock)
-   * for both plain variants and composite components.
+   * `payment_failed`: pending → failed, order cancelled, reservation released
+   * honestly for both plain variants and composite components.
    */
   async failPending(
     paymentId: string,
     orderId: string,
     failureCode: string,
+    failureReason: string | null = null,
   ): Promise<boolean> {
     return this.prisma.$transaction(async (tx) => {
       const claimed = await tx.payment.updateMany({
         where: { id: paymentId, status: 'pending' },
-        data: { status: 'failed', failureCode },
+        data: {
+          status: 'failed',
+          failureCode,
+          ...(failureReason ? { failureReason } : {}),
+        },
       });
       if (claimed.count === 0) return false;
 
-      await tx.order.updateMany({
-        where: { id: orderId, status: 'pending_payment' },
-        data: { status: 'cancelled' },
-      });
-
-      // Release exactly what was reserved (components OR the line variant).
-      const items = await tx.orderItem.findMany({
-        where: { orderId },
-        select: {
-          variantId: true,
-          quantity: true,
-          components: { select: { variantId: true, quantity: true } },
+      const order = await tx.order.updateMany({
+        where: {
+          id: orderId,
+          status: { in: ['pending_payment', 'awaiting_payment'] },
+        },
+        data: {
+          status: 'cancelled',
+          cancelledAt: new Date(),
+          cancelReason: failureCode,
+          reservationExpiresAt: null,
         },
       });
-      for (const item of items) {
-        if (item.components.length > 0) {
-          for (const component of item.components) {
-            const units = component.quantity * item.quantity;
-            await tx.$executeRaw`
-              UPDATE commerce.product_variants
-                 SET stock_reserved = GREATEST(stock_reserved - ${units}, 0)
-               WHERE id = ${component.variantId}::uuid
-                 AND stock_reserved >= ${units}`;
-          }
-        } else if (item.variantId) {
-          await tx.$executeRaw`
-            UPDATE commerce.product_variants
-               SET stock_reserved = GREATEST(stock_reserved - ${item.quantity}, 0)
-             WHERE id = ${item.variantId}::uuid
-               AND stock_reserved >= ${item.quantity}`;
-        }
+      if (order.count > 0) {
+        await this.releaseReservations(tx, orderId);
       }
       return true;
     });
   }
 
   /**
-   * M5 pharmacy rejection (and the checkout hold-compensation path): an
-   * `awaiting_prescription` order is claimed to `cancelled`, its reserved
-   * stock released (exactly what was held — components or line variant),
-   * and its payments ride along: a pending intent fails with `failureCode`,
-   * captured money is refunded. Returns false when the order was no longer
-   * held (already paid, cancelled, or processed — idempotent consumers).
+   * Cancels a held or awaiting-payment order and releases its reservation.
+   * Does not call the provider; when a captured payment exists the caller must
+   * route it through the refund ledger. Returns the captured payment id (if
+   * any) so the caller can refund.
    */
-  async cancelHeldOrder(
+  async cancelOrder(
     orderId: string,
-    failureCode: string,
-  ): Promise<boolean> {
+    reason: string,
+    statuses: string[] = [
+      'pending_payment',
+      'awaiting_prescription',
+      'awaiting_payment',
+    ],
+    restock = false,
+  ): Promise<{ cancelled: boolean; capturedPaymentId: string | null }> {
     return this.prisma.$transaction(async (tx) => {
-      const claimed = await tx.order.updateMany({
-        where: { id: orderId, status: 'awaiting_prescription' },
-        data: { status: 'cancelled' },
+      const captured = await tx.payment.findFirst({
+        where: { orderId, status: { in: ['captured', 'partially_refunded'] } },
+        select: { id: true },
       });
-      if (claimed.count === 0) return false;
-
-      const items = await tx.orderItem.findMany({
-        where: { orderId },
-        select: {
-          variantId: true,
-          quantity: true,
-          components: { select: { variantId: true, quantity: true } },
+      const claimed = await tx.order.updateMany({
+        where: { id: orderId, status: { in: statuses } },
+        data: {
+          status: 'cancelled',
+          cancelledAt: new Date(),
+          cancelReason: reason,
+          reservationExpiresAt: null,
         },
       });
-      for (const item of items) {
-        if (item.components.length > 0) {
-          for (const component of item.components) {
-            const units = component.quantity * item.quantity;
-            await tx.$executeRaw`
-              UPDATE commerce.product_variants
-                 SET stock_reserved = GREATEST(stock_reserved - ${units}, 0)
-               WHERE id = ${component.variantId}::uuid
-                 AND stock_reserved >= ${units}`;
-          }
-        } else if (item.variantId) {
-          await tx.$executeRaw`
-            UPDATE commerce.product_variants
-               SET stock_reserved = GREATEST(stock_reserved - ${item.quantity}, 0)
-             WHERE id = ${item.variantId}::uuid
-               AND stock_reserved >= ${item.quantity}`;
-        }
+      if (claimed.count === 0)
+        return { cancelled: false, capturedPaymentId: null };
+
+      if (captured) {
+        // Capture already settled stock; a refund/restock decision is handled
+        // by the refund ledger. Never double-release here.
+        await tx.fulfilment.updateMany({
+          where: {
+            orderId,
+            status: { notIn: ['delivered', 'picked_up', 'cancelled'] },
+          },
+          data: {
+            status: 'cancelled',
+            cancelledAt: new Date(),
+            cancelReason: reason,
+          },
+        });
+        return { cancelled: true, capturedPaymentId: captured.id };
       }
 
       await tx.payment.updateMany({
         where: { orderId, status: 'pending' },
-        data: { status: 'failed', failureCode },
+        data: { status: 'failed', failureCode: reason },
       });
-      await tx.payment.updateMany({
-        where: { orderId, status: 'captured' },
-        data: { status: 'refunded' },
-      });
-      return true;
+      // Restocking is only relevant when the goods left the clinic. Before
+      // capture the stock is *reserved*, so cancellation always releases it.
+      void restock;
+      await this.releaseReservations(tx, orderId);
+      return { cancelled: true, capturedPaymentId: null };
     });
   }
 
-  /**
-   * PrescriptionApproved consumer (Flow 4): an `awaiting_prescription`
-   * order with captured money flips to `paid` — stock settled at capture.
-   * When the money is not in yet this is a no-op: the webhook's capture
-   * gate (`confirmCapture` `releaseHeld`) performs the flip once the
-   * pharmacy confirms approval, so both orderings converge here.
-   */
+  /** Claims `awaiting_prescription → awaiting_payment` (idempotent). */
+  async markAwaitingPayment(
+    orderId: string,
+    reservationExpiresAt: Date,
+  ): Promise<boolean> {
+    const claimed = await this.prisma.order.updateMany({
+      where: { id: orderId, status: 'awaiting_prescription' },
+      data: { status: 'awaiting_payment', reservationExpiresAt },
+    });
+    return claimed.count > 0;
+  }
+
+  /** An order that was captured before approval (legacy) flips straight to paid. */
   async releaseCapturedHeldOrder(orderId: string): Promise<boolean> {
     return this.prisma.$transaction(async (tx) => {
       const captured = await tx.payment.findFirst({
@@ -257,33 +393,100 @@ export class PaymentRepository {
       if (!captured) return false;
       const claimed = await tx.order.updateMany({
         where: { id: orderId, status: 'awaiting_prescription' },
-        data: { status: 'paid' },
+        data: { status: 'paid', paidAt: new Date() },
       });
       return claimed.count > 0;
     });
   }
 
-  /**
-   * charge.refunded: captured → refunded, order → refunded. No automatic
-   * restock in M3a/M3b (returns handling is an operational decision,
-   * Phase 5+).
-   */
-  async refundCaptured(paymentId: string, orderId: string): Promise<boolean> {
-    return this.prisma.$transaction(async (tx) => {
-      const claimed = await tx.payment.updateMany({
-        where: { id: paymentId, status: 'captured' },
-        data: { status: 'refunded' },
-      });
-      if (claimed.count === 0) return false;
-
-      await tx.order.updateMany({
-        where: {
-          id: orderId,
-          status: { in: ['paid', 'fulfilling', 'fulfilled'] },
-        },
-        data: { status: 'refunded' },
-      });
-      return true;
+  /** Records the provider authorization captured from a successful payment. */
+  async recordAuthorization(
+    paymentId: string,
+    authorizationCode: string,
+  ): Promise<void> {
+    await this.prisma.payment.updateMany({
+      where: { id: paymentId },
+      data: { authorizationCode },
     });
+  }
+
+  /** Orders whose payment/reservation window has elapsed (M11 expiry scan). */
+  async listExpiredOrders(now: Date, limit = 100) {
+    return this.prisma.order.findMany({
+      where: {
+        status: { in: ['pending_payment', 'awaiting_payment'] },
+        reservationExpiresAt: { lte: now },
+      },
+      select: {
+        id: true,
+        userId: true,
+        hasRxLines: true,
+        status: true,
+      },
+      orderBy: { reservationExpiresAt: 'asc' },
+      take: limit,
+    });
+  }
+
+  /** Order payment session retry scan: awaiting payment with no pending row. */
+  async listAwaitingPaymentWithoutSession(limit = 50) {
+    return this.prisma.order.findMany({
+      where: {
+        status: 'awaiting_payment',
+        payments: { none: { status: 'pending' } },
+      },
+      select: { id: true, userId: true },
+      orderBy: { updatedAt: 'asc' },
+      take: limit,
+    });
+  }
+
+  /** Stale pending payments for provider reconciliation (M11 hourly job). */
+  async listPendingForReconciliation(olderThan: Date, limit = 100) {
+    return this.prisma.payment.findMany({
+      where: { status: 'pending', createdAt: { lte: olderThan } },
+      select: {
+        id: true,
+        orderId: true,
+        gateway: true,
+        gatewayPaymentRef: true,
+        amount: true,
+        currency: true,
+      },
+      orderBy: { createdAt: 'asc' },
+      take: limit,
+    });
+  }
+
+  private async releaseReservations(
+    tx: Prisma.TransactionClient,
+    orderId: string,
+  ): Promise<void> {
+    const items = await tx.orderItem.findMany({
+      where: { orderId },
+      select: {
+        variantId: true,
+        quantity: true,
+        components: { select: { variantId: true, quantity: true } },
+      },
+    });
+    for (const item of items) {
+      if (item.components.length > 0) {
+        for (const component of item.components) {
+          const units = component.quantity * item.quantity;
+          await tx.$executeRaw`
+            UPDATE commerce.product_variants
+               SET stock_reserved = GREATEST(stock_reserved - ${units}, 0)
+             WHERE id = ${component.variantId}::uuid
+               AND stock_reserved >= ${units}`;
+        }
+      } else if (item.variantId) {
+        await tx.$executeRaw`
+          UPDATE commerce.product_variants
+             SET stock_reserved = GREATEST(stock_reserved - ${item.quantity}, 0)
+           WHERE id = ${item.variantId}::uuid
+             AND stock_reserved >= ${item.quantity}`;
+      }
+    }
   }
 }

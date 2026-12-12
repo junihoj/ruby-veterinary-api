@@ -2,6 +2,7 @@ import { IntegrationEvent } from '../../../../shared/integration/integration-eve
 
 export interface SubscriptionRenewalFailedPayload {
   subscriptionId: string;
+  userId: string;
   /** Due period (ISO timestamp of the claimed `next_order_at`). */
   period: string;
   reason: string;

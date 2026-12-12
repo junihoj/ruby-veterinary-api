@@ -35,6 +35,13 @@ import {
  * Run with: pnpm db:seed
  */
 
+/**
+ * M11 catalogue currency. Amounts stay placeholder values until the owner
+ * supplies the NGN price list (release gate); the currency must match
+ * `CLINIC_CURRENCY` so dev/e2e exercise the NGN money path.
+ */
+const PRODUCT_CURRENCY = process.env.CLINIC_CURRENCY ?? 'NGN';
+
 const ROLE_SEED = [
   { code: 'client', name: 'Client' },
   { code: 'receptionist', name: 'Receptionist' },
@@ -988,6 +995,7 @@ async function main(): Promise<void> {
           update: {
             name: v.name,
             price: v.price,
+            currency: PRODUCT_CURRENCY,
             stockQuantity: v.stock,
             stockReserved: 0,
             isDefault: v.isDefault ?? false,
@@ -999,7 +1007,7 @@ async function main(): Promise<void> {
             name: v.name,
             sku: v.sku,
             price: v.price,
-            currency: 'GBP',
+            currency: PRODUCT_CURRENCY,
             stockQuantity: v.stock,
             isDefault: v.isDefault ?? false,
             weightGrams: v.weightGrams ?? null,

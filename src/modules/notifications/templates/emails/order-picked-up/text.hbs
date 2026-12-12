@@ -1,0 +1,26 @@
+{{headline}}
+
+Hi {{recipientName}},
+
+{{intro}}
+{{#if reference}}
+Reference: {{reference}}
+{{/if}}
+
+{{#each details}}{{label}}: {{value}}
+{{/each}}
+{{#if actionUrl}}
+{{actionLabel}}: {{actionUrl}}
+{{/if}}
+{{#if note}}
+{{note}}
+{{/if}}
+
+{{closing}}
+
+{{clinic.name}}
+{{clinic.address}}
+{{clinic.phone}}
+{{#if clinic.email}}{{clinic.email}}
+{{/if}}{{#if unsubscribeUrl}}Unsubscribe: {{unsubscribeUrl}}
+{{/if}}

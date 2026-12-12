@@ -1,4 +1,4 @@
-import { badRequest, prescriptionPending } from './errors';
+import { badRequest, currencyMismatch, prescriptionPending } from './errors';
 import type { CartItemRow } from './dto/commerce.mapper';
 import type { FulfilmentMethod } from './money';
 
@@ -33,6 +33,28 @@ export function assertCartLinesEligible(
     if (physical) {
       throw badRequest(
         'Digital fulfilment is available only when every item in the cart is virtual or downloadable.',
+      );
+    }
+  }
+}
+
+/**
+ * M11 currency guard: quote and checkout price in the clinic currency only.
+ * Every selected variant (plain line or composite component) must match it;
+ * a mismatch is 422 CURRENCY_MISMATCH naming the offending line.
+ */
+export function assertCartCurrency(
+  items: CartItemRow[],
+  clinicCurrency: string,
+): void {
+  for (const item of items) {
+    const currencies = [
+      item.variant?.currency,
+      ...item.components.map((component) => component.variant.currency),
+    ].filter((currency): currency is string => Boolean(currency));
+    if (currencies.some((currency) => currency !== clinicCurrency)) {
+      throw currencyMismatch(
+        `This item is priced in another currency and cannot be ordered in ${clinicCurrency}.`,
       );
     }
   }

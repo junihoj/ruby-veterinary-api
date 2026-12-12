@@ -1,20 +1,24 @@
 import { Module } from '@nestjs/common';
 import { CqrsModule } from '@nestjs/cqrs';
+import { APP_CONFIG, type AppConfig } from '../../config/config.types';
 import { IdempotencyStore } from '../../shared/idempotency/idempotency.store';
 import { StorageModule } from '../../shared/storage/storage.module';
 import { ClinicContentModule } from '../clinic-content/clinic-content.module';
 import { ClientPatientRecordsModule } from '../client-patient-records/client-patient-records.module';
+import { IdentityModule } from '../identity/identity.module';
 import { PharmacyAuthorisationModule } from '../pharmacy-authorisation/pharmacy-authorisation.module';
 import { AdminCreateProductHandler } from './application/handlers/admin-create-product.handler';
 import { AdminUpdateProductHandler } from './application/handlers/admin-update-product.handler';
 import { AdminCreateDownloadFileHandler } from './application/handlers/admin-create-download-file.handler';
 import { AddCartItemHandler } from './application/handlers/add-cart-item.handler';
+import { CancelAdminOrderHandler } from './application/handlers/cancel-admin-order.handler';
 import { CancelSubscriptionHandler } from './application/handlers/cancel-subscription.handler';
 import { CheckoutHandler } from './application/handlers/checkout.handler';
 import { CheckoutQuoteHandler } from './application/handlers/checkout-quote.handler';
 import { ClearCartHandler } from './application/handlers/clear-cart.handler';
 import { CreateSubscriptionHandler } from './application/handlers/create-subscription.handler';
 import { EnsureCartHandler } from './application/handlers/ensure-cart.handler';
+import { GetAdminOrderHandler } from './application/handlers/get-admin-order.handler';
 import { GetCartHandler } from './application/handlers/get-cart.handler';
 import { GetOrderHandler } from './application/handlers/get-order.handler';
 import { GetProductHandler } from './application/handlers/get-product.handler';
@@ -22,25 +26,40 @@ import { HandlePaymentWebhookHandler } from './application/handlers/handle-payme
 import { HandlePrescriptionRejectedHandler } from './application/handlers/handle-prescription-rejected.handler';
 import { ReleaseRxOrderHandler } from './application/handlers/release-rx-order.handler';
 import { IssueDownloadUrlHandler } from './application/handlers/issue-download-url.handler';
+import { ListAdminOrdersHandler } from './application/handlers/list-admin-orders.handler';
+import { ListFulfilmentsHandler } from './application/handlers/list-fulfilments.handler';
 import { ListOrderDownloadsHandler } from './application/handlers/list-order-downloads.handler';
 import { ListOrdersHandler } from './application/handlers/list-orders.handler';
 import { ListProductsHandler } from './application/handlers/list-products.handler';
 import { ListSubscriptionsHandler } from './application/handlers/list-subscriptions.handler';
+import { RefundAdminOrderHandler } from './application/handlers/refund-admin-order.handler';
 import { RemoveCartItemHandler } from './application/handlers/remove-cart-item.handler';
+import { TransitionFulfilmentHandler } from './application/handlers/transition-fulfilment.handler';
 import { UpdateCartItemHandler } from './application/handlers/update-cart-item.handler';
 import { UpdateSubscriptionHandler } from './application/handlers/update-subscription.handler';
+import { OrderPaymentExpiryJob } from './application/jobs/order-payment-expiry.job';
+import { PaymentReconciliationJob } from './application/jobs/payment-reconciliation.job';
+import { RxDecisionExpiryJob } from './application/jobs/rx-decision-expiry.job';
+import { SubscriptionRenewalJob } from './application/jobs/subscription-renewal.job';
 import { CommerceFacade } from './application/facades/commerce-facade';
 import { CommerceFacadePort } from './application/facades/commerce-facade-port';
+import { CancelOrderService } from './application/services/cancel-order.service';
+import { PaymentSessionService } from './application/services/payment-session.service';
+import { RefundService } from './application/services/refund.service';
 import { CartRepository } from './infrastructure/repositories/cart.repository';
+import { CommerceDashboardRepository } from './infrastructure/repositories/commerce-dashboard.repository';
 import { DownloadRepository } from './infrastructure/repositories/download.repository';
+import { FulfilmentRepository } from './infrastructure/repositories/fulfilment.repository';
 import { OrderRepository } from './infrastructure/repositories/order.repository';
+import { PaymentRefundRepository } from './infrastructure/repositories/payment-refund.repository';
 import { PaymentRepository } from './infrastructure/repositories/payment.repository';
 import { ProductRepository } from './infrastructure/repositories/product.repository';
 import { SubscriptionRepository } from './infrastructure/repositories/subscription.repository';
-import { CommerceDashboardRepository } from './infrastructure/repositories/commerce-dashboard.repository';
 import { MockPaymentGateway } from './infrastructure/payment/mock-payment.gateway';
 import { PaymentGatewayPort } from './infrastructure/payment/payment-gateway.port';
-import { SubscriptionTickService } from './infrastructure/subscription-tick.service';
+import { PaystackGateway } from './infrastructure/payment/paystack.gateway';
+import { AdminFulfilmentsController } from './presentation/admin-fulfilments.controller';
+import { AdminOrdersController } from './presentation/admin-orders.controller';
 import { AdminProductsController } from './presentation/admin-products.controller';
 import { CartController } from './presentation/cart.controller';
 import { CatalogController } from './presentation/catalog.controller';
@@ -51,18 +70,12 @@ import { PaymentsWebhookController } from './presentation/payments-webhook.contr
 import { SubscriptionsController } from './presentation/subscriptions.controller';
 
 /**
- * Commerce bounded context (schema: commerce) — M3a money path + M3b
- * composite & digital: catalog reads + admin CRUD (incl. download-file
- * uploads), cart/quote/checkout with per-variant and per-component stock
- * reservation, mock payment gateway + signed webhook capture, orders,
- * order downloads with signed URLs, subscriptions with an in-process
- * refill timer (commerce.yaml + webhooks.yaml). M5 wires the Rx flow:
- * checkout places the pharmacy hold through the PharmacyFacadePort
- * (compensating revert when it cannot stand), the capture gate releases
- * held orders only on pharmacy approval, and the PrescriptionApproved /
- * PrescriptionRejected consumers converge both payment/approval orderings
- * (Flow 4) — hence the PharmacyAuthorisationModule import. Add-to-cart
- * pet-claim checks consume the ClientRecordsFacadePort.
+ * Commerce bounded context (schema: commerce) — M3a money path, M3b composite
+ * & digital, M5 Rx hold, and M11 commerce correctness: approve-then-pay hosted
+ * checkout (Paystack/NGN or the deterministic mock), refund/cancellation
+ * ledgers, durable subscription renewals on pg-boss, physical fulfilment with
+ * an append-only transition history, and staff order APIs. The PaymentGateway
+ * port swaps adapters behind config; card data never enters this process.
  */
 @Module({
   imports: [
@@ -71,6 +84,7 @@ import { SubscriptionsController } from './presentation/subscriptions.controller
     StorageModule,
     ClientPatientRecordsModule,
     PharmacyAuthorisationModule,
+    IdentityModule,
   ],
   controllers: [
     CatalogController,
@@ -80,6 +94,8 @@ import { SubscriptionsController } from './presentation/subscriptions.controller
     DownloadsController,
     SubscriptionsController,
     AdminProductsController,
+    AdminOrdersController,
+    AdminFulfilmentsController,
     PaymentsWebhookController,
   ],
   providers: [
@@ -89,14 +105,33 @@ import { SubscriptionsController } from './presentation/subscriptions.controller
     CartRepository,
     OrderRepository,
     PaymentRepository,
+    PaymentRefundRepository,
+    FulfilmentRepository,
     DownloadRepository,
     SubscriptionRepository,
     CommerceDashboardRepository,
-    SubscriptionTickService,
+    RefundService,
+    CancelOrderService,
+    PaymentSessionService,
+    SubscriptionRenewalJob,
+    RxDecisionExpiryJob,
+    OrderPaymentExpiryJob,
+    PaymentReconciliationJob,
     IdempotencyStore,
-    // Deterministic mock gateway; the real adapter swaps in behind the same
-    // port (ADR-0007 — references only, never card data).
-    { provide: PaymentGatewayPort, useClass: MockPaymentGateway },
+    // Config-selected provider (ADR-0007/0019). Mock is refused in
+    // production by config validation; Paystack requires NGN + secret key.
+    {
+      provide: PaymentGatewayPort,
+      inject: [APP_CONFIG, MockPaymentGateway, PaystackGateway],
+      useFactory: (
+        config: AppConfig,
+        mock: MockPaymentGateway,
+        paystack: PaystackGateway,
+      ): PaymentGatewayPort =>
+        config.payments.provider === 'paystack' ? paystack : mock,
+    },
+    MockPaymentGateway,
+    PaystackGateway,
     ListProductsHandler,
     GetProductHandler,
     GetCartHandler,
@@ -119,7 +154,13 @@ import { SubscriptionsController } from './presentation/subscriptions.controller
     AdminUpdateProductHandler,
     AdminCreateDownloadFileHandler,
     HandlePaymentWebhookHandler,
-    // M5 Rx flow: the first integration-event consumers in the codebase.
+    ListAdminOrdersHandler,
+    GetAdminOrderHandler,
+    CancelAdminOrderHandler,
+    RefundAdminOrderHandler,
+    ListFulfilmentsHandler,
+    TransitionFulfilmentHandler,
+    // M5/M11 Rx flow: approve-then-pay and rejection convergence.
     ReleaseRxOrderHandler,
     HandlePrescriptionRejectedHandler,
   ],

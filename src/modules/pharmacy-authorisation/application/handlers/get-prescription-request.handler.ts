@@ -6,6 +6,7 @@ import { GetPetQuery } from '../../../client-patient-records/application/queries
 import { GetPrescriptionRequestQuery } from '../queries/get-prescription-request.query';
 import {
   toPrescriptionDecisionDto,
+  toPrescriptionOwnerResponseDto,
   toPrescriptionRequestDto,
 } from '../dto/pharmacy.mapper';
 import { PrescriptionRequestDetailDto } from '../dto/pharmacy.responses.dto';
@@ -83,6 +84,7 @@ export class GetPrescriptionRequestHandler implements IQueryHandler<GetPrescript
     }
 
     const base = toPrescriptionRequestDto(row);
+    const responseRows = await this.requests.listOwnerResponses(uuid);
     return {
       ...base,
       pet: { id: base.petId, name: petName },
@@ -90,6 +92,11 @@ export class GetPrescriptionRequestHandler implements IQueryHandler<GetPrescript
         ? { client: { id: clientId, displayName: clientName } }
         : {}),
       decisions: decisionRows.map(toPrescriptionDecisionDto),
+      responses: responseRows.map(toPrescriptionOwnerResponseDto),
+      latestResponseAt:
+        responseRows.length > 0
+          ? responseRows[responseRows.length - 1].createdAt.toISOString()
+          : null,
     };
   }
 }

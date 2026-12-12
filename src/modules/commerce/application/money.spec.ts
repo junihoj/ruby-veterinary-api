@@ -1,75 +1,90 @@
-import {
-  computeTotals,
-  fromPence,
-  SHIPPING_FLAT_PENCE,
-  toPence,
-} from './money';
+import { computeTotals, fromMinor, type MoneyPolicy, toMinor } from './money';
+
+const NGN: MoneyPolicy = {
+  currency: 'NGN',
+  vatRatePercent: 7.5,
+  shippingFlatAmountMinor: 0,
+};
+
+const NGN_WITH_SHIPPING: MoneyPolicy = {
+  ...NGN,
+  shippingFlatAmountMinor: 150000, // ₦1,500.00
+};
 
 describe('commerce/money (deterministic totals)', () => {
-  describe('toPence', () => {
+  describe('toMinor', () => {
     it('parses canonical decimals exactly', () => {
-      expect(toPence('45.00')).toBe(4500);
-      expect(toPence('0.05')).toBe(5);
-      expect(toPence('12.3')).toBe(1230);
-      expect(toPence('999')).toBe(99900);
+      expect(toMinor('45.00')).toBe(4500);
+      expect(toMinor('0.05')).toBe(5);
+      expect(toMinor('12.3')).toBe(1230);
+      expect(toMinor('999')).toBe(99900);
     });
 
     it('rejects malformed amounts', () => {
-      expect(() => toPence('12.345')).toThrow('Invalid money amount');
-      expect(() => toPence('-1.00')).toThrow('Invalid money amount');
-      expect(() => toPence('abc')).toThrow('Invalid money amount');
+      expect(() => toMinor('12.345')).toThrow('Invalid money amount');
+      expect(() => toMinor('-1.00')).toThrow('Invalid money amount');
+      expect(() => toMinor('abc')).toThrow('Invalid money amount');
     });
   });
 
-  describe('fromPence', () => {
-    it('formats pence as two-decimal strings', () => {
-      expect(fromPence(4500)).toBe('45.00');
-      expect(fromPence(5)).toBe('0.05');
-      expect(fromPence(0)).toBe('0.00');
+  describe('fromMinor', () => {
+    it('formats minor units as two-decimal strings', () => {
+      expect(fromMinor(4500)).toBe('45.00');
+      expect(fromMinor(5)).toBe('0.05');
+      expect(fromMinor(0)).toBe('0.00');
     });
   });
 
   describe('computeTotals', () => {
-    it('adds 20% VAT on top of the subtotal', () => {
-      const totals = computeTotals([1000], 'pickup'); // £10.00
+    it('applies the configured VAT rate and currency', () => {
+      const totals = computeTotals([1000], 'pickup', NGN); // ₦10.00
       expect(totals.subtotal).toBe('10.00');
-      expect(totals.taxTotal).toBe('2.00');
+      expect(totals.taxTotal).toBe('0.75');
       expect(totals.shippingTotal).toBe('0.00');
-      expect(totals.grandTotal).toBe('12.00');
-      expect(totals.currency).toBe('GBP');
+      expect(totals.grandTotal).toBe('10.75');
+      expect(totals.currency).toBe('NGN');
     });
 
-    it('charges flat shipping only for ship', () => {
-      expect(computeTotals([1000], 'ship').shippingTotal).toBe('4.99');
-      expect(computeTotals([1000], 'pickup').shippingTotal).toBe('0.00');
-      expect(computeTotals([1000], 'digital').shippingTotal).toBe('0.00');
-      expect(SHIPPING_FLAT_PENCE).toBe(499);
+    it('charges the configured flat shipping only for ship', () => {
+      expect(
+        computeTotals([100000], 'ship', NGN_WITH_SHIPPING).shippingTotal,
+      ).toBe('1500.00');
+      expect(
+        computeTotals([100000], 'pickup', NGN_WITH_SHIPPING).shippingTotal,
+      ).toBe('0.00');
+      expect(
+        computeTotals([100000], 'digital', NGN_WITH_SHIPPING).shippingTotal,
+      ).toBe('0.00');
     });
 
     it('sums multiple lines before taxing', () => {
-      // £12.50 + 2 × £32.00 = £76.50; VAT £15.30; ship £4.99 → £96.79
-      const totals = computeTotals([1250, 6400], 'ship');
+      // 12.50 + 2 × 32.00 = 76.50; VAT 7.5% = 5.74; ship 15.00 → 97.24
+      const totals = computeTotals([1250, 6400], 'ship', {
+        currency: 'NGN',
+        vatRatePercent: 7.5,
+        shippingFlatAmountMinor: 1500,
+      });
       expect(totals.subtotal).toBe('76.50');
-      expect(totals.taxTotal).toBe('15.30');
-      expect(totals.shippingTotal).toBe('4.99');
-      expect(totals.grandTotal).toBe('96.79');
+      expect(totals.taxTotal).toBe('5.74');
+      expect(totals.shippingTotal).toBe('15.00');
+      expect(totals.grandTotal).toBe('97.24');
     });
 
-    it('rounds half-up on odd pennies', () => {
-      // £0.05 VAT on £0.25 subtotal rounds to £0.05
-      const totals = computeTotals([25], 'pickup');
-      expect(totals.taxTotal).toBe('0.05');
-      expect(totals.grandTotal).toBe('0.30');
+    it('rounds half-up on odd minor units', () => {
+      // 7.5% of 0.25 = 0.01875 → 0.02
+      const totals = computeTotals([25], 'pickup', NGN);
+      expect(totals.taxTotal).toBe('0.02');
+      expect(totals.grandTotal).toBe('0.27');
     });
 
     it('totals an empty cart to zero', () => {
-      const totals = computeTotals([], 'digital');
+      const totals = computeTotals([], 'digital', NGN);
       expect(totals).toEqual({
         subtotal: '0.00',
         taxTotal: '0.00',
         shippingTotal: '0.00',
         grandTotal: '0.00',
-        currency: 'GBP',
+        currency: 'NGN',
       });
     });
   });

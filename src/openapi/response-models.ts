@@ -1197,6 +1197,20 @@ export class QuoteLineResponse {
   lineTotal: string;
 }
 
+export class CheckoutBlockerResponse {
+  @ApiProperty()
+  code: string;
+
+  @ApiProperty()
+  message: string;
+
+  @ApiPropertyOptional({ nullable: true })
+  lineId?: string | null;
+
+  @ApiPropertyOptional({ nullable: true })
+  petId?: string | null;
+}
+
 export class QuoteResponse {
   @ApiProperty()
   fulfilmentMethod: string;
@@ -1218,6 +1232,9 @@ export class QuoteResponse {
 
   @ApiProperty({ type: () => [QuoteLineResponse] })
   lines: QuoteLineResponse[];
+
+  @ApiProperty({ type: () => [CheckoutBlockerResponse] })
+  checkoutBlockers: CheckoutBlockerResponse[];
 }
 
 export class OrderItemResponse {
@@ -1286,10 +1303,31 @@ export class FulfilmentResponse {
   trackingNumber: string | null;
 
   @ApiProperty({ nullable: true })
+  trackingUrl: string | null;
+
+  @ApiProperty({ nullable: true })
   pickupCode: string | null;
 
   @ApiProperty({ nullable: true })
+  collectedBy: string | null;
+
+  @ApiProperty()
+  pickupVerified: boolean;
+
+  @ApiProperty({ nullable: true })
   estimatedReadyAt: string | null;
+
+  @ApiProperty({ nullable: true })
+  packedAt: string | null;
+
+  @ApiProperty({ nullable: true })
+  shippedAt: string | null;
+
+  @ApiProperty({ nullable: true })
+  readyAt: string | null;
+
+  @ApiProperty({ nullable: true })
+  pickedUpAt: string | null;
 
   @ApiProperty({ nullable: true })
   completedAt: string | null;
@@ -1315,7 +1353,16 @@ export class PaymentResponse {
   gatewayPaymentRef: string | null;
 
   @ApiProperty({ nullable: true })
+  checkoutUrl: string | null;
+
+  @ApiProperty()
+  refundedAmount: string;
+
+  @ApiProperty({ nullable: true })
   failureCode: string | null;
+
+  @ApiProperty({ nullable: true })
+  failureReason: string | null;
 
   @ApiProperty({ nullable: true })
   capturedAt: string | null;
@@ -1355,6 +1402,18 @@ export class OrderResponse {
   @ApiProperty({ nullable: true })
   prescriptionStatus: string | null;
 
+  @ApiProperty({ nullable: true })
+  paymentUrl: string | null;
+
+  @ApiProperty()
+  hasRxLines: boolean;
+
+  @ApiProperty({ nullable: true })
+  reservationExpiresAt: string | null;
+
+  @ApiProperty()
+  refundedTotal: string;
+
   @ApiProperty()
   placedAt: string;
 
@@ -1383,6 +1442,220 @@ export class PaymentWebhookAckResponse {
 
   @ApiPropertyOptional()
   ignored?: boolean;
+}
+
+export class OrderRefundResponse {
+  @ApiProperty()
+  id: string;
+
+  @ApiProperty()
+  paymentId: string;
+
+  @ApiProperty()
+  orderId: string;
+
+  @ApiProperty()
+  amount: string;
+
+  @ApiProperty()
+  currency: string;
+
+  @ApiProperty()
+  reason: string;
+
+  @ApiProperty()
+  status: string;
+
+  @ApiProperty({ nullable: true })
+  providerRef: string | null;
+
+  @ApiProperty({ nullable: true })
+  failureReason: string | null;
+
+  @ApiProperty()
+  requestedBy: string;
+
+  @ApiProperty()
+  createdAt: string;
+
+  @ApiProperty({ nullable: true })
+  processedAt: string | null;
+}
+
+export class AdminOrderSummaryResponse {
+  @ApiProperty()
+  id: string;
+
+  @ApiProperty()
+  status: string;
+
+  @ApiProperty()
+  userId: string;
+
+  @ApiProperty()
+  currency: string;
+
+  @ApiProperty()
+  grandTotal: string;
+
+  @ApiProperty()
+  refundedTotal: string;
+
+  @ApiProperty()
+  fulfilmentMethod: string;
+
+  @ApiProperty({ nullable: true })
+  paymentStatus: string | null;
+
+  @ApiProperty({ nullable: true })
+  fulfilmentStatus: string | null;
+
+  @ApiProperty()
+  hasRxLines: boolean;
+
+  @ApiProperty()
+  itemCount: number;
+
+  @ApiProperty()
+  placedAt: string;
+
+  @ApiProperty()
+  updatedAt: string;
+}
+
+export class FulfilmentEventResponse {
+  @ApiProperty()
+  id: string;
+
+  @ApiProperty()
+  fulfilmentId: string;
+
+  @ApiProperty()
+  fromStatus: string;
+
+  @ApiProperty()
+  toStatus: string;
+
+  @ApiProperty({ nullable: true })
+  actorUserId: string | null;
+
+  @ApiProperty({ nullable: true, type: Object })
+  metadata: Record<string, unknown> | null;
+
+  @ApiProperty()
+  createdAt: string;
+}
+
+export class AdminOrderDetailResponse extends AdminOrderSummaryResponse {
+  @ApiProperty()
+  subtotal: string;
+
+  @ApiProperty()
+  taxTotal: string;
+
+  @ApiProperty()
+  shippingTotal: string;
+
+  @ApiPropertyOptional({
+    type: () => ShippingAddressResponse,
+    nullable: true,
+  })
+  shippingAddress: ShippingAddressResponse | null;
+
+  @ApiProperty({ nullable: true })
+  prescriptionStatus: string | null;
+
+  @ApiProperty({ nullable: true })
+  reservationExpiresAt: string | null;
+
+  @ApiProperty({ nullable: true })
+  paidAt: string | null;
+
+  @ApiProperty({ nullable: true })
+  cancelledAt: string | null;
+
+  @ApiProperty({ nullable: true })
+  cancelReason: string | null;
+
+  @ApiProperty({ type: () => [OrderItemResponse] })
+  items: OrderItemResponse[];
+
+  @ApiPropertyOptional({ type: () => PaymentResponse, nullable: true })
+  payment: PaymentResponse | null;
+
+  @ApiProperty({ type: () => [OrderRefundResponse] })
+  refunds: OrderRefundResponse[];
+
+  @ApiProperty({ type: () => [FulfilmentResponse] })
+  fulfilments: FulfilmentResponse[];
+
+  @ApiProperty({ type: () => [FulfilmentEventResponse] })
+  fulfilmentEvents: FulfilmentEventResponse[];
+}
+
+export class FulfilmentPickComponentResponse {
+  @ApiProperty()
+  productId: string;
+
+  @ApiProperty()
+  variantId: string;
+
+  @ApiProperty()
+  quantity: number;
+}
+
+export class FulfilmentPickItemResponse {
+  @ApiProperty()
+  orderItemId: string;
+
+  @ApiProperty()
+  name: string;
+
+  @ApiProperty()
+  quantity: number;
+
+  @ApiProperty({ type: () => [FulfilmentPickComponentResponse] })
+  components: FulfilmentPickComponentResponse[];
+}
+
+export class FulfilmentQueueItemResponse {
+  @ApiProperty()
+  id: string;
+
+  @ApiProperty()
+  orderId: string;
+
+  @ApiProperty()
+  orderStatus: string;
+
+  @ApiProperty()
+  method: string;
+
+  @ApiProperty()
+  status: string;
+
+  @ApiProperty({ nullable: true })
+  trackingNumber: string | null;
+
+  @ApiProperty({ nullable: true })
+  trackingUrl: string | null;
+
+  @ApiProperty({ nullable: true })
+  collectedBy: string | null;
+
+  @ApiProperty()
+  pickupVerified: boolean;
+
+  @ApiProperty()
+  createdAt: string;
+
+  @ApiProperty({ type: () => [FulfilmentPickItemResponse] })
+  items: FulfilmentPickItemResponse[];
+}
+
+export class FulfilmentTransitionResponse extends FulfilmentQueueItemResponse {
+  @ApiProperty()
+  fromStatus: string;
 }
 
 export class DownloadFileGrantResponse {
@@ -1458,6 +1731,27 @@ export class SubscriptionResponse {
 
   @ApiProperty({ nullable: true })
   cancelReason: string | null;
+
+  @ApiProperty()
+  hasAuthorization: boolean;
+
+  @ApiProperty()
+  renewalAttempts: number;
+
+  @ApiProperty({ nullable: true })
+  nextRetryAt: string | null;
+
+  @ApiProperty({ nullable: true })
+  lastFailureReason: string | null;
+
+  @ApiProperty({ nullable: true })
+  activatedAt: string | null;
+
+  @ApiProperty({ nullable: true })
+  pausedAt: string | null;
+
+  @ApiProperty({ nullable: true })
+  cancelledAt: string | null;
 
   @ApiProperty()
   createdAt: string;
@@ -1581,6 +1875,23 @@ export class PrescriptionClientRefResponse {
   displayName: string;
 }
 
+export class PrescriptionOwnerResponseResponse {
+  @ApiProperty()
+  id: string;
+
+  @ApiProperty()
+  prescriptionRequestId: string;
+
+  @ApiProperty()
+  userId: string;
+
+  @ApiProperty()
+  body: string;
+
+  @ApiProperty()
+  createdAt: string;
+}
+
 export class PrescriptionRequestDetailResponse extends PrescriptionRequestResponse {
   @ApiProperty({ type: () => PrescriptionPetRefResponse })
   pet: PrescriptionPetRefResponse;
@@ -1590,6 +1901,12 @@ export class PrescriptionRequestDetailResponse extends PrescriptionRequestRespon
 
   @ApiProperty({ type: () => [PrescriptionDecisionResponse] })
   decisions: PrescriptionDecisionResponse[];
+
+  @ApiPropertyOptional({ type: () => [PrescriptionOwnerResponseResponse] })
+  responses?: PrescriptionOwnerResponseResponse[];
+
+  @ApiPropertyOptional({ nullable: true })
+  latestResponseAt?: string | null;
 }
 
 // ---------------------------------------------------------------------------

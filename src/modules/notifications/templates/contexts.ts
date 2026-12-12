@@ -15,6 +15,7 @@ export const TEMPLATE_IDS = [
   'order-payment-failed',
   'order-shipped',
   'order-ready-for-pickup',
+  'order-picked-up',
   'order-delivered',
   'order-cancelled',
   'order-refunded',

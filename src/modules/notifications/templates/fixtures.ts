@@ -269,6 +269,20 @@ const fixtures: Record<TemplateId, TemplateContext> = {
     closing: 'We look forward to seeing you.',
     reference: 'ord_fixture',
   },
+  'order-picked-up': {
+    subjectLine: 'Your order was collected',
+    preheader: 'Thank you for collecting your order.',
+    recipientName: 'Mabel',
+    headline: 'Order collected',
+    intro:
+      'Your order has been collected from Ruby Veterinary Clinic. If anything is missing or damaged, please contact the clinic.',
+    details: [
+      { label: 'Order', value: 'ord_fixture' },
+      { label: 'Status', value: 'Collected' },
+    ],
+    closing: 'Thank you for choosing Ruby Veterinary Clinic.',
+    reference: 'ord_fixture',
+  },
   'order-delivered': {
     subjectLine: 'Your order was delivered',
     preheader: 'We hope everything arrived safely.',

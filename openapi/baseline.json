@@ -1159,6 +1159,107 @@
         ]
       }
     },
+    "GET /admin/orders": {
+      "operationId": "listAdminOrders",
+      "statuses": [
+        "200",
+        "401",
+        "403",
+        "500"
+      ],
+      "responseProperties": {
+        "200": [
+          "data",
+          "meta"
+        ]
+      }
+    },
+    "GET /admin/orders/{id}": {
+      "operationId": "getAdminOrder",
+      "statuses": [
+        "200",
+        "401",
+        "403",
+        "404",
+        "500"
+      ],
+      "responseProperties": {
+        "200": [
+          "data",
+          "meta"
+        ]
+      }
+    },
+    "POST /admin/orders/{id}/cancel": {
+      "operationId": "cancelAdminOrder",
+      "statuses": [
+        "200",
+        "400",
+        "401",
+        "403",
+        "404",
+        "409",
+        "422",
+        "500"
+      ],
+      "responseProperties": {
+        "200": [
+          "data",
+          "meta"
+        ]
+      }
+    },
+    "POST /admin/orders/{id}/refunds": {
+      "operationId": "refundAdminOrder",
+      "statuses": [
+        "201",
+        "400",
+        "401",
+        "403",
+        "404",
+        "422",
+        "500"
+      ],
+      "responseProperties": {
+        "201": [
+          "data",
+          "meta"
+        ]
+      }
+    },
+    "GET /admin/fulfilments": {
+      "operationId": "listAdminFulfilments",
+      "statuses": [
+        "200",
+        "401",
+        "403",
+        "500"
+      ],
+      "responseProperties": {
+        "200": [
+          "data",
+          "meta"
+        ]
+      }
+    },
+    "POST /admin/fulfilments/{id}/transitions": {
+      "operationId": "transitionAdminFulfilment",
+      "statuses": [
+        "200",
+        "400",
+        "401",
+        "403",
+        "404",
+        "409",
+        "500"
+      ],
+      "responseProperties": {
+        "200": [
+          "data",
+          "meta"
+        ]
+      }
+    },
     "POST /webhooks/payments": {
       "operationId": "receivePaymentWebhook",
       "statuses": [
@@ -1253,6 +1354,23 @@
       ],
       "responseProperties": {
         "200": [
+          "data",
+          "meta"
+        ]
+      }
+    },
+    "POST /prescriptions/{id}/responses": {
+      "operationId": "respondToPrescription",
+      "statuses": [
+        "201",
+        "400",
+        "401",
+        "404",
+        "409",
+        "500"
+      ],
+      "responseProperties": {
+        "201": [
           "data",
           "meta"
         ]

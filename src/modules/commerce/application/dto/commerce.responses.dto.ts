@@ -131,6 +131,18 @@ export interface QuoteLineDto {
   lineTotal: string;
 }
 
+/** Advisory pre-checkout issue (M11). Checkout still enforces each rule. */
+export interface CheckoutBlockerDto {
+  code:
+    | 'PET_REQUIRED_FOR_PRESCRIPTION'
+    | 'PRIMARY_VET_REQUIRED'
+    | 'CURRENCY_MISMATCH'
+    | 'ITEM_UNAVAILABLE';
+  message: string;
+  petId?: string;
+  lineId?: string;
+}
+
 export interface QuoteDto {
   fulfilmentMethod: string;
   currency: string;
@@ -139,6 +151,8 @@ export interface QuoteDto {
   shippingTotal: string;
   grandTotal: string;
   lines: QuoteLineDto[];
+  /** M11 cart/quote blockers; empty when the cart can check out. */
+  checkoutBlockers: CheckoutBlockerDto[];
 }
 
 export interface OrderItemDto {
@@ -176,8 +190,15 @@ export interface FulfilmentDto {
   status: string;
   carrier: string | null;
   trackingNumber: string | null;
+  trackingUrl: string | null;
   pickupCode: string | null;
+  collectedBy: string | null;
+  pickupVerified: boolean;
   estimatedReadyAt: string | null;
+  packedAt: string | null;
+  shippedAt: string | null;
+  readyAt: string | null;
+  pickedUpAt: string | null;
   completedAt: string | null;
 }
 
@@ -188,7 +209,10 @@ export interface PaymentDto {
   amount: string;
   currency: string;
   gatewayPaymentRef: string | null;
+  checkoutUrl: string | null;
+  refundedAmount: string;
   failureCode: string | null;
+  failureReason: string | null;
   capturedAt: string | null;
 }
 
@@ -205,6 +229,11 @@ export interface OrderDto {
   /** Filled by Pharmacy (M5); always null while Rx lines are blocked. */
   /** Aggregate pharmacy state of this order (M5: null = no Rx lines). */
   prescriptionStatus: string | null;
+  /** Hosted checkout URL when a payment session is active (M11). */
+  paymentUrl: string | null;
+  hasRxLines: boolean;
+  reservationExpiresAt: string | null;
+  refundedTotal: string;
   placedAt: string;
   updatedAt: string;
   items: OrderItemDto[];
@@ -212,6 +241,90 @@ export interface OrderDto {
   payment: PaymentDto | null;
   /** Download entitlements issued at capture (M3b); [] until paid. */
   downloads: OrderDownloadGrantDto[];
+}
+
+/** Auditable refund ledger row (M11). */
+export interface OrderRefundDto {
+  id: string;
+  paymentId: string;
+  orderId: string;
+  amount: string;
+  currency: string;
+  reason: string;
+  status: string;
+  providerRef: string | null;
+  failureReason: string | null;
+  requestedBy: string;
+  createdAt: string;
+  processedAt: string | null;
+}
+
+export interface AdminOrderSummaryDto {
+  id: string;
+  status: string;
+  userId: string;
+  currency: string;
+  grandTotal: string;
+  refundedTotal: string;
+  fulfilmentMethod: string;
+  paymentStatus: string | null;
+  fulfilmentStatus: string | null;
+  hasRxLines: boolean;
+  itemCount: number;
+  placedAt: string;
+  updatedAt: string;
+}
+
+export interface AdminOrderDetailDto extends AdminOrderSummaryDto {
+  subtotal: string;
+  taxTotal: string;
+  shippingTotal: string;
+  shippingAddress: ShippingAddressDto | null;
+  prescriptionStatus: string | null;
+  reservationExpiresAt: string | null;
+  paidAt: string | null;
+  cancelledAt: string | null;
+  cancelReason: string | null;
+  items: OrderItemDto[];
+  payment: PaymentDto | null;
+  refunds: OrderRefundDto[];
+  fulfilments: FulfilmentDto[];
+  fulfilmentEvents: Array<{
+    id: string;
+    fulfilmentId: string;
+    fromStatus: string;
+    toStatus: string;
+    actorUserId: string | null;
+    metadata: Record<string, unknown> | null;
+    createdAt: string;
+  }>;
+}
+
+export interface FulfilmentQueueItemDto {
+  id: string;
+  orderId: string;
+  orderStatus: string;
+  method: string;
+  status: string;
+  trackingNumber: string | null;
+  trackingUrl: string | null;
+  collectedBy: string | null;
+  pickupVerified: boolean;
+  createdAt: string;
+  items: Array<{
+    orderItemId: string;
+    name: string;
+    quantity: number;
+    components: Array<{
+      productId: string;
+      variantId: string;
+      quantity: number;
+    }>;
+  }>;
+}
+
+export interface FulfilmentTransitionDto extends FulfilmentQueueItemDto {
+  fromStatus: string;
 }
 
 /** POST /webhooks/payments acknowledgement body. */
@@ -255,6 +368,13 @@ export interface SubscriptionDto {
   status: string;
   nextOrderAt: string;
   cancelReason: string | null;
+  hasAuthorization: boolean;
+  renewalAttempts: number;
+  nextRetryAt: string | null;
+  lastFailureReason: string | null;
+  activatedAt: string | null;
+  pausedAt: string | null;
+  cancelledAt: string | null;
   createdAt: string;
   updatedAt: string;
 }

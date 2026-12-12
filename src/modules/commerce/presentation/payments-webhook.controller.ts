@@ -4,7 +4,6 @@ import {
   HttpCode,
   HttpException,
   HttpStatus,
-  Inject,
   Logger,
   Post,
   Req,
@@ -16,29 +15,26 @@ import {
   ApiUnauthorizedResponse,
 } from '@nestjs/swagger';
 import { SkipThrottle } from '@nestjs/throttler';
-import { APP_CONFIG } from '../../../config/config.types';
-import type { AppConfig } from '../../../config/config.types';
 import { IntegrationEventPublisher } from '../../../shared/integration/integration-event-publisher';
 import { Public } from '../../../shared/cross-cutting/decorators';
 import { HandlePaymentWebhookCommand } from '../application/commands/handle-payment-webhook.command';
 import { PaymentWebhookAckDto } from '../application/dto/commerce.responses.dto';
 import { PaymentWebhookRejected } from '../application/events/payment-webhook-rejected.event';
 import { CommerceFacadePort } from '../application/facades/commerce-facade-port';
-import {
-  sha256Hex,
-  verifyProviderSignature,
-} from '../infrastructure/payment/provider-signature';
+import { PaymentGatewayPort } from '../infrastructure/payment/payment-gateway.port';
+import { sha256Hex } from '../infrastructure/payment/provider-signature';
 
 interface RawBodyRequest {
   rawBody?: Buffer;
 }
 
 /**
- * Inbound payment gateway webhook (webhooks.yaml Payments): provider
- * signature verification instead of bearer auth, immediate 200, dedupe by
- * event id. Never rate-limited — provider retries must not be throttled
- * (api-specification §Rate Limits). Rejections alert Operations (M6 wires
- * the inbox; M3a logs).
+ * Inbound payment gateway webhook (webhooks.yaml Payments, M11): the
+ * configured adapter verifies the provider signature (generic HMAC for the
+ * mock, `x-paystack-signature` for Paystack) instead of bearer auth, we answer
+ * immediately, and the handler dedupes by provider event id. Never
+ * rate-limited — provider retries must not be throttled (api-specification
+ * §Rate Limits). Rejections alert Operations.
  */
 @Controller('webhooks')
 @Public()
@@ -48,8 +44,8 @@ export class PaymentsWebhookController {
   private readonly logger = new Logger(PaymentsWebhookController.name);
 
   constructor(
-    @Inject(APP_CONFIG) private readonly config: AppConfig,
     private readonly commerce: CommerceFacadePort,
+    private readonly gateway: PaymentGatewayPort,
     private readonly events: IntegrationEventPublisher,
   ) {}
 
@@ -68,17 +64,11 @@ export class PaymentsWebhookController {
   })
   async receivePaymentWebhook(
     @Req() req: RawBodyRequest,
-    @Headers('x-provider-signature') signature?: string,
+    @Headers() headers: Record<string, string | string[] | undefined>,
   ): Promise<PaymentWebhookAckDto> {
     const rawBody = req.rawBody;
-    // Fail closed: an unset PAYMENT_WEBHOOK_SECRET rejects every delivery.
-    if (
-      !verifyProviderSignature(
-        rawBody,
-        typeof signature === 'string' ? signature : undefined,
-        this.config.paymentWebhookSecret,
-      )
-    ) {
+    // Fail closed: the adapter rejects with an unset secret for every delivery.
+    if (!this.gateway.verifyWebhook(rawBody, headers)) {
       await this.events
         .publish(
           new PaymentWebhookRejected(
@@ -104,7 +94,7 @@ export class PaymentsWebhookController {
       );
     }
 
-    const event = parseEvent(rawBody);
+    const event = rawBody ? this.gateway.parseWebhook(rawBody) : null;
     if (!event) {
       this.logger.warn(
         'Payments webhook body is not a well-formed event; acknowledged without processing.',
@@ -115,38 +105,5 @@ export class PaymentsWebhookController {
     return this.commerce.handlePaymentWebhook(
       new HandlePaymentWebhookCommand(event, sha256Hex(rawBody as Buffer)),
     );
-  }
-}
-
-/** Minimal structural check; contract has no 400 for this route. */
-function parseEvent(rawBody?: Buffer) {
-  if (!rawBody) return null;
-  try {
-    const parsed = JSON.parse(rawBody.toString('utf8')) as {
-      id?: unknown;
-      type?: unknown;
-      data?: { payment_ref?: unknown };
-    } | null;
-    if (
-      !parsed ||
-      typeof parsed.id !== 'string' ||
-      typeof parsed.type !== 'string' ||
-      typeof parsed.data?.payment_ref !== 'string'
-    ) {
-      return null;
-    }
-    return {
-      id: parsed.id,
-      type: parsed.type,
-      data: {
-        payment_ref: parsed.data.payment_ref,
-        ...(typeof (parsed.data as { order_ref?: unknown }).order_ref ===
-        'string'
-          ? { order_ref: (parsed.data as { order_ref: string }).order_ref }
-          : {}),
-      },
-    };
-  } catch {
-    return null;
   }
 }

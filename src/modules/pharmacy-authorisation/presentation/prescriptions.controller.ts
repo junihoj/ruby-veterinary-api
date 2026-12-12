@@ -14,6 +14,7 @@ import {
   ApiBadRequestResponse,
   ApiBearerAuth,
   ApiConflictResponse,
+  ApiCreatedResponse,
   ApiForbiddenResponse,
   ApiNotFoundResponse,
   ApiOkResponse,
@@ -34,11 +35,14 @@ import { IdempotencyInterceptor } from '../../../shared/idempotency/idempotency.
 import { ApprovePrescriptionCommand } from '../application/commands/approve-prescription.command';
 import { QueryPrescriptionCommand } from '../application/commands/query-prescription.command';
 import { RejectPrescriptionCommand } from '../application/commands/reject-prescription.command';
+import { RespondToPrescriptionCommand } from '../application/commands/respond-to-prescription.command';
 import {
   ApprovePrescriptionDto,
   PrescriptionReasonDto,
+  PrescriptionResponseDto,
 } from '../application/dto/pharmacy.requests.dto';
 import {
+  PrescriptionOwnerResponseDto,
   PrescriptionQueueItemDto,
   PrescriptionRequestDto,
   PrescriptionRequestDetailDto,
@@ -246,6 +250,41 @@ export class PrescriptionsController {
         body.reasonText,
         req.requestId ?? null,
       ),
+    );
+  }
+
+  /**
+   * Owner answer to a queried request (M11). Deliberately bypasses the
+   * class-wide `rx:review` gate — clients answer their own requests; the
+   * handler enforces ownership and the `queried` state.
+   */
+  @Post(':id/responses')
+  @HttpCode(HttpStatus.CREATED)
+  @Requires({})
+  @UseInterceptors(IdempotencyInterceptor)
+  @Idempotent('rx-response')
+  @ApiOperation({
+    operationId: 'respondToPrescription',
+    summary: 'Owner answers a queried prescription request',
+  })
+  @ApiCreatedResponse({ description: 'The recorded response.' })
+  @ApiBadRequestResponse({ description: 'VALIDATION_FAILED.' })
+  @ApiUnauthorizedResponse({
+    description: 'INVALID_CREDENTIALS or TOKEN_EXPIRED.',
+  })
+  @ApiNotFoundResponse({
+    description: 'RESOURCE_NOT_FOUND — unknown or foreign request.',
+  })
+  @ApiConflictResponse({
+    description: 'STATE_CONFLICT — the request is not awaiting a response.',
+  })
+  respond(
+    @Param('id') id: string,
+    @Body() body: PrescriptionResponseDto,
+    @CurrentUser() user: AuthUser,
+  ): Promise<PrescriptionOwnerResponseDto> {
+    return this.pharmacy.respond(
+      new RespondToPrescriptionCommand(id, user.id, body.body),
     );
   }
 }

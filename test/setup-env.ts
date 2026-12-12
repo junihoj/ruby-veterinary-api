@@ -5,7 +5,6 @@
  * background ticks never race e2e assertions (tests drive the workers
  * explicitly).
  */
-process.env.SUBSCRIPTIONS_TICK_MS = '0';
 process.env.CHAT_SWEEPER_TICK_MS = '0';
 process.env.AI_INGESTION_TICK_MS = '0';
 // Tests drive the outbox explicitly; no background claim loop.

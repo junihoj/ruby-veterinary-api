@@ -42,6 +42,18 @@ export interface PrescriptionRequestDetailDto extends PrescriptionRequestDto {
   pet: { id: string; name: string };
   client?: { id: string; displayName: string };
   decisions: PrescriptionDecisionDto[];
+  /** Owner answers to a query (M11), oldest first. */
+  responses?: PrescriptionOwnerResponseDto[];
+  latestResponseAt?: string | null;
+}
+
+/** Owner answer to a queried prescription request (M11). */
+export interface PrescriptionOwnerResponseDto {
+  id: string;
+  prescriptionRequestId: string;
+  userId: string;
+  body: string;
+  createdAt: string;
 }
 
 /** Shared page shape (commerce/care PagedResult twin). */

@@ -8,10 +8,29 @@ export const ROLE_PERMISSIONS: Record<string, readonly string[]> = {
   client: [],
   // Care path (M4): every staff role reads and maintains client/pet records,
   // triages intake, and reviews history uploads (client-records.yaml).
-  receptionist: ['ops:read', 'ops:alerts', 'care:write'],
+  // M11: shop/fulfilment staff read and write orders (api-specification
+  // permissions matrix).
+  receptionist: [
+    'ops:read',
+    'ops:alerts',
+    'care:write',
+    'orders:read',
+    'orders:write',
+  ],
   // M7 content path: clinicians and vet techs author and publish articles.
-  veterinarian: ['rx:review', 'care:write', 'ai:admin', 'content:write'],
-  vet_technician: ['care:write', 'content:write'],
+  veterinarian: [
+    'rx:review',
+    'care:write',
+    'ai:admin',
+    'content:write',
+    'orders:read',
+  ],
+  vet_technician: [
+    'care:write',
+    'content:write',
+    'orders:read',
+    'orders:write',
+  ],
   // Catalog maintenance (commerce.yaml admin products; shop-manager parity).
   practice_manager: [
     'ops:read',
@@ -23,6 +42,8 @@ export const ROLE_PERMISSIONS: Record<string, readonly string[]> = {
     'ai:admin',
     'content:write',
     'audit:read',
+    'orders:read',
+    'orders:write',
   ],
 } as const;
 

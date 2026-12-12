@@ -86,7 +86,6 @@ describe('Pharmacy guardrail — prescription flow (e2e, M5 critical path)', () 
   let order1PaymentRef = '';
   let request1Id = '';
   let order2Id = '';
-  let order2PaymentRef = '';
   let request2Id = '';
   let orderBId = '';
   const stockBaseline = { stockQuantity: 0, stockReserved: 0 };
@@ -189,12 +188,6 @@ describe('Pharmacy guardrail — prescription flow (e2e, M5 critical path)', () 
     }
   };
 
-  const paymentOf = (orderId: string) =>
-    prisma.payment.findFirstOrThrow({
-      where: { orderId },
-      orderBy: { id: 'asc' },
-    });
-
   /** Waits for the PrescriptionRejected consumer to cancel the held order. */
   const waitCancelled = (orderId: string) =>
     eventually(async () => {
@@ -204,16 +197,6 @@ describe('Pharmacy guardrail — prescription flow (e2e, M5 critical path)', () 
       });
       return order?.status === 'cancelled' ? order : null;
     }, `order ${orderId} to be cancelled`);
-
-  /** Waits for the refund that rides along with the cancellation. */
-  const waitRefunded = (orderId: string) =>
-    eventually(async () => {
-      const payment = await prisma.payment.findFirst({
-        where: { orderId, status: 'refunded' },
-        select: { id: true },
-      });
-      return payment;
-    }, `order ${orderId} payment to be refunded`);
 
   const requestRow = (orderId: string) =>
     prisma.prescriptionRequest.findFirstOrThrow({
@@ -307,9 +290,11 @@ describe('Pharmacy guardrail — prescription flow (e2e, M5 critical path)', () 
   });
 
   describe('cart rules: the pet is fixed at add-to-cart', () => {
-    it('answers 400 VALIDATION_FAILED when no pet is named', async () => {
-      const res = await addRxLine(tokenA, null).expect(400);
-      expect((res.body as ErrorEnvelope).error.code).toBe('VALIDATION_FAILED');
+    it('answers 422 PET_REQUIRED_FOR_PRESCRIPTION when no pet is named', async () => {
+      const res = await addRxLine(tokenA, null).expect(422);
+      expect((res.body as ErrorEnvelope).error.code).toBe(
+        'PET_REQUIRED_FOR_PRESCRIPTION',
+      );
     });
 
     it('answers 404 when the pet belongs to another owner', async () => {
@@ -328,7 +313,7 @@ describe('Pharmacy guardrail — prescription flow (e2e, M5 critical path)', () 
   });
 
   describe('checkout: the pharmacy hold engages (Flow 4)', () => {
-    it('creates an awaiting_prescription order with a pending request', async () => {
+    it('creates an awaiting_prescription order with no payment row', async () => {
       const before = await prisma.productVariant.findUniqueOrThrow({
         where: { id: rxVariantUuid },
       });
@@ -341,12 +326,16 @@ describe('Pharmacy guardrail — prescription flow (e2e, M5 critical path)', () 
       const order = (res.body as Envelope<OrderDto>).data;
       expect(order.status).toBe('awaiting_prescription');
       expect(order.prescriptionStatus).toBe('pending');
+      expect(order.payment).toBeNull();
+      expect(order.paymentUrl).toBeNull();
       order1Id = PrefixedId.tryAnyToUuid(order.id) as string;
       expect(order1Id).toBeTruthy();
 
-      const payment = await paymentOf(order1Id);
-      order1PaymentRef = payment.gatewayPaymentRef;
-      expect(payment.status).toBe('pending');
+      // Approve-then-pay: no payment attempt exists before clinical approval.
+      const paymentCount = await prisma.payment.count({
+        where: { orderId: order1Id },
+      });
+      expect(paymentCount).toBe(0);
 
       const after = await prisma.productVariant.findUniqueOrThrow({
         where: { id: rxVariantUuid },
@@ -383,8 +372,8 @@ describe('Pharmacy guardrail — prescription flow (e2e, M5 critical path)', () 
         'PRIMARY_VET_REQUIRED',
       );
 
-      // The created order was cancelled and its reservation released; the
-      // pending intent failed — nothing stays awaiting or holds stock.
+      // The created order was cancelled and its reservation released; no
+      // payment attempt was ever created for a pre-approval Rx order.
       const ownerB = await prisma.user.findUniqueOrThrow({
         where: { email: emailB },
         select: { id: true },
@@ -397,9 +386,10 @@ describe('Pharmacy guardrail — prescription flow (e2e, M5 critical path)', () 
         expect(order.status).toBe('cancelled');
       }
       orderBId = orders[0].id;
-      const failedPayment = await paymentOf(orderBId);
-      expect(failedPayment.status).toBe('failed');
-      expect(failedPayment.failureCode).toBe('rx_hold_failed');
+      const paymentCount = await prisma.payment.count({
+        where: { orderId: orderBId },
+      });
+      expect(paymentCount).toBe(0);
 
       const after = await prisma.productVariant.findUniqueOrThrow({
         where: { id: rxVariantUuid },
@@ -596,7 +586,35 @@ describe('Pharmacy guardrail — prescription flow (e2e, M5 critical path)', () 
     });
   });
 
-  describe('approval releases the held order once the money is in', () => {
+  describe('approval creates the payment link (approve then pay)', () => {
+    it('flips awaiting_prescription to awaiting_payment with a pending session', async () => {
+      await drainOutbox();
+      const order = await eventually(async () => {
+        const row = await prisma.order.findUnique({
+          where: { id: order1Id },
+          select: { status: true },
+        });
+        return row?.status === 'awaiting_payment' ? row : null;
+      }, 'the approved order to await payment');
+
+      expect(order.status).toBe('awaiting_payment');
+
+      const payment = await eventually(async () => {
+        const row = await prisma.payment.findFirst({
+          where: { orderId: order1Id, status: 'pending' },
+        });
+        return row;
+      }, 'the approved order payment session');
+      order1PaymentRef = payment.gatewayPaymentRef;
+      expect(payment.checkoutUrl).toMatch(/^https:\/\/mock-payments\.local/);
+      expect(payment.currency).toBe('NGN');
+
+      const read = await getOrder(order1Id);
+      expect(read.status).toBe('awaiting_payment');
+      expect(read.paymentUrl).toBe(payment.checkoutUrl);
+      expect(read.prescriptionStatus).toBe('approved');
+    });
+
     it('capture after approval flips the order to paid', async () => {
       await capture(`evt_${runId}-capture-a`, order1PaymentRef, order1Id);
 
@@ -607,8 +625,8 @@ describe('Pharmacy guardrail — prescription flow (e2e, M5 critical path)', () 
     });
   });
 
-  describe('rejection: cancel + release + refund (capture before decision)', () => {
-    it('a captured payment never sneaks past an open hold', async () => {
+  describe('rejection: cancel + release, no refund (nothing was charged)', () => {
+    it('creates a second awaiting_prescription order with no payment', async () => {
       // Second Rx order from owner A (cart was converted at checkout).
       await addRxLine(tokenA, petAId).expect(201);
       const res = await post('/checkout', tokenA)
@@ -616,22 +634,18 @@ describe('Pharmacy guardrail — prescription flow (e2e, M5 critical path)', () 
         .expect(201);
       const order = (res.body as Envelope<OrderDto>).data;
       expect(order.status).toBe('awaiting_prescription');
+      expect(order.payment).toBeNull();
       order2Id = PrefixedId.tryAnyToUuid(order.id) as string;
-      const payment = await paymentOf(order2Id);
-      order2PaymentRef = payment.gatewayPaymentRef;
+      const paymentCount = await prisma.payment.count({
+        where: { orderId: order2Id },
+      });
+      expect(paymentCount).toBe(0);
       const request2 = await requestRow(order2Id);
       request2Id = request2.id;
       expect(request2.status).toBe('pending');
-
-      // Money arrives while the hold is open: capture + settle, no release.
-      await capture(`evt_${runId}-capture-b`, order2PaymentRef, order2Id);
-      const held = await getOrder(order2Id);
-      expect(held.status).toBe('awaiting_prescription');
-      expect(held.payment?.status).toBe('captured');
-      expect(held.prescriptionStatus).toBe('pending');
     });
 
-    it('rejecting cancels the order, releases the hold, refunds the money', async () => {
+    it('rejecting cancels the order and releases the hold with no refund', async () => {
       const rejected = await post(
         `/prescriptions/rx_${request2Id}/reject`,
         vetToken,
@@ -644,11 +658,11 @@ describe('Pharmacy guardrail — prescription flow (e2e, M5 critical path)', () 
 
       await drainOutbox();
       await waitCancelled(order2Id);
-      await waitRefunded(order2Id);
 
       const order = await getOrder(order2Id);
       expect(order.status).toBe('cancelled');
-      expect(order.payment?.status).toBe('refunded');
+      expect(order.payment).toBeNull();
+      expect(order.refundedTotal).toBe('0.00');
       expect(order.prescriptionStatus).toBe('rejected');
 
       // No reservation lingers on the shared Rx variant. Both releases land
@@ -659,8 +673,64 @@ describe('Pharmacy guardrail — prescription flow (e2e, M5 critical path)', () 
           where: { id: rxVariantUuid },
           select: { stockReserved: true },
         });
-        return variant.stockReserved === 0 ? variant : null;
-      }, 'the shared Rx variant reservation to drop to zero');
+        return variant.stockReserved === stockBaseline.stockReserved
+          ? variant
+          : null;
+      }, 'the shared Rx variant reservation to return to its baseline');
+    });
+  });
+
+  describe('owner response to a query', () => {
+    it('accepts the owner answer only while queried and audits it', async () => {
+      // A fresh third order so the request can be queried without touching the
+      // terminal requests above.
+      await addRxLine(tokenA, petAId).expect(201);
+      const res = await post('/checkout', tokenA)
+        .send(checkoutBody)
+        .expect(201);
+      const order3Id = PrefixedId.tryAnyToUuid(
+        (res.body as Envelope<OrderDto>).data.id,
+      ) as string;
+      const request3 = await requestRow(order3Id);
+
+      // A pending request is not awaiting a response yet.
+      await post(`/prescriptions/rx_${request3.id}/responses`, tokenA)
+        .send({ body: 'Too early' })
+        .expect(409);
+
+      await post(`/prescriptions/rx_${request3.id}/query`, vetToken)
+        .send({ reasonText: 'Which formulation?' })
+        .expect(200);
+
+      // A different owner cannot answer.
+      await post(`/prescriptions/rx_${request3.id}/responses`, tokenB)
+        .send({ body: 'Not mine' })
+        .expect(404);
+
+      const responded = await post(
+        `/prescriptions/rx_${request3.id}/responses`,
+        tokenA,
+      )
+        .send({ body: 'The 250mg tablets.' })
+        .expect(201);
+      const body = (responded.body as Envelope<{ body: string }>).data;
+      expect(body.body).toBe('The 250mg tablets.');
+
+      const audit = await prisma.rxAuditLog.findFirst({
+        where: {
+          prescriptionRequestId: request3.id,
+          action: 'client_responded',
+        },
+      });
+      expect(audit).not.toBeNull();
+
+      const detail = await get(
+        `/prescriptions/rx_${request3.id}`,
+        managerToken,
+      ).expect(200);
+      const data = (detail.body as Envelope<PrescriptionRequestDetailDto>).data;
+      expect(data.responses?.[0]?.body).toBe('The 250mg tablets.');
+      expect(data.latestResponseAt).toBeTruthy();
     });
   });
 

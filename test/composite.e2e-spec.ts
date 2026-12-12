@@ -6,7 +6,7 @@ import { PrismaService } from '../src/prisma/prisma.service';
 import type { ErrorEnvelope } from '../src/shared/cross-cutting/envelope';
 import { PrefixedId } from '../src/shared/kernel/domain/prefixed-id';
 import type { AuthTokensDto } from '../src/modules/identity/application/dto/auth-response.dto';
-import { SubscriptionTickService } from '../src/modules/commerce/infrastructure/subscription-tick.service';
+import { SubscriptionRenewalJob } from '../src/modules/commerce/application/jobs/subscription-renewal.job';
 import { signProviderPayload } from '../src/modules/commerce/infrastructure/payment/provider-signature';
 import type {
   CartDto,
@@ -30,11 +30,11 @@ interface Envelope<T> {
 }
 
 /**
- * Commerce M3b e2e: composite cart lines (both pricing modes), component
+ * Commerce M3b/M11 e2e: composite cart lines (both pricing modes), component
  * stock through checkout → capture, digital purchases (auto-completing
  * fulfilment + download grants + signed URL issuance), and subscription
- * auto-refill (CRUD + the timer driven directly — SUBSCRIPTIONS_TICK_MS=0
- * pins the interval off in e2e, so tickOnce() is called by hand).
+ * auto-refill (CRUD + the durable renewal job's scan driven directly —
+ * jobs are disabled in e2e, so `scan()` is called by hand).
  *
  * Requires DATABASE_URL → ruby_veterinary_test, migrated and seeded
  * (`pnpm db:seed`). Stock assertions are relative (baseline reads around
@@ -353,9 +353,9 @@ describe('Commerce composite, downloads & subscriptions (e2e)', () => {
       expect(line.unitPrice).toBe('5.00');
     });
 
-    it('answers 400 when a prescription option is selected without its pet (M5)', async () => {
+    it('answers 422 PET_REQUIRED_FOR_PRESCRIPTION when an Rx option has no pet (M11)', async () => {
       // M3b's derived Rx flag still engages — now as the pet requirement:
-      // an Rx composite line must name its pet (400), never a silent add.
+      // an Rx composite line must name its pet (422), never a silent add.
       const res = await post('/cart/items', tokenA)
         .send({
           quantity: 1,
@@ -375,8 +375,10 @@ describe('Commerce composite, downloads & subscriptions (e2e)', () => {
             },
           ],
         })
-        .expect(400);
-      expect((res.body as ErrorEnvelope).error.code).toBe('VALIDATION_FAILED');
+        .expect(422);
+      expect((res.body as ErrorEnvelope).error.code).toBe(
+        'PET_REQUIRED_FOR_PRESCRIPTION',
+      );
     });
 
     it('answers 409 when a component cannot cover the line quantity', async () => {
@@ -449,9 +451,9 @@ describe('Commerce composite, downloads & subscriptions (e2e)', () => {
         .expect(200);
       const quote = (res.body as Envelope<QuoteDto>).data;
       expect(quote.subtotal).toBe('32.00');
-      expect(quote.taxTotal).toBe('6.40');
-      expect(quote.shippingTotal).toBe('4.99');
-      expect(quote.grandTotal).toBe('43.39');
+      expect(quote.taxTotal).toBe('2.40');
+      expect(quote.shippingTotal).toBe('0.00');
+      expect(quote.grandTotal).toBe('34.40');
     });
 
     it('rejects digital fulfilment while a physical component is in the cart', async () => {
@@ -560,7 +562,9 @@ describe('Commerce composite, downloads & subscriptions (e2e)', () => {
       await capture(order);
 
       const paid = await getOrder(order.id);
-      expect(paid.status).toBe('paid');
+      // A digital-only order completes at capture (M11), so the order is
+      // `fulfilled` while the payment is captured.
+      expect(paid.status).toBe('fulfilled');
       expect(paid.fulfilment?.status).toBe('delivered');
       expect(paid.fulfilment?.completedAt).toBeTruthy();
       // Grants cover lines whose own product is downloadable — the kit's
@@ -779,11 +783,11 @@ describe('Commerce composite, downloads & subscriptions (e2e)', () => {
     });
   });
 
-  describe('subscription timer (tickOnce driven directly)', () => {
-    let tick: SubscriptionTickService;
+  describe('subscription renewal job (scan driven directly)', () => {
+    let tick: SubscriptionRenewalJob;
 
     beforeAll(() => {
-      tick = app.get(SubscriptionTickService);
+      tick = app.get(SubscriptionRenewalJob);
     });
 
     /** Forces a subscription due and returns the claimed due-at instant. */
@@ -810,42 +814,38 @@ describe('Commerce composite, downloads & subscriptions (e2e)', () => {
       const dueAt = await forceDue(created.data.id);
       const baseline = await readVariant(chewVariantUuid);
 
-      await tick.tickOnce();
+      await tick.scan();
 
       const sub = await readSub(created.data.id);
       expect(sub.status).toBe('active');
       expect(sub.nextOrderAt.getTime()).toBeGreaterThan(Date.now());
 
-      // The deterministic idempotency key pins exactly one order per period.
+      // The deterministic idempotency key pins exactly one order per period
+      // and dunning attempt.
       const order = await prisma.order.findFirst({
         where: {
           idempotencyKey: `sub:${PrefixedId.tryAnyToUuid(
             created.data.id,
-          )}:${dueAt.toISOString()}`,
+          )}:${dueAt.toISOString()}:1`,
         },
       });
       expect(order).not.toBeNull();
       expect(order!.status).toBe('paid');
-      // Ship totals: 9.00 + 20% VAT + 4.99 flat shipping.
-      expect(order!.grandTotal.toString()).toBe('15.79');
+      // Ship totals: 9.00 + 7.5% VAT, no flat shipping in the test config.
+      expect(order!.grandTotal.toString()).toBe('9.68');
 
       const after = await readVariant(chewVariantUuid);
       expect(after.stockQuantity).toBe(baseline.stockQuantity - 1);
       expect(after.stockReserved).toBe(baseline.stockReserved);
     });
 
-    it('pauses a prescription subscription until Pharmacy approves', async () => {
-      const created = (
-        await post('/subscriptions', tokenA)
-          .send({ variantId: rxVariantId, frequency: 'monthly' })
-          .expect(201)
-      ).body as Envelope<SubscriptionDto>;
-      await forceDue(created.data.id);
-
-      await tick.tickOnce();
-
-      const sub = await readSub(created.data.id);
-      expect(sub.status).toBe('paused');
+    it('rejects a prescription subscription at creation (M11)', async () => {
+      const res = await post('/subscriptions', tokenA)
+        .send({ variantId: rxVariantId, frequency: 'monthly' })
+        .expect(422);
+      expect((res.body as ErrorEnvelope).error.code).toBe(
+        'SUBSCRIPTION_NOT_ALLOWED_FOR_RX',
+      );
     });
 
     it('pauses instead of ordering when stock cannot be reserved', async () => {
@@ -863,7 +863,7 @@ describe('Commerce composite, downloads & subscriptions (e2e)', () => {
       });
       try {
         await forceDue(created.data.id);
-        await tick.tickOnce();
+        await tick.scan();
         const sub = await readSub(created.data.id);
         expect(sub.status).toBe('paused');
       } finally {

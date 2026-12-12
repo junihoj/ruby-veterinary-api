@@ -18,6 +18,20 @@ import {
   PrescriptionRejectedNotificationHandler,
   PrescriptionRequestedNotificationHandler,
 } from './application/handlers/prescription-notification.handlers';
+import {
+  DownloadGrantIssuedNotificationHandler,
+  OrderCancelledNotificationHandler,
+  OrderFulfilmentAdvancedNotificationHandler,
+  OrderPaymentLinkNotificationHandler,
+  OrderPlacedNotificationHandler,
+  OrderRefundedNotificationHandler,
+  PaymentCapturedNotificationHandler,
+  PaymentFailedNotificationHandler,
+  SubscriptionActivatedNotificationHandler,
+  SubscriptionCancelledNotificationHandler,
+  SubscriptionPausedNotificationHandler,
+  SubscriptionRenewalFailedNotificationHandler,
+} from './application/handlers/commerce-notification.handlers';
 import { NotificationContextFactory } from './application/services/notification-context.factory';
 import { NotificationEventService } from './application/services/notification-event.service';
 import { NotificationsService } from './application/services/notifications.service';
@@ -41,6 +55,18 @@ const EVENT_HANDLERS = [
   PrescriptionQueriedNotificationHandler,
   NewsletterSubscriptionRequestedNotificationHandler,
   NewsletterSubscribedNotificationHandler,
+  OrderPlacedNotificationHandler,
+  OrderPaymentLinkNotificationHandler,
+  PaymentCapturedNotificationHandler,
+  PaymentFailedNotificationHandler,
+  OrderFulfilmentAdvancedNotificationHandler,
+  OrderCancelledNotificationHandler,
+  OrderRefundedNotificationHandler,
+  DownloadGrantIssuedNotificationHandler,
+  SubscriptionActivatedNotificationHandler,
+  SubscriptionRenewalFailedNotificationHandler,
+  SubscriptionPausedNotificationHandler,
+  SubscriptionCancelledNotificationHandler,
 ];
 
 /**

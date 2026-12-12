@@ -35,7 +35,9 @@ export class CommerceDashboardRepository {
       lowStock,
     ] = await Promise.all([
       this.prisma.order.count({ where: { status: 'awaiting_prescription' } }),
-      this.prisma.order.count({ where: { status: 'pending_payment' } }),
+      this.prisma.order.count({
+        where: { status: { in: ['pending_payment', 'awaiting_payment'] } },
+      }),
       this.prisma.order.count({
         where: {
           status: { in: ['paid', 'fulfilling'] },

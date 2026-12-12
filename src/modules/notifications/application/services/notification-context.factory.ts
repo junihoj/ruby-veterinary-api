@@ -10,6 +10,20 @@ import type { PrescriptionRejectedPayload } from '../../../pharmacy-authorisatio
 import type { PrescriptionQueriedPayload } from '../../../pharmacy-authorisation/application/events/prescription-queried.event';
 import type { NewsletterSubscriptionRequestedPayload } from '../../../publishing/application/events/newsletter-subscription-requested.event';
 import type { NewsletterSubscribedPayload } from '../../../publishing/application/events/newsletter-subscribed.event';
+import type {
+  DownloadGrantIssuedPayload,
+  OrderCancelledPayload,
+  OrderFulfilmentAdvancedPayload,
+  OrderPaymentLinkIssuedPayload,
+  OrderPlacedPayload,
+  OrderRefundedPayload,
+  PaymentCapturedPayload,
+  SubscriptionActivatedPayload,
+  SubscriptionCancelledPayload,
+  SubscriptionPausedPayload,
+} from '../../../commerce/application/events/commerce.events';
+import type { PaymentFailedPayload } from '../../../commerce/application/events/payment-failed.event';
+import type { SubscriptionRenewalFailedPayload } from '../../../commerce/application/events/subscription-renewal-failed.event';
 
 @Injectable()
 export class NotificationContextFactory {
@@ -305,6 +319,352 @@ export class NotificationContextFactory {
       actionLabel: 'Read the latest articles',
       unsubscribeUrl: payload.unsubscribeUrl,
     };
+  }
+
+  // ---- M11 commerce notifications (ids/amounts only in event payloads) ----
+
+  orderPlaced(payload: OrderPlacedPayload, ownerName: string): TemplateContext {
+    return {
+      subjectLine: payload.hasRx
+        ? 'We received your order — awaiting prescription review'
+        : 'We received your order',
+      preheader: payload.hasRx
+        ? 'A veterinarian will review your prescription request.'
+        : 'Your order is waiting for payment.',
+      recipientName: ownerName,
+      headline: payload.hasRx ? 'Order received' : 'Order received',
+      intro: payload.hasRx
+        ? 'Thank you for your order. Because it contains prescription items, a veterinarian must approve the request before payment. We will email you a secure payment link once it is approved.'
+        : 'Thank you for your order. Complete payment using the secure link in your account to start fulfilment.',
+      details: [
+        { label: 'Order', value: payload.orderId },
+        {
+          label: 'Items',
+          value: `${payload.itemCount} item(s)`,
+        },
+        { label: 'Total', value: `${payload.amount} ${payload.currency}` },
+        {
+          label: 'Status',
+          value: payload.hasRx
+            ? 'Awaiting prescription review'
+            : 'Awaiting payment',
+        },
+      ],
+      reference: payload.orderId,
+      closing: 'You can review the order any time in your account.',
+    };
+  }
+
+  orderPaymentLink(
+    payload: OrderPaymentLinkIssuedPayload,
+    ownerName: string,
+  ): TemplateContext {
+    return {
+      subjectLine: 'Your prescription has been approved — payment link inside',
+      preheader: 'Complete payment to start fulfilment.',
+      recipientName: ownerName,
+      headline: 'Payment link ready',
+      intro:
+        'The clinical team has approved your prescription request. Use the secure link below to complete payment for your order.',
+      details: [
+        { label: 'Order', value: payload.orderId },
+        { label: 'Amount', value: `${payload.amount} ${payload.currency}` },
+        { label: 'Next step', value: 'Complete payment' },
+      ],
+      reference: payload.orderId,
+      closing: 'The payment link expires with your reservation window.',
+      actionUrl: payload.checkoutUrl,
+      actionLabel: 'Pay securely',
+    };
+  }
+
+  orderPaid(
+    payload: PaymentCapturedPayload,
+    ownerName: string,
+  ): TemplateContext {
+    return {
+      subjectLine: 'Payment received — thank you',
+      preheader: 'We are preparing your order.',
+      recipientName: ownerName,
+      headline: 'Payment received',
+      intro:
+        'We have received your payment and your order is now being prepared. We will email you again when it ships or is ready for collection.',
+      details: [
+        { label: 'Order', value: payload.orderId },
+        { label: 'Amount', value: `${payload.amount} ${payload.currency}` },
+        { label: 'Status', value: 'Paid' },
+      ],
+      reference: payload.orderId,
+      closing: 'Thank you for choosing Ruby Veterinary Clinic.',
+    };
+  }
+
+  orderPaymentFailed(
+    payload: PaymentFailedPayload,
+    ownerName: string,
+  ): TemplateContext {
+    return {
+      subjectLine: 'We could not process your payment',
+      preheader: 'Your order was not completed.',
+      recipientName: ownerName,
+      headline: 'Payment not completed',
+      intro:
+        'The payment for your order did not go through, so the order was cancelled and any reserved stock released. You are welcome to place a new order any time.',
+      details: [
+        { label: 'Order', value: payload.orderId },
+        { label: 'Reference', value: payload.failureCode },
+        { label: 'Status', value: 'Cancelled' },
+      ],
+      reference: payload.orderId,
+      closing: 'If you need help, please contact the clinic.',
+      actionUrl: this.config.clinic.contactUrl,
+      actionLabel: 'Contact the clinic',
+    };
+  }
+
+  orderTransitioned(
+    payload: OrderFulfilmentAdvancedPayload,
+    ownerName: string,
+  ): TemplateContext {
+    const copy = this.fulfilmentCopy(payload.to);
+    return {
+      subjectLine: copy.subjectLine,
+      preheader: copy.preheader,
+      recipientName: ownerName,
+      headline: copy.headline,
+      intro: copy.intro,
+      details: [
+        { label: 'Order', value: payload.orderId },
+        { label: 'Status', value: copy.statusLabel },
+        { label: 'Method', value: payload.method },
+      ],
+      reference: payload.orderId,
+      closing: copy.closing,
+      actionUrl: this.config.clinic.contactUrl,
+      actionLabel: 'Contact the clinic',
+    };
+  }
+
+  orderCancelled(
+    payload: OrderCancelledPayload,
+    ownerName: string,
+  ): TemplateContext {
+    return {
+      subjectLine: 'Your order was cancelled',
+      preheader: 'The order will not be processed.',
+      recipientName: ownerName,
+      headline: 'Order cancelled',
+      intro:
+        'Your order has been cancelled. If a payment was captured, any refund will follow the original payment method.',
+      details: [
+        { label: 'Order', value: payload.orderId },
+        { label: 'Reason', value: payload.reason },
+        { label: 'Status', value: 'Cancelled' },
+      ],
+      reference: payload.orderId,
+      closing: 'If you have questions, please contact the clinic.',
+      actionUrl: this.config.clinic.contactUrl,
+      actionLabel: 'Contact the clinic',
+    };
+  }
+
+  orderRefunded(
+    payload: OrderRefundedPayload,
+    ownerName: string,
+  ): TemplateContext {
+    return {
+      subjectLine: 'Your refund has been processed',
+      preheader: 'Funds will return to your original payment method.',
+      recipientName: ownerName,
+      headline: 'Refund processed',
+      intro:
+        'We have processed a refund for your order. Depending on your bank, it may take a few business days to appear.',
+      details: [
+        { label: 'Order', value: payload.orderId },
+        { label: 'Amount', value: `${payload.amount} ${payload.currency}` },
+        {
+          label: 'Type',
+          value: payload.full ? 'Full refund' : 'Partial refund',
+        },
+      ],
+      reference: payload.orderId,
+      closing: 'Thank you for your patience.',
+    };
+  }
+
+  downloadReady(
+    payload: DownloadGrantIssuedPayload,
+    ownerName: string,
+  ): TemplateContext {
+    return {
+      subjectLine: 'Your downloads are ready',
+      preheader: 'Access your files from your account.',
+      recipientName: ownerName,
+      headline: 'Downloads ready',
+      intro:
+        'Your purchase is complete and your download links are ready in your account.',
+      details: [
+        { label: 'Order', value: payload.orderId },
+        {
+          label: 'Files',
+          value: `${payload.grantIds.length} file(s)`,
+        },
+      ],
+      reference: payload.orderId,
+      closing: 'Download links may expire; save your files.',
+      actionUrl: `${this.config.email.appPublicUrl}/account/orders`,
+      actionLabel: 'Open your orders',
+    };
+  }
+
+  subscriptionActivated(
+    payload: SubscriptionActivatedPayload,
+    ownerName: string,
+  ): TemplateContext {
+    return {
+      subjectLine: 'Your auto-refill is active',
+      preheader: 'We will remind you before each delivery.',
+      recipientName: ownerName,
+      headline: 'Auto-refill active',
+      intro:
+        'Your auto-refill subscription is active. We will place the next order automatically when it is due.',
+      details: [
+        { label: 'Subscription', value: payload.subscriptionId },
+        { label: 'Next order', value: payload.nextOrderAt },
+        { label: 'Status', value: 'Active' },
+      ],
+      reference: payload.subscriptionId,
+      closing: 'You can pause or cancel any time in your account.',
+    };
+  }
+
+  subscriptionRenewalFailed(
+    payload: SubscriptionRenewalFailedPayload,
+    ownerName: string,
+  ): TemplateContext {
+    return {
+      subjectLine: 'We could not renew your auto-refill',
+      preheader: 'Please check your payment method.',
+      recipientName: ownerName,
+      headline: 'Auto-refill needs attention',
+      intro:
+        'We could not place your scheduled auto-refill. We will try again, but please check your payment details in your account.',
+      details: [
+        { label: 'Subscription', value: payload.subscriptionId },
+        { label: 'Period', value: payload.period },
+        { label: 'Reason', value: payload.reason },
+      ],
+      reference: payload.subscriptionId,
+      closing: 'Contact the clinic if you need help updating your details.',
+      actionUrl: `${this.config.email.appPublicUrl}/account/subscriptions`,
+      actionLabel: 'Manage subscriptions',
+    };
+  }
+
+  subscriptionPaused(
+    payload: SubscriptionPausedPayload,
+    ownerName: string,
+  ): TemplateContext {
+    return {
+      subjectLine: 'Your auto-refill is paused',
+      preheader: 'No further orders will be placed until you resume.',
+      recipientName: ownerName,
+      headline: 'Auto-refill paused',
+      intro:
+        'Your auto-refill subscription has been paused, so no further orders will be placed automatically.',
+      details: [
+        { label: 'Subscription', value: payload.subscriptionId },
+        { label: 'Reason', value: payload.reason },
+        { label: 'Status', value: 'Paused' },
+      ],
+      reference: payload.subscriptionId,
+      closing: 'You can resume any time from your account.',
+      actionUrl: `${this.config.email.appPublicUrl}/account/subscriptions`,
+      actionLabel: 'Manage subscriptions',
+    };
+  }
+
+  subscriptionCancelled(
+    payload: SubscriptionCancelledPayload,
+    ownerName: string,
+  ): TemplateContext {
+    return {
+      subjectLine: 'Your auto-refill is cancelled',
+      preheader: 'Existing orders are unaffected.',
+      recipientName: ownerName,
+      headline: 'Auto-refill cancelled',
+      intro:
+        'Your auto-refill subscription has been cancelled. Any orders already placed are unaffected.',
+      details: [
+        { label: 'Subscription', value: payload.subscriptionId },
+        { label: 'Reason', value: payload.reason },
+        { label: 'Status', value: 'Cancelled' },
+      ],
+      reference: payload.subscriptionId,
+      closing: 'Thank you for choosing Ruby Veterinary Clinic.',
+    };
+  }
+
+  private fulfilmentCopy(to: string): {
+    subjectLine: string;
+    preheader: string;
+    headline: string;
+    intro: string;
+    statusLabel: string;
+    closing: string;
+  } {
+    switch (to) {
+      case 'shipped':
+        return {
+          subjectLine: 'Your order has shipped',
+          preheader: 'Your order is on its way.',
+          headline: 'Order shipped',
+          intro:
+            'Your order has been dispatched. Tracking details, if available, are shown in your account.',
+          statusLabel: 'Shipped',
+          closing: 'Thank you for choosing Ruby Veterinary Clinic.',
+        };
+      case 'ready_for_pickup':
+        return {
+          subjectLine: 'Your order is ready for pickup',
+          preheader: 'Collect your order from the clinic.',
+          headline: 'Ready for pickup',
+          intro:
+            'Your order is ready to collect from Ruby Veterinary Clinic. Please bring your order reference when you visit.',
+          statusLabel: 'Ready for pickup',
+          closing: 'We look forward to seeing you.',
+        };
+      case 'picked_up':
+        return {
+          subjectLine: 'Your order was collected',
+          preheader: 'Thank you for collecting your order.',
+          headline: 'Order collected',
+          intro:
+            'Your order has been collected from Ruby Veterinary Clinic. If anything is missing or damaged, please contact the clinic.',
+          statusLabel: 'Collected',
+          closing: 'Thank you for choosing Ruby Veterinary Clinic.',
+        };
+      case 'cancelled':
+        return {
+          subjectLine: 'Your fulfilment was cancelled',
+          preheader: 'The order will not be delivered.',
+          headline: 'Fulfilment cancelled',
+          intro:
+            'The fulfilment of your order has been cancelled. If a payment was captured, any refund will follow the original payment method.',
+          statusLabel: 'Cancelled',
+          closing: 'If you have questions, please contact the clinic.',
+        };
+      default:
+        return {
+          subjectLine: 'Your order was delivered',
+          preheader: 'We hope everything arrived safely.',
+          headline: 'Order delivered',
+          intro:
+            'Your order has been marked as delivered. If anything is missing or damaged, please contact the clinic.',
+          statusLabel: 'Delivered',
+          closing: 'Thank you for choosing Ruby Veterinary Clinic.',
+        };
+    }
   }
 
   private petLabel(name: string, species: string | null): string {

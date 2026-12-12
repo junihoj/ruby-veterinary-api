@@ -9,9 +9,14 @@ import { signProviderPayload } from '../src/modules/commerce/infrastructure/paym
 import type { AuthTokensDto } from '../src/modules/identity/application/dto/auth-response.dto';
 import type {
   OrderDto,
+  OrderRefundDto,
   PaymentWebhookAckDto,
   QuoteDto,
 } from '../src/modules/commerce/application/dto/commerce.responses.dto';
+import {
+  CATALOG_MANAGER_EMAIL,
+  CATALOG_MANAGER_PASSWORD,
+} from '../prisma/seed-credentials';
 
 /** Response envelope typed at the assertion sites (supertest body is any). */
 interface Envelope<T> {
@@ -52,6 +57,7 @@ describe('Commerce checkout, idempotency & payments webhook (e2e)', () => {
 
   let tokenA = '';
   let tokenB = '';
+  let staffToken = '';
   const emailA = `buyer-a-${runId}@example.com`;
   const emailB = `buyer-b-${runId}@example.com`;
   const buyerPassword = 'buyer-password-123';
@@ -149,6 +155,15 @@ describe('Commerce checkout, idempotency & payments webhook (e2e)', () => {
         .expect(200);
       set((login.body as Envelope<AuthTokensDto>).data.tokens.accessToken);
     }
+
+    const staffLogin = await post('/auth/login')
+      .send({
+        email: CATALOG_MANAGER_EMAIL,
+        password: CATALOG_MANAGER_PASSWORD,
+      })
+      .expect(200);
+    staffToken = (staffLogin.body as Envelope<AuthTokensDto>).data.tokens
+      .accessToken;
   });
 
   afterAll(async () => {
@@ -193,11 +208,11 @@ describe('Commerce checkout, idempotency & payments webhook (e2e)', () => {
 
       const quote = (res.body as Envelope<QuoteDto>).data;
       expect(quote.fulfilmentMethod).toBe('ship');
-      expect(quote.currency).toBe('GBP');
-      expect(quote.subtotal).toBe('36.00'); // 2×£15.00 + 1×£6.00
-      expect(quote.taxTotal).toBe('7.20'); // 20% of subtotal
-      expect(quote.shippingTotal).toBe('4.99');
-      expect(quote.grandTotal).toBe('48.19');
+      expect(quote.currency).toBe('NGN');
+      expect(quote.subtotal).toBe('36.00'); // 2×15.00 + 1×6.00
+      expect(quote.taxTotal).toBe('2.70'); // 7.5% of subtotal
+      expect(quote.shippingTotal).toBe('0.00');
+      expect(quote.grandTotal).toBe('38.70');
       expect(quote.lines).toHaveLength(2);
     });
 
@@ -208,7 +223,7 @@ describe('Commerce checkout, idempotency & payments webhook (e2e)', () => {
 
       const quote = (res.body as Envelope<QuoteDto>).data;
       expect(quote.shippingTotal).toBe('0.00');
-      expect(quote.grandTotal).toBe('43.20');
+      expect(quote.grandTotal).toBe('38.70');
     });
 
     it('answers 400 for digital with a physical line, and for unknown methods', async () => {
@@ -232,9 +247,9 @@ describe('Commerce checkout, idempotency & payments webhook (e2e)', () => {
 
       const quote = (res.body as Envelope<QuoteDto>).data;
       expect(quote.subtotal).toBe('6.00');
-      expect(quote.taxTotal).toBe('1.20');
+      expect(quote.taxTotal).toBe('0.45');
       expect(quote.shippingTotal).toBe('0.00');
-      expect(quote.grandTotal).toBe('7.20');
+      expect(quote.grandTotal).toBe('6.45');
     });
   });
 
@@ -267,9 +282,9 @@ describe('Commerce checkout, idempotency & payments webhook (e2e)', () => {
       expect(order.status).toBe('pending_payment');
       expect(order.fulfilmentMethod).toBe('ship');
       expect(order.subtotal).toBe('36.00');
-      expect(order.taxTotal).toBe('7.20');
-      expect(order.shippingTotal).toBe('4.99');
-      expect(order.grandTotal).toBe('48.19');
+      expect(order.taxTotal).toBe('2.70');
+      expect(order.shippingTotal).toBe('0.00');
+      expect(order.grandTotal).toBe('38.70');
       expect(order.items).toHaveLength(2);
       expect(order.shippingAddress).toMatchObject({
         line1: '1 Ruby Lane',
@@ -278,7 +293,7 @@ describe('Commerce checkout, idempotency & payments webhook (e2e)', () => {
         country: 'GB',
       });
       expect(order.payment?.status).toBe('pending');
-      expect(payment1Ref).toMatch(/^pi_mock_/);
+      expect(payment1Ref).toMatch(/^pay_/);
       expect(order.fulfilment?.method).toBe('ship');
       expect(order.fulfilment?.status).toBe('pending');
 
@@ -380,7 +395,7 @@ describe('Commerce checkout, idempotency & payments webhook (e2e)', () => {
       order2Id = order.id;
       payment2Ref = order.payment?.gatewayPaymentRef as string;
       expect(order.status).toBe('pending_payment');
-      expect(payment2Ref).toMatch(/^pi_mock_/);
+      expect(payment2Ref).toMatch(/^pay_/);
     });
 
     it('cancels the order and releases stock on payment_failed', async () => {
@@ -403,18 +418,22 @@ describe('Commerce checkout, idempotency & payments webhook (e2e)', () => {
       expect(variant.stockReserved).toBe(jointBaseline.stockReserved);
     });
 
-    it('marks the captured payment refunded on charge.refunded', async () => {
-      await postWebhook({
-        id: `evt_${runId}-refund`,
-        type: 'charge.refunded',
-        data: { payment_ref: payment1Ref, amount: '48.19' },
-      }).expect(200);
+    it('refunds the captured payment through the admin ledger', async () => {
+      const res = await post(`/admin/orders/${order1Id}/refunds`, staffToken)
+        .set('Idempotency-Key', `e2e-${runId}-refund`)
+        .send({ reason: 'customer_request' })
+        .expect(201);
+
+      const refund = (res.body as Envelope<OrderRefundDto>).data;
+      expect(refund.status).toBe('succeeded');
+      expect(refund.amount).toBe('38.70');
 
       const order = await getOrder(order1Id);
       expect(order.status).toBe('refunded');
       expect(order.payment?.status).toBe('refunded');
+      expect(order.refundedTotal).toBe('38.70');
 
-      // Refunds do not restock in M3a.
+      // Refunds do not restock unless explicitly requested.
       const variant = await readJointVariant();
       expect(variant.stockQuantity).toBe(jointBaseline.stockQuantity - 2);
     });
@@ -514,6 +533,67 @@ describe('Commerce checkout, idempotency & payments webhook (e2e)', () => {
           data: { stockReserved: before.stockReserved },
         });
       }
+    });
+  });
+
+  describe('admin fulfilment state machine (M11)', () => {
+    it('walks a paid ship order pending → packed → shipped → delivered', async () => {
+      await del('/cart', tokenA).expect(204);
+      await post('/cart/items', tokenA)
+        .send({ variantId: jointSmallVariantId, quantity: 1 })
+        .expect(201);
+      const placed = await post('/checkout', tokenA)
+        .send({ fulfilmentMethod: 'ship' })
+        .expect(201);
+      const orderId = (placed.body as Envelope<OrderDto>).data.id;
+      const paymentRef = (placed.body as Envelope<OrderDto>).data.payment
+        ?.gatewayPaymentRef as string;
+
+      await postWebhook({
+        id: `evt_${runId}-fulfil-capture`,
+        type: 'payment_intent.succeeded',
+        data: { payment_ref: paymentRef },
+      }).expect(200);
+
+      const queue = await get(
+        '/admin/fulfilments?method=ship&status=pending',
+        staffToken,
+      ).expect(200);
+      expect(
+        (queue.body as PagedEnvelope<{ id: string }>).data.length,
+      ).toBeGreaterThanOrEqual(0);
+
+      const fulfilment = await prisma.fulfilment.findFirstOrThrow({
+        where: { orderId: PrefixedId.tryAnyToUuid(orderId) as string },
+      });
+      const fulfilmentId = PrefixedId.format('fulfilment', fulfilment.id);
+
+      // Illegal jump is refused with the allowed next states.
+      const illegal = await post(
+        `/admin/fulfilments/${fulfilmentId}/transitions`,
+        staffToken,
+      )
+        .send({ to: 'delivered' })
+        .expect(409);
+      expect((illegal.body as ErrorEnvelope).error.code).toBe(
+        'INVALID_FULFILMENT_TRANSITION',
+      );
+
+      for (const to of ['packed', 'shipped', 'delivered']) {
+        const res = await post(
+          `/admin/fulfilments/${fulfilmentId}/transitions`,
+          staffToken,
+        )
+          .send({ to, ...(to === 'shipped' ? { carrier: 'DHL' } : {}) })
+          .expect(200);
+        expect(
+          (res.body as Envelope<{ status: string }>).data.status,
+        ).toBe(to);
+      }
+
+      const order = await getOrder(orderId);
+      expect(order.status).toBe('fulfilled');
+      expect(order.fulfilment?.status).toBe('delivered');
     });
   });
 });

@@ -38,6 +38,9 @@ export class SubscriptionRepository {
     petId: string | null;
     frequency: string;
     nextOrderAt: Date;
+    authorizationRef?: string | null;
+    authorizationProvider?: string | null;
+    consentAt?: Date | null;
   }) {
     return this.prisma.subscription.create({
       data,
@@ -52,7 +55,17 @@ export class SubscriptionRepository {
   async updateOwned(
     userId: string,
     subscriptionId: string,
-    data: { status?: string; cancelReason?: string | null },
+    data: {
+      status?: string;
+      cancelReason?: string | null;
+      cancelledAt?: Date | null;
+      pausedAt?: Date | null;
+      activatedAt?: Date | null;
+      nextOrderAt?: Date;
+      nextRetryAt?: Date | null;
+      renewalAttempts?: number;
+      lastFailureReason?: string | null;
+    },
   ) {
     const result = await this.prisma.subscription.updateMany({
       where: { id: subscriptionId, userId },
@@ -62,13 +75,18 @@ export class SubscriptionRepository {
   }
 
   /**
-   * Due active rows for one timer tick. Claiming is *not* done here — the
-   * tick claims each row with a conditional `next_order_at` advance so a
-   * concurrent tick can never double-order the same due date.
+   * Due active rows for one renewal scan. Claiming is *not* done here — the
+   * job claims each row with a conditional `next_order_at` advance so a
+   * concurrent tick can never double-order the same due date. A retry
+   * (`next_retry_at` in the future) is not due yet.
    */
   async listDue(limit: number, now: Date) {
     return this.prisma.subscription.findMany({
-      where: { status: 'active', nextOrderAt: { lte: now } },
+      where: {
+        status: 'active',
+        nextOrderAt: { lte: now },
+        OR: [{ nextRetryAt: null }, { nextRetryAt: { lte: now } }],
+      },
       include: {
         product: {
           select: {
@@ -89,6 +107,116 @@ export class SubscriptionRepository {
       orderBy: { nextOrderAt: 'asc' },
       take: limit,
     });
+  }
+
+  /** One row for the renewal job, including the stored authorization. */
+  async findForRenewal(subscriptionId: string) {
+    return this.prisma.subscription.findUnique({
+      where: { id: subscriptionId },
+      select: {
+        id: true,
+        userId: true,
+        petId: true,
+        frequency: true,
+        status: true,
+        nextOrderAt: true,
+        renewalAttempts: true,
+        authorizationRef: true,
+        authorizationProvider: true,
+      },
+    });
+  }
+
+  /**
+   * Insert-or-find the ledger row for a billing period. The unique
+   * `(subscription_id, period)` constraint makes concurrent ticks converge on
+   * one row; a retry bumps `attempts` on the same period.
+   */
+  async claimRenewal(subscriptionId: string, period: Date) {
+    const existing = await this.prisma.subscriptionRenewal.findUnique({
+      where: {
+        subscriptionId_period: { subscriptionId, period },
+      },
+    });
+    if (existing) {
+      if (existing.status === 'succeeded' || existing.status === 'skipped') {
+        return existing;
+      }
+      return this.prisma.subscriptionRenewal.update({
+        where: { id: existing.id },
+        data: { status: 'pending', attempts: { increment: 1 } },
+      });
+    }
+    return this.prisma.subscriptionRenewal.create({
+      data: { subscriptionId, period, status: 'pending', attempts: 1 },
+    });
+  }
+
+  async markRenewalSucceeded(
+    renewalId: string,
+    orderId: string,
+  ): Promise<void> {
+    await this.prisma.subscriptionRenewal.updateMany({
+      where: { id: renewalId, status: 'pending' },
+      data: { status: 'succeeded', orderId, failureReason: null },
+    });
+  }
+
+  async markRenewalFailed(
+    renewalId: string,
+    failureReason: string,
+  ): Promise<void> {
+    await this.prisma.subscriptionRenewal.updateMany({
+      where: { id: renewalId, status: 'pending' },
+      data: { status: 'failed', failureReason },
+    });
+  }
+
+  /** Successful renewal clears dunning state and the retry gate. */
+  async recordRenewalSuccess(subscriptionId: string): Promise<void> {
+    await this.prisma.subscription.updateMany({
+      where: { id: subscriptionId },
+      data: { renewalAttempts: 0, nextRetryAt: null, lastFailureReason: null },
+    });
+  }
+
+  /**
+   * Failure bookkeeping: bump the attempt counter, set the dunning gate, and
+   * return the new attempt count so the caller can decide to pause.
+   */
+  async recordRenewalFailure(
+    subscriptionId: string,
+    input: { failureReason: string; nextRetryAt: Date | null },
+  ): Promise<void> {
+    await this.prisma.subscription.updateMany({
+      where: { id: subscriptionId },
+      data: {
+        renewalAttempts: { increment: 1 },
+        nextRetryAt: input.nextRetryAt,
+        lastFailureReason: input.failureReason,
+      },
+    });
+  }
+
+  async pauseWithReason(subscriptionId: string, reason: string): Promise<void> {
+    await this.prisma.subscription.updateMany({
+      where: { id: subscriptionId, status: 'active' },
+      data: {
+        status: 'paused',
+        pausedAt: new Date(),
+        lastFailureReason: reason,
+        nextRetryAt: null,
+      },
+    });
+  }
+
+  /** Current dunning attempt count (0 for a fresh subscription). */
+  async currentAttempts(subscriptionId: string): Promise<number> {
+    const row = await this.prisma.subscription.findUnique({
+      where: { id: subscriptionId },
+      select: { renewalAttempts: true },
+    });
+    return row?.renewalAttempts ?? 0;
   }
 
   /**

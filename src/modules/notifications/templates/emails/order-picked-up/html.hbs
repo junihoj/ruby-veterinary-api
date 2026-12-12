@@ -1,0 +1,16 @@
+{{#> layout}}
+<h1>{{headline}}</h1>
+<p>Hi {{recipientName}},</p>
+<p>{{intro}}</p>
+{{#if reference}}<p class="reference">Reference: {{reference}}</p>{{/if}}
+<table role="presentation" class="details">
+  <tbody>
+    {{#each details}}
+    <tr><th>{{label}}</th><td>{{value}}</td></tr>
+    {{/each}}
+  </tbody>
+</table>
+{{#if actionUrl}}{{> button href=actionUrl label=actionLabel}}{{/if}}
+{{#if note}}<p class="note">{{note}}</p>{{/if}}
+<p>{{closing}}</p>
+{{/layout}}

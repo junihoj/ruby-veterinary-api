@@ -10,6 +10,11 @@ function productionEnv(): EnvVariables {
   env.SMTP_PASS = 'secret';
   env.EMAIL_FROM_ADDRESS = 'no-reply@example.com';
   env.NEWSLETTER_TOKEN_SECRET = 'a-production-secret';
+  // M11: production refuses the mock gateway and requires Paystack + NGN.
+  env.PAYMENT_PROVIDER = 'paystack';
+  env.PAYSTACK_SECRET_KEY = 'sk_test_production';
+  env.PAYSTACK_PUBLIC_KEY = 'pk_test_production';
+  env.CLINIC_CURRENCY = 'NGN';
   return env;
 }
 

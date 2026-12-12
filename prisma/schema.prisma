@@ -815,6 +815,7 @@ model Cart {
   items CartItem[]
 
   // uq_carts_open_user partial unique lives in migration raw SQL
+  @@index([status, updatedAt], map: "ix_carts_status_updated")
   @@map("carts")
   @@schema("commerce")
 }
@@ -865,7 +866,9 @@ model Order {
   id                String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
   userId            String    @map("user_id") @db.Uuid // cross-schema
   clientId          String?   @map("client_id") @db.Uuid // cross-schema → clients.id
-  status            String    @default("pending_payment") @db.Text // pending_payment | awaiting_prescription | paid | fulfilling | fulfilled | cancelled | refunded
+  // pending_payment | awaiting_prescription | awaiting_payment | paid |
+  // fulfilling | fulfilled | cancelled | refunded
+  status            String    @default("pending_payment") @db.Text
   subtotal          Decimal   @db.Decimal(10, 2)
   taxTotal          Decimal   @map("tax_total") @db.Decimal(10, 2)
   shippingTotal     Decimal   @map("shipping_total") @db.Decimal(10, 2) // 0 for pickup and digital
@@ -874,15 +877,23 @@ model Order {
   fulfilmentMethod  String    @map("fulfilment_method") @db.Text // ship | pickup | digital
   shippingAddressJson Json?   @map("shipping_address_json")
   idempotencyKey    String?   @unique(map: "uq_orders_idempotency") @map("idempotency_key") @db.Text
+  hasRxLines        Boolean   @default(false) @map("has_rx_lines")
+  reservationExpiresAt DateTime? @map("reservation_expires_at") @db.Timestamptz
+  paidAt            DateTime? @map("paid_at") @db.Timestamptz
+  cancelledAt       DateTime? @map("cancelled_at") @db.Timestamptz
+  cancelReason      String?   @map("cancel_reason") @db.Text
+  refundedTotal     Decimal   @default(0) @map("refunded_total") @db.Decimal(10, 2)
   placedAt          DateTime  @map("placed_at") @db.Timestamptz
   updatedAt         DateTime  @updatedAt @map("updated_at") @db.Timestamptz
 
   items      OrderItem[]
   fulfilments Fulfilment[]
   payments   Payment[]
+  refunds    PaymentRefund[]
 
   @@index([userId, placedAt(sort: Desc)], map: "ix_orders_user_placed")
   @@index([status, placedAt(sort: Desc)], map: "ix_orders_status")
+  @@index([status, reservationExpiresAt], map: "ix_orders_status_reservation")
   @@map("orders")
   @@schema("commerce")
 }
@@ -936,17 +947,48 @@ model Fulfilment {
   id              String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
   orderId         String    @map("order_id") @db.Uuid
   method          String    @db.Text // ship | pickup | digital
-  status          String    @default("pending") @db.Text // pending | ready | handed_over | shipped | delivered | cancelled
+  // pending | packed | shipped | delivered | ready_for_pickup | picked_up | cancelled
+  status          String    @default("pending") @db.Text
   carrier         String?   @db.Text
   trackingNumber  String?   @map("tracking_number") @db.Text
+  trackingUrl     String?   @map("tracking_url") @db.Text
   pickupCode      String?   @map("pickup_code") @db.Text
+  collectedBy     String?   @map("collected_by") @db.Text
+  pickupVerified  Boolean   @default(false) @map("pickup_verified")
   estimatedReadyAt DateTime? @map("estimated_ready_at") @db.Timestamptz
+  packedAt        DateTime? @map("packed_at") @db.Timestamptz
+  shippedAt       DateTime? @map("shipped_at") @db.Timestamptz
+  readyAt         DateTime? @map("ready_at") @db.Timestamptz
+  pickedUpAt      DateTime? @map("picked_up_at") @db.Timestamptz
   completedAt     DateTime? @map("completed_at") @db.Timestamptz
+  cancelledAt     DateTime? @map("cancelled_at") @db.Timestamptz
+  cancelReason    String?   @map("cancel_reason") @db.Text
   createdAt       DateTime  @default(now()) @map("created_at") @db.Timestamptz
 
-  order Order @relation(fields: [orderId], references: [id])
+  order   Order            @relation(fields: [orderId], references: [id])
+  events  FulfilmentEvent[]
 
+  @@index([status, createdAt], map: "ix_fulfilments_status")
   @@map("fulfilments")
+  @@schema("commerce")
+}
+
+/// commerce.fulfilment_events — insert-only transition history
+model FulfilmentEvent {
+  id           String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  fulfilmentId String   @map("fulfilment_id") @db.Uuid
+  orderId      String   @map("order_id") @db.Uuid
+  fromStatus   String   @map("from_status") @db.Text
+  toStatus     String   @map("to_status") @db.Text
+  actorUserId  String?  @map("actor_user_id") @db.Uuid // null for system/digital
+  metadata     Json?
+  createdAt    DateTime @default(now()) @map("created_at") @db.Timestamptz
+
+  fulfilment Fulfilment @relation(fields: [fulfilmentId], references: [id])
+
+  @@index([fulfilmentId, createdAt], map: "ix_fulfilment_events_fulfilment")
+  @@index([orderId, createdAt], map: "ix_fulfilment_events_order")
+  @@map("fulfilment_events")
   @@schema("commerce")
 }
 
@@ -954,21 +996,52 @@ model Fulfilment {
 model Payment {
   id                String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
   orderId           String    @map("order_id") @db.Uuid
-  gateway           String    @db.Text // stripe | paypal | mock
+  gateway           String    @db.Text // paystack | mock (legacy stripe/paypal readable)
   gatewayPaymentRef String    @map("gateway_payment_ref") @db.Text
   status            String    @default("pending") @db.Text // pending | captured | failed | refunded | partially_refunded
   amount            Decimal   @db.Decimal(10, 2)
   currency          String    @db.Char(3)
+  checkoutUrl       String?   @map("checkout_url") @db.Text
+  authorizationCode String?   @map("authorization_code") @db.Text
+  refundedAmount    Decimal   @default(0) @map("refunded_amount") @db.Decimal(10, 2)
+  providerEventId   String?   @map("provider_event_id") @db.Text
   failureCode       String?   @map("failure_code") @db.Text
+  failureReason     String?   @map("failure_reason") @db.Text
   idempotencyKey    String?   @map("idempotency_key") @db.Text
   capturedAt        DateTime? @map("captured_at") @db.Timestamptz
   createdAt         DateTime  @default(now()) @map("created_at") @db.Timestamptz
 
-  order Order @relation(fields: [orderId], references: [id])
+  order   Order           @relation(fields: [orderId], references: [id])
+  refunds PaymentRefund[]
 
   @@unique([gateway, gatewayPaymentRef], map: "uq_payments_gateway_ref")
   @@index([orderId], map: "ix_payments_order")
   @@map("payments")
+  @@schema("commerce")
+}
+
+/// commerce.payment_refunds — auditable refund ledger (full/partial)
+model PaymentRefund {
+  id             String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  paymentId      String    @map("payment_id") @db.Uuid
+  orderId        String    @map("order_id") @db.Uuid
+  amount         Decimal   @db.Decimal(10, 2)
+  reason         String    @db.Text
+  status         String    @default("pending") @db.Text // pending | succeeded | failed
+  providerRef    String?   @map("provider_ref") @db.Text
+  requestedBy    String    @map("requested_by") @db.Uuid // cross-schema staff user
+  idempotencyKey String?   @unique(map: "uq_payment_refunds_idempotency") @map("idempotency_key") @db.Text
+  failureReason  String?   @map("failure_reason") @db.Text
+  createdAt      DateTime  @default(now()) @map("created_at") @db.Timestamptz
+  processedAt    DateTime? @map("processed_at") @db.Timestamptz
+
+  payment Payment @relation(fields: [paymentId], references: [id])
+  order   Order   @relation(fields: [orderId], references: [id])
+
+  // uq_payment_refunds_provider_ref partial unique lives in migration raw SQL
+  @@index([orderId, createdAt(sort: Desc)], map: "ix_payment_refunds_order")
+  @@index([paymentId], map: "ix_payment_refunds_payment")
+  @@map("payment_refunds")
   @@schema("commerce")
 }
 
@@ -981,17 +1054,47 @@ model Subscription {
   petId        String?   @map("pet_id") @db.Uuid // cross-schema (Rx auto-refill)
   frequency    String    @db.Text // monthly | quarterly | …
   status       String    @default("active") @db.Text // active | paused | cancelled
+  authorizationRef      String? @map("authorization_ref") @db.Text
+  authorizationProvider String? @map("authorization_provider") @db.Text
+  consentAt             DateTime? @map("consent_at") @db.Timestamptz
+  renewalAttempts       Int     @default(0) @map("renewal_attempts")
+  nextRetryAt           DateTime? @map("next_retry_at") @db.Timestamptz
+  lastFailureReason     String? @map("last_failure_reason") @db.Text
+  activatedAt           DateTime? @map("activated_at") @db.Timestamptz
+  pausedAt              DateTime? @map("paused_at") @db.Timestamptz
+  cancelledAt           DateTime? @map("cancelled_at") @db.Timestamptz
   nextOrderAt  DateTime  @map("next_order_at") @db.Timestamptz
   cancelReason String?   @map("cancel_reason") @db.Text
   createdAt    DateTime  @default(now()) @map("created_at") @db.Timestamptz
   updatedAt    DateTime  @updatedAt @map("updated_at") @db.Timestamptz
 
-  product Product        @relation(fields: [productId], references: [id])
-  variant ProductVariant @relation(fields: [variantId], references: [id])
+  product  Product              @relation(fields: [productId], references: [id])
+  variant  ProductVariant       @relation(fields: [variantId], references: [id])
+  renewals SubscriptionRenewal[]
 
   @@index([status, nextOrderAt], map: "ix_subscriptions_due")
+  @@index([status, nextRetryAt], map: "ix_subscriptions_retry")
   @@index([userId], map: "ix_subscriptions_user")
   @@map("subscriptions")
+  @@schema("commerce")
+}
+
+/// commerce.subscription_renewals — one ledger row per claimed billing period
+model SubscriptionRenewal {
+  id             String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  subscriptionId String    @map("subscription_id") @db.Uuid
+  period         DateTime  @db.Timestamptz
+  orderId        String?   @map("order_id") @db.Uuid
+  status         String    @default("pending") @db.Text // pending | succeeded | failed | skipped
+  attempts       Int       @default(0)
+  failureReason  String?   @map("failure_reason") @db.Text
+  createdAt      DateTime  @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt      DateTime  @updatedAt @map("updated_at") @db.Timestamptz
+
+  subscription Subscription @relation(fields: [subscriptionId], references: [id])
+
+  @@unique([subscriptionId, period], map: "uq_subscription_renewals_period")
+  @@map("subscription_renewals")
   @@schema("commerce")
 }
 
@@ -1017,11 +1120,27 @@ model PrescriptionRequest {
   decisions    PrescriptionDecision[]
   auditLog     RxAuditLog[]
   associations PatientAssociation[]
+  responses    PrescriptionResponse[]
 
   @@index([status, requestedAt], map: "ix_rx_requests_queue")
   @@index([orderId], map: "ix_rx_requests_order")
   @@index([petId], map: "ix_rx_requests_pet")
   @@map("prescription_requests")
+  @@schema("pharmacy")
+}
+
+/// pharmacy.prescription_responses — owner answers to a queried request (insert-only)
+model PrescriptionResponse {
+  id                    String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  prescriptionRequestId String   @map("prescription_request_id") @db.Uuid
+  userId                String   @map("user_id") @db.Uuid // cross-schema → owner
+  body                  String   @db.Text
+  createdAt             DateTime @default(now()) @map("created_at") @db.Timestamptz
+
+  request PrescriptionRequest @relation(fields: [prescriptionRequestId], references: [id])
+
+  @@index([prescriptionRequestId, createdAt], map: "ix_rx_responses_request")
+  @@map("prescription_responses")
   @@schema("pharmacy")
 }
 

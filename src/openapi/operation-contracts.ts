@@ -1,6 +1,8 @@
 import type { Type } from '@nestjs/common';
 import {
   AcceptIntakeResultResponse,
+  AdminOrderDetailResponse,
+  AdminOrderSummaryResponse,
   AiDocumentPageResponse,
   AiDocumentSummaryResponse,
   AlertResponse,
@@ -28,6 +30,8 @@ import {
   DownloadFileGrantResponse,
   DownloadFileUploadResponse,
   DownloadUrlResponse,
+  FulfilmentQueueItemResponse,
+  FulfilmentTransitionResponse,
   HealthLiveResponse,
   HealthReadyResponse,
   HistoryUploadResponse,
@@ -42,10 +46,12 @@ import {
   NewsletterActionResponse,
   NewsletterSubscriptionResponse,
   NotificationDeliveryResponse,
+  OrderRefundResponse,
   OrderResponse,
   OwnerPetSummaryResponse,
   PaymentWebhookAckResponse,
   PetResponse,
+  PrescriptionOwnerResponseResponse,
   PrescriptionQueueItemResponse,
   PrescriptionRequestDetailResponse,
   PrescriptionRequestResponse,
@@ -146,6 +152,18 @@ export const OPERATION_CONTRACTS: Readonly<Record<string, OperationContract>> =
       model: PaymentWebhookAckResponse,
       shape: 'single',
     },
+    listAdminOrders: { model: AdminOrderSummaryResponse, shape: 'paginated' },
+    getAdminOrder: { model: AdminOrderDetailResponse, shape: 'single' },
+    cancelAdminOrder: { model: AdminOrderDetailResponse, shape: 'single' },
+    refundAdminOrder: { model: OrderRefundResponse, shape: 'single' },
+    listAdminFulfilments: {
+      model: FulfilmentQueueItemResponse,
+      shape: 'paginated',
+    },
+    transitionAdminFulfilment: {
+      model: FulfilmentTransitionResponse,
+      shape: 'single',
+    },
 
     // Intake / care coordination
     createAppointmentRequest: {
@@ -228,6 +246,10 @@ export const OPERATION_CONTRACTS: Readonly<Record<string, OperationContract>> =
     },
     queryPrescription: {
       model: PrescriptionRequestResponse,
+      shape: 'single',
+    },
+    respondToPrescription: {
+      model: PrescriptionOwnerResponseResponse,
       shape: 'single',
     },
 

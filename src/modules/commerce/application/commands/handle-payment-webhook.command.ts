@@ -1,22 +1,13 @@
-/** Signed inbound payment event (webhooks.yaml payments). */
-export interface PaymentWebhookEvent {
-  id: string;
-  type: string;
-  data: {
-    payment_ref?: string;
-    order_ref?: string;
-    amount?: string;
-    currency?: string;
-  };
-}
+import type { ProviderWebhookEvent } from '../../infrastructure/payment/payment-gateway.port';
 
 /**
- * POST /webhooks/payments — signature already verified at the edge;
- * `requestHash` is the sha256 of the raw body for dedupe integrity.
+ * Signed inbound payment event (webhooks.yaml payments), already normalized by
+ * the configured adapter. `requestHash` is the sha256 of the raw body for
+ * dedupe integrity; the provider event id is the primary dedupe key.
  */
 export class HandlePaymentWebhookCommand {
   constructor(
-    public readonly event: PaymentWebhookEvent,
+    public readonly event: ProviderWebhookEvent,
     public readonly requestHash: string,
   ) {}
 }

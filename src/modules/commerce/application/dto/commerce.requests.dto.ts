@@ -305,6 +305,77 @@ export class AdminUpdateProductDto {
   variantActive?: boolean;
 }
 
+/** POST /admin/orders/{id}/cancel — optional restock for returned goods. */
+export class CancelAdminOrderDto {
+  @IsString()
+  @MaxLength(500)
+  reason: string;
+
+  @IsOptional()
+  @IsBoolean()
+  restock?: boolean;
+}
+
+/** POST /admin/orders/{id}/refunds — amount omitted means full remaining. */
+export class RefundAdminOrderDto {
+  @IsOptional()
+  @IsDecimal()
+  amount?: string;
+
+  @IsString()
+  @MaxLength(500)
+  reason: string;
+
+  @IsOptional()
+  @IsBoolean()
+  restock?: boolean;
+}
+
+export const FULFILMENT_TRANSITION_TARGETS = [
+  'packed',
+  'shipped',
+  'delivered',
+  'ready_for_pickup',
+  'picked_up',
+  'cancelled',
+] as const;
+export type FulfilmentTransitionTarget =
+  (typeof FULFILMENT_TRANSITION_TARGETS)[number];
+
+/** POST /admin/fulfilments/{id}/transitions — one legal state-machine step. */
+export class FulfilmentTransitionDto {
+  @IsIn(FULFILMENT_TRANSITION_TARGETS)
+  to: FulfilmentTransitionTarget;
+
+  @IsOptional()
+  @IsString()
+  @MaxLength(120)
+  carrier?: string;
+
+  @IsOptional()
+  @IsString()
+  @MaxLength(120)
+  trackingNumber?: string;
+
+  @IsOptional()
+  @IsUrl({ require_protocol: true })
+  trackingUrl?: string;
+
+  @IsOptional()
+  @IsString()
+  @MaxLength(200)
+  collectedBy?: string;
+
+  @IsOptional()
+  @IsBoolean()
+  pickupVerified?: boolean;
+
+  @IsOptional()
+  @IsString()
+  @MaxLength(500)
+  note?: string;
+}
+
 /** POST /subscriptions — physical simple/variable auto-refill only. */
 export const SUBSCRIPTION_FREQUENCIES = ['monthly', 'quarterly'] as const;
 export type SubscriptionFrequencyInput =
@@ -320,6 +391,16 @@ export class CreateSubscriptionDto {
   @IsOptional()
   @IsString()
   petId?: string;
+
+  /** The paid order that establishes the stored payment method (M11). */
+  @IsOptional()
+  @IsString()
+  sourceOrderId?: string;
+
+  /** Explicit stored-method consent (required in production). */
+  @IsOptional()
+  @IsBoolean()
+  consent?: boolean;
 }
 
 export const SUBSCRIPTION_STATUSES = ['active', 'paused', 'cancelled'] as const;

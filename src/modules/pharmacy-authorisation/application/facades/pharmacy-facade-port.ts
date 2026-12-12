@@ -1,9 +1,12 @@
 import type { ApprovePrescriptionCommand } from '../commands/approve-prescription.command';
+import type { ExpirePrescriptionDecisionsCommand } from '../commands/expire-prescription-decisions.command';
 import type { QueryPrescriptionCommand } from '../commands/query-prescription.command';
 import type { RejectPrescriptionCommand } from '../commands/reject-prescription.command';
+import type { RespondToPrescriptionCommand } from '../commands/respond-to-prescription.command';
 import type { SubmitPrescriptionHoldCommand } from '../commands/submit-prescription-hold.command';
 import type {
   PagedResult,
+  PrescriptionOwnerResponseDto,
   PrescriptionQueueItemDto,
   PrescriptionRequestDto,
   PrescriptionRequestDetailDto,
@@ -54,6 +57,10 @@ export abstract class PharmacyFacadePort {
   abstract query(
     command: QueryPrescriptionCommand,
   ): Promise<PrescriptionRequestDto>;
+  /** Owner answers a queried request (M11; never a staff decision). */
+  abstract respond(
+    command: RespondToPrescriptionCommand,
+  ): Promise<PrescriptionOwnerResponseDto>;
   /** Aggregate Rx state of an order, or null when the order has no Rx lines. */
   abstract getOrderStatus(orderId: string): Promise<string | null>;
   /** True when every prescription request of the order is approved. */
@@ -62,4 +69,9 @@ export abstract class PharmacyFacadePort {
   /** M10 dashboard + SLA monitoring reads. */
   abstract getDashboardCounts(): Promise<PharmacyDashboardCounts>;
   abstract listSlaBreaches(hours: number): Promise<PharmacySlaBreach[]>;
+
+  /** M11 decision-expiry housekeeping: affected orders to cancel. */
+  abstract expireDecisions(
+    command: ExpirePrescriptionDecisionsCommand,
+  ): Promise<Array<{ orderId: string; userId: string }>>;
 }

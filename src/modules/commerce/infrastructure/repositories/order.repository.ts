@@ -65,8 +65,18 @@ export interface PlaceOrderInput {
     currency: string;
   };
   lines: PlaceOrderLine[];
-  intent: { gateway: string; gatewayPaymentRef: string };
+  /**
+   * null for an Rx order: approve-then-pay creates no payment row until every
+   * prescription request is approved.
+   */
+  intent: {
+    gateway: string;
+    gatewayPaymentRef: string;
+    checkoutUrl?: string | null;
+  } | null;
   idempotencyKey: string | null;
+  /** Non-Rx payment window / Rx payment window after approval. */
+  reservationExpiresAt?: Date | null;
 }
 
 /**
@@ -101,6 +111,115 @@ export class OrderRepository {
     return this.prisma.order.findUnique({
       where: { idempotencyKey },
       include: orderInclude,
+    });
+  }
+
+  /** Minimal order facts for payment-session/renewal handlers. */
+  async findForPayment(orderId: string) {
+    return this.prisma.order.findUnique({
+      where: { id: orderId },
+      select: {
+        id: true,
+        userId: true,
+        status: true,
+        grandTotal: true,
+        currency: true,
+        fulfilmentMethod: true,
+        hasRxLines: true,
+        reservationExpiresAt: true,
+      },
+    });
+  }
+
+  /**
+   * Admin order reads (M11): staff filters + the full detail aggregate with
+   * refunds and fulfilment history. Customer display data stays in Identity.
+   */
+  async listAdmin(filters: {
+    status?: string;
+    fulfilmentStatus?: string;
+    method?: string;
+    paymentStatus?: string;
+    userId?: string;
+    hasRx?: boolean;
+    hasRefunds?: boolean;
+    from?: Date;
+    to?: Date;
+    limit: number;
+    cursor?: string;
+  }) {
+    return this.prisma.order.findMany({
+      where: {
+        ...(filters.status ? { status: filters.status } : {}),
+        ...(filters.method ? { fulfilmentMethod: filters.method } : {}),
+        ...(filters.userId ? { userId: filters.userId } : {}),
+        ...(filters.hasRx !== undefined ? { hasRxLines: filters.hasRx } : {}),
+        ...(filters.from || filters.to
+          ? {
+              placedAt: {
+                ...(filters.from ? { gte: filters.from } : {}),
+                ...(filters.to ? { lte: filters.to } : {}),
+              },
+            }
+          : {}),
+        ...(filters.fulfilmentStatus
+          ? { fulfilments: { some: { status: filters.fulfilmentStatus } } }
+          : {}),
+        ...(filters.paymentStatus
+          ? { payments: { some: { status: filters.paymentStatus } } }
+          : {}),
+        ...(filters.hasRefunds
+          ? { refunds: { some: { status: 'succeeded' } } }
+          : {}),
+      },
+      include: {
+        items: true,
+        payments: true,
+        fulfilments: true,
+        refunds: true,
+      },
+      orderBy: [{ placedAt: 'desc' }, { id: 'desc' }],
+      take: filters.limit + 1,
+      ...(filters.cursor ? { cursor: { id: filters.cursor }, skip: 1 } : {}),
+    });
+  }
+
+  /** Owner's paid/fulfilled order containing a variant (subscription source). */
+  async findOwnerPaidOrderWithVariant(
+    orderId: string,
+    userId: string,
+    variantId: string,
+  ) {
+    return this.prisma.order.findFirst({
+      where: {
+        id: orderId,
+        userId,
+        status: { in: ['paid', 'fulfilling', 'fulfilled'] },
+        items: { some: { variantId } },
+      },
+      select: { id: true, currency: true },
+    });
+  }
+
+  async findAdminDetail(orderId: string) {
+    return this.prisma.order.findUnique({
+      where: { id: orderId },
+      include: {
+        items: {
+          include: {
+            product: { select: { name: true } },
+            components: true,
+            downloadGrants: true,
+          },
+        },
+        payments: true,
+        refunds: { orderBy: [{ createdAt: 'desc' }, { id: 'desc' }] },
+        fulfilments: {
+          include: {
+            events: { orderBy: [{ createdAt: 'asc' }, { id: 'asc' }] },
+          },
+        },
+      },
     });
   }
 
@@ -153,6 +272,8 @@ export class OrderRepository {
               ? { ...input.shippingAddress }
               : undefined,
             idempotencyKey: input.idempotencyKey ?? undefined,
+            hasRxLines: input.lines.some((line) => line.requiresPrescription),
+            reservationExpiresAt: input.reservationExpiresAt ?? undefined,
             placedAt: new Date(),
           },
         });
@@ -194,17 +315,20 @@ export class OrderRepository {
         await tx.fulfilment.create({
           data: { orderId: order.id, method: input.method, status: 'pending' },
         });
-        await tx.payment.create({
-          data: {
-            orderId: order.id,
-            gateway: input.intent.gateway,
-            gatewayPaymentRef: input.intent.gatewayPaymentRef,
-            status: 'pending',
-            amount: input.totals.grandTotal,
-            currency: input.totals.currency,
-            idempotencyKey: input.idempotencyKey ?? undefined,
-          },
-        });
+        if (input.intent) {
+          await tx.payment.create({
+            data: {
+              orderId: order.id,
+              gateway: input.intent.gateway,
+              gatewayPaymentRef: input.intent.gatewayPaymentRef,
+              status: 'pending',
+              amount: input.totals.grandTotal,
+              currency: input.totals.currency,
+              checkoutUrl: input.intent.checkoutUrl ?? undefined,
+              idempotencyKey: input.idempotencyKey ?? undefined,
+            },
+          });
+        }
 
         if (input.cartId) {
           // Components before items — their FK to cart_items has no cascade.

@@ -1435,6 +1435,92 @@ hello@example.com",
 }
 `;
 
+exports[`TemplateRenderer order-picked-up matches its subject, HTML, and text snapshot 1`] = `
+{
+  "headers": {},
+  "html": "<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="color-scheme" content="light">
+    <title>Your order was collected</title>
+    <style>
+@media only screen and (max-width: 520px) {
+  .card-inner {
+    padding: 24px 18px;
+  }
+
+  h1 {
+    font-size: 22px;
+  }
+}
+</style>
+  </head>
+  <body style="margin: 0; padding: 0; background: #f5f1e8; color: #26221d; font-family: Arial, Helvetica, sans-serif;">
+    <div class="preheader" style="visibility: hidden; opacity: 0; color: transparent; height: 0; width: 0; overflow: hidden; display: none;">Thank you for collecting your order.</div>
+    <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0">
+      <tr>
+        <td align="center">
+          <table role="presentation" class="shell" cellspacing="0" cellpadding="0" border="0" style="width: 100%; max-width: 640px; margin: 0 auto; padding: 24px 12px;" width="100%">
+            <tr><td><div class="brand" style="padding: 8px 4px 18px; font-size: 20px; font-weight: 700; letter-spacing: 0.02em;">
+    <a href="https://ruby-veterinary.com" style="color: #5b2d2d; text-decoration: none;">Ruby Veterinary Clinic</a>
+</div>
+</td></tr>
+            <tr>
+              <td>
+                <table role="presentation" class="card" cellspacing="0" cellpadding="0" border="0" style="width: 100%; background: #ffffff; border-radius: 14px; border: 1px solid #e7dfd1;" width="100%">
+                  <tr><td class="card-inner" style="padding: 32px;"><h1 style="margin: 0 0 18px; font-size: 26px; line-height: 1.25; color: #3d2424;">Order collected</h1>
+<p style="margin: 0 0 16px; font-size: 16px; line-height: 1.6;">Hi Mabel,</p>
+<p style="margin: 0 0 16px; font-size: 16px; line-height: 1.6;">Your order has been collected from Ruby Veterinary Clinic. If anything is missing or damaged, please contact the clinic.</p>
+<p class="reference" style="margin: 0 0 16px; line-height: 1.6; font-size: 13px; color: #6d6258;">Reference: ord_fixture</p>
+<table role="presentation" class="details" style="width: 100%; border-collapse: collapse; margin: 20px 0 24px;" width="100%">
+  <tbody>
+    <tr><th style="text-align: left; vertical-align: top; width: 38%; padding: 10px 12px 10px 0; border-bottom: 1px solid #eee6da; color: #6d6258; font-size: 14px; font-weight: 600;" width="38%" align="left" valign="top">Order</th><td style="vertical-align: top; padding: 10px 0; border-bottom: 1px solid #eee6da; font-size: 15px;" valign="top">ord_fixture</td></tr>
+    <tr><th style="text-align: left; vertical-align: top; width: 38%; padding: 10px 12px 10px 0; border-bottom: 1px solid #eee6da; color: #6d6258; font-size: 14px; font-weight: 600;" width="38%" align="left" valign="top">Status</th><td style="vertical-align: top; padding: 10px 0; border-bottom: 1px solid #eee6da; font-size: 15px;" valign="top">Collected</td></tr>
+  </tbody>
+</table>
+
+
+<p style="margin: 0 0 16px; font-size: 16px; line-height: 1.6;">Thank you for choosing Ruby Veterinary Clinic.</p>
+</td></tr>
+                </table>
+              </td>
+            </tr>
+            <tr><td><div class="footer" style="padding: 22px 6px 0; color: #756b61; font-size: 13px; line-height: 1.6;">
+  <p style="margin: 0 0 16px; font-size: 16px; line-height: 1.6;">Ruby Veterinary Clinic · 1 Ruby Lane, London, GB</p>
+  <p style="margin: 0 0 16px; font-size: 16px; line-height: 1.6;"><a href="https://ruby-veterinary.com" style="color: #5b2d2d;">Contact us</a> · <a href="https://calendly.com/ezeonyekachukwu97/30min" style="color: #5b2d2d;">Book an appointment</a> · <a href="mailto:hello@example.com" style="color: #5b2d2d;">hello@example.com</a></p>
+  <p style="margin: 0 0 16px; font-size: 16px; line-height: 1.6;">+2348139640640</p>
+  
+</div>
+</td></tr>
+          </table>
+        </td>
+      </tr>
+    </table>
+  </body>
+</html>
+",
+  "subject": "Your order was collected",
+  "text": "Order collected
+
+Hi Mabel,
+
+Your order has been collected from Ruby Veterinary Clinic. If anything is missing or damaged, please contact the clinic.
+Reference: ord_fixture
+
+Order: ord_fixture
+Status: Collected
+
+Thank you for choosing Ruby Veterinary Clinic.
+
+Ruby Veterinary Clinic
+1 Ruby Lane, London, GB
++2348139640640
+hello@example.com",
+}
+`;
+
 exports[`TemplateRenderer order-ready-for-pickup matches its subject, HTML, and text snapshot 1`] = `
 {
   "headers": {},

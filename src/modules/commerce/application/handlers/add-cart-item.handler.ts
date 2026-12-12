@@ -8,7 +8,7 @@ import { AddCartItemCommand } from '../commands/add-cart-item.command';
 import { toCartItemDto } from '../dto/commerce.mapper';
 import { CartItemDto } from '../dto/commerce.responses.dto';
 import type { ComponentSelectionDto } from '../dto/commerce.requests.dto';
-import { badRequest, notFound, stockChanged } from '../errors';
+import { badRequest, notFound, stockChanged, unprocessable } from '../errors';
 
 /** One validated component selection, ready to persist (raw UUIDs). */
 interface ResolvedComponent {
@@ -48,7 +48,10 @@ export class AddCartItemHandler implements ICommandHandler<AddCartItemCommand> {
 
     if (resolved.requiresPrescription) {
       if (!petId) {
-        throw badRequest('Prescription items need the pet they are for.');
+        throw unprocessable(
+          'PET_REQUIRED_FOR_PRESCRIPTION',
+          'Prescription items need the pet they are for.',
+        );
       }
       await this.assertPetOwned(command.userId, petId);
     }

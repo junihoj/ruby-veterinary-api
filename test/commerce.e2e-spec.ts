@@ -435,13 +435,15 @@ describe('Commerce catalog, admin & cart (e2e)', () => {
       expect(cart.data.subtotal).toBe('37.50');
     });
 
-    it('answers 400 VALIDATION_FAILED for an Rx variant without its pet (M5)', async () => {
-      // M5 lifted the blanket Rx block: the line flows to the pharmacy hold
-      // at checkout, but it must name its pet from the start.
+    it('answers 422 PET_REQUIRED_FOR_PRESCRIPTION for an Rx variant without its pet (M11)', async () => {
+      // The line flows to the pharmacy hold at checkout, but it must name its
+      // pet from the start (contract-corrected in M11).
       const res = await post('/cart/items', shopperToken)
         .send({ variantId: rxVariantId, quantity: 1 })
-        .expect(400);
-      expect((res.body as ErrorEnvelope).error.code).toBe('VALIDATION_FAILED');
+        .expect(422);
+      expect((res.body as ErrorEnvelope).error.code).toBe(
+        'PET_REQUIRED_FOR_PRESCRIPTION',
+      );
     });
 
     it('answers 400 for unknown and malformed variant ids', async () => {

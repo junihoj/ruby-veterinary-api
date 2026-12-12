@@ -1,11 +1,14 @@
 import { Injectable } from '@nestjs/common';
 import { CommandBus, QueryBus } from '@nestjs/cqrs';
 import { ApprovePrescriptionCommand } from '../commands/approve-prescription.command';
+import { ExpirePrescriptionDecisionsCommand } from '../commands/expire-prescription-decisions.command';
 import { QueryPrescriptionCommand } from '../commands/query-prescription.command';
 import { RejectPrescriptionCommand } from '../commands/reject-prescription.command';
+import { RespondToPrescriptionCommand } from '../commands/respond-to-prescription.command';
 import { SubmitPrescriptionHoldCommand } from '../commands/submit-prescription-hold.command';
 import {
   PagedResult,
+  PrescriptionOwnerResponseDto,
   PrescriptionQueueItemDto,
   PrescriptionRequestDto,
   PrescriptionRequestDetailDto,
@@ -63,6 +66,11 @@ export class PharmacyAuthorisationFacade extends PharmacyFacadePort {
   query(command: QueryPrescriptionCommand): Promise<PrescriptionRequestDto> {
     return this.commands.execute(command);
   }
+  respond(
+    command: RespondToPrescriptionCommand,
+  ): Promise<PrescriptionOwnerResponseDto> {
+    return this.commands.execute(command);
+  }
   getOrderStatus(orderId: string): Promise<string | null> {
     return this.queries.execute(new GetOrderPrescriptionStatusQuery(orderId));
   }
@@ -74,5 +82,10 @@ export class PharmacyAuthorisationFacade extends PharmacyFacadePort {
   }
   listSlaBreaches(hours: number): Promise<PharmacySlaBreach[]> {
     return this.dashboard.listSlaBreaches(hours);
+  }
+  expireDecisions(
+    command: ExpirePrescriptionDecisionsCommand,
+  ): Promise<Array<{ orderId: string; userId: string }>> {
+    return this.commands.execute(command);
   }
 }

@@ -158,4 +158,89 @@ export class PrescriptionRequestRepository {
   async countByOrder(orderId: string) {
     return this.prisma.prescriptionRequest.count({ where: { orderId } });
   }
+
+  /**
+   * Owner answer to a `queried` request (M11): insert-only response row + an
+   * append-only audit entry, in one transaction. Returns null when the caller
+   * does not own the request or it is not awaiting an owner response.
+   */
+  async recordOwnerResponse(input: {
+    requestId: string;
+    ownerUserId: string;
+    body: string;
+  }) {
+    return this.prisma.$transaction(async (tx) => {
+      const request = await tx.prescriptionRequest.findUnique({
+        where: { id: input.requestId },
+        select: { id: true, orderId: true, userId: true, status: true },
+      });
+      if (
+        !request ||
+        request.userId !== input.ownerUserId ||
+        request.status !== 'queried'
+      ) {
+        return null;
+      }
+
+      const response = await tx.prescriptionResponse.create({
+        data: {
+          prescriptionRequestId: request.id,
+          userId: input.ownerUserId,
+          body: input.body,
+        },
+      });
+      await tx.rxAuditLog.create({
+        data: {
+          prescriptionRequestId: request.id,
+          actorUserId: input.ownerUserId,
+          action: 'client_responded',
+          detailJson: { responseId: response.id },
+        },
+      });
+      return { response, orderId: request.orderId };
+    });
+  }
+
+  /** Labelled owner responses for a request (staff detail, M11). */
+  async listOwnerResponses(requestId: string) {
+    return this.prisma.prescriptionResponse.findMany({
+      where: { prescriptionRequestId: requestId },
+      orderBy: [{ createdAt: 'asc' }, { id: 'asc' }],
+    });
+  }
+
+  /**
+   * Decision-expiry scan (M11): cancel undecided requests older than the
+   * window and return the distinct affected orders. The guarded status
+   * update makes a repeated/concurrent scan a no-op.
+   */
+  async cancelStale(
+    olderThan: Date,
+  ): Promise<Array<{ orderId: string; userId: string }>> {
+    const stale = await this.prisma.prescriptionRequest.findMany({
+      where: {
+        status: { in: ['pending', 'queried'] },
+        requestedAt: { lte: olderThan },
+      },
+      select: { orderId: true, userId: true },
+      orderBy: { requestedAt: 'asc' },
+      take: 200,
+    });
+    if (stale.length === 0) return [];
+    const orderIds = [...new Set(stale.map((row) => row.orderId))];
+    await this.prisma.prescriptionRequest.updateMany({
+      where: {
+        orderId: { in: orderIds },
+        status: { in: ['pending', 'queried'] },
+        requestedAt: { lte: olderThan },
+      },
+      data: { status: 'cancelled' },
+    });
+    const owners = new Map<string, string>();
+    for (const row of stale) owners.set(row.orderId, row.userId);
+    return [...owners.entries()].map(([orderId, userId]) => ({
+      orderId,
+      userId,
+    }));
+  }
 }

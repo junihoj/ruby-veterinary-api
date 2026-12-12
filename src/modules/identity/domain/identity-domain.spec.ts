@@ -56,13 +56,19 @@ describe('identity/domain', () => {
       expect(permissionsForRoles(['client'])).toEqual([]);
     });
 
-    it('maps veterinarian to rx:review, care:write, content:write, and ai:admin', () => {
+    it('maps veterinarian to rx:review, care:write, content:write, orders:read, and ai:admin', () => {
       expect(permissionsForRoles(['veterinarian']).sort()).toEqual(
-        ['ai:admin', 'care:write', 'content:write', 'rx:review'].sort(),
+        [
+          'ai:admin',
+          'care:write',
+          'content:write',
+          'orders:read',
+          'rx:review',
+        ].sort(),
       );
     });
 
-    it('maps practice_manager to ops + Rx review + catalog + care/content writes + ai:admin', () => {
+    it('maps practice_manager to ops + Rx review + catalog + care/content writes + ai:admin + orders', () => {
       expect(permissionsForRoles(['practice_manager']).sort()).toEqual(
         [
           'ai:admin',
@@ -73,6 +79,8 @@ describe('identity/domain', () => {
           'ops:alerts',
           'ops:inbox',
           'ops:read',
+          'orders:read',
+          'orders:write',
           'rx:review',
         ].sort(),
       );
@@ -123,6 +131,8 @@ describe('identity/domain', () => {
           'ops:alerts',
           'ops:inbox',
           'ops:read',
+          'orders:read',
+          'orders:write',
           'rx:review',
         ].sort(),
       );

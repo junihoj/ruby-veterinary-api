@@ -1,5 +1,5 @@
 import { PrefixedId } from '../../../../shared/kernel/domain/prefixed-id';
-import { CURRENCY, fromPence, toPence } from '../money';
+import { DEFAULT_CLINIC_CURRENCY, fromMinor, toMinor } from '../money';
 import { lineUnitPence } from '../line-pricing';
 import { ShippingAddressDto } from './commerce.requests.dto';
 import {
@@ -105,8 +105,8 @@ function isPurchasable(productType: string): boolean {
 function fromPriceOf(variants: VariantRow[]): string | null {
   const prices = variants
     .filter((v) => v.active)
-    .map((v) => toPence(v.price.toString()));
-  return prices.length ? fromPence(Math.min(...prices)) : null;
+    .map((v) => toMinor(v.price.toString()));
+  return prices.length ? fromMinor(Math.min(...prices)) : null;
 }
 
 function currencyOf(variants: VariantRow[]): string | null {
@@ -119,9 +119,9 @@ export function toVariantDto(row: VariantRow): ProductVariantDto {
     id: PrefixedId.format('variant', row.id),
     name: row.name,
     sku: row.sku,
-    price: fromPence(toPence(row.price.toString())),
+    price: fromMinor(toMinor(row.price.toString())),
     compareAtPrice: row.compareAtPrice
-      ? fromPence(toPence(row.compareAtPrice.toString()))
+      ? fromMinor(toMinor(row.compareAtPrice.toString()))
       : null,
     currency: row.currency,
     availableQuantity: Math.max(row.stockQuantity - row.stockReserved, 0),
@@ -212,7 +212,7 @@ export function toProductDetail(row: ProductDetailRow): ProductDetailDto {
           : null,
         quantity: option.quantity,
         priceOverride: option.priceOverride
-          ? fromPence(toPence(option.priceOverride.toString()))
+          ? fromMinor(toMinor(option.priceOverride.toString()))
           : null,
       })),
     })),
@@ -281,7 +281,9 @@ export type CartItemRowLike = CartItemRow;
 export function toCartItemDto(item: CartItemRow): CartItemDto {
   const unitPence = lineUnitPence(item);
   const currency =
-    item.variant?.currency ?? item.components[0]?.variant.currency ?? CURRENCY;
+    item.variant?.currency ??
+    item.components[0]?.variant.currency ??
+    DEFAULT_CLINIC_CURRENCY;
   return {
     id: PrefixedId.format('cartItem', item.id),
     productId: PrefixedId.format('product', item.productId),
@@ -294,8 +296,8 @@ export function toCartItemDto(item: CartItemRow): CartItemDto {
     productType: item.product.productType,
     requiresPrescription: item.product.requiresPrescription,
     quantity: item.quantity,
-    unitPrice: fromPence(unitPence),
-    lineTotal: fromPence(unitPence * item.quantity),
+    unitPrice: fromMinor(unitPence),
+    lineTotal: fromMinor(unitPence * item.quantity),
     currency,
     petId: item.petId ? PrefixedId.format('pet', item.petId) : null,
     addedAt: item.addedAt.toISOString(),
@@ -317,21 +319,21 @@ export function toCartDto(
       status: 'open',
       itemCount: 0,
       subtotal: '0.00',
-      currency: CURRENCY,
+      currency: DEFAULT_CLINIC_CURRENCY,
       items: [],
     };
   }
   const items = cart.items.map(toCartItemDto);
   const subtotalPence = items.reduce(
-    (sum, item) => sum + toPence(item.lineTotal),
+    (sum, item) => sum + toMinor(item.lineTotal),
     0,
   );
   return {
     id: PrefixedId.format('cart', cart.id),
     status: cart.status,
     itemCount: items.reduce((sum, item) => sum + item.quantity, 0),
-    subtotal: fromPence(subtotalPence),
-    currency: items[0]?.currency ?? CURRENCY,
+    subtotal: fromMinor(subtotalPence),
+    currency: items[0]?.currency ?? DEFAULT_CLINIC_CURRENCY,
     items,
   };
 }
@@ -378,8 +380,15 @@ export interface OrderRow {
     status: string;
     carrier: string | null;
     trackingNumber: string | null;
+    trackingUrl: string | null;
     pickupCode: string | null;
+    collectedBy: string | null;
+    pickupVerified: boolean;
     estimatedReadyAt: DateLike | null;
+    packedAt: DateLike | null;
+    shippedAt: DateLike | null;
+    readyAt: DateLike | null;
+    pickedUpAt: DateLike | null;
     completedAt: DateLike | null;
   }>;
   payments: Array<{
@@ -389,9 +398,15 @@ export interface OrderRow {
     amount: DecimalLike;
     currency: string;
     gatewayPaymentRef: string | null;
+    checkoutUrl: string | null;
+    refundedAmount: DecimalLike;
     failureCode: string | null;
+    failureReason: string | null;
     capturedAt: DateLike | null;
   }>;
+  hasRxLines: boolean;
+  reservationExpiresAt: DateLike | null;
+  refundedTotal: DecimalLike;
 }
 
 export function toOrderDto(row: OrderRow): OrderDto {
@@ -403,8 +418,8 @@ export function toOrderDto(row: OrderRow): OrderDto {
       : null,
     name: item.product.name,
     quantity: item.quantity,
-    unitPrice: fromPence(toPence(item.unitPrice.toString())),
-    lineTotal: fromPence(toPence(item.lineTotal.toString())),
+    unitPrice: fromMinor(toMinor(item.unitPrice.toString())),
+    lineTotal: fromMinor(toMinor(item.lineTotal.toString())),
     petId: item.petId,
     components: item.components.map((component) => ({
       slotId: PrefixedId.format('compositeSlot', component.slotId),
@@ -422,9 +437,24 @@ export function toOrderDto(row: OrderRow): OrderDto {
         status: fulfilmentRow.status,
         carrier: fulfilmentRow.carrier,
         trackingNumber: fulfilmentRow.trackingNumber,
+        trackingUrl: fulfilmentRow.trackingUrl,
         pickupCode: fulfilmentRow.pickupCode,
+        collectedBy: fulfilmentRow.collectedBy,
+        pickupVerified: fulfilmentRow.pickupVerified,
         estimatedReadyAt: fulfilmentRow.estimatedReadyAt
           ? fulfilmentRow.estimatedReadyAt.toISOString()
+          : null,
+        packedAt: fulfilmentRow.packedAt
+          ? fulfilmentRow.packedAt.toISOString()
+          : null,
+        shippedAt: fulfilmentRow.shippedAt
+          ? fulfilmentRow.shippedAt.toISOString()
+          : null,
+        readyAt: fulfilmentRow.readyAt
+          ? fulfilmentRow.readyAt.toISOString()
+          : null,
+        pickedUpAt: fulfilmentRow.pickedUpAt
+          ? fulfilmentRow.pickedUpAt.toISOString()
           : null,
         completedAt: fulfilmentRow.completedAt
           ? fulfilmentRow.completedAt.toISOString()
@@ -438,10 +468,15 @@ export function toOrderDto(row: OrderRow): OrderDto {
         id: PrefixedId.format('payment', paymentRow.id),
         gateway: paymentRow.gateway,
         status: paymentRow.status,
-        amount: fromPence(toPence(paymentRow.amount.toString())),
+        amount: fromMinor(toMinor(paymentRow.amount.toString())),
         currency: paymentRow.currency,
         gatewayPaymentRef: paymentRow.gatewayPaymentRef,
+        checkoutUrl: paymentRow.checkoutUrl,
+        refundedAmount: fromMinor(
+          toMinor(paymentRow.refundedAmount.toString()),
+        ),
         failureCode: paymentRow.failureCode,
+        failureReason: paymentRow.failureReason,
         capturedAt: paymentRow.capturedAt
           ? paymentRow.capturedAt.toISOString()
           : null,
@@ -452,14 +487,20 @@ export function toOrderDto(row: OrderRow): OrderDto {
     id: PrefixedId.format('order', row.id),
     status: row.status,
     currency: row.currency,
-    subtotal: fromPence(toPence(row.subtotal.toString())),
-    taxTotal: fromPence(toPence(row.taxTotal.toString())),
-    shippingTotal: fromPence(toPence(row.shippingTotal.toString())),
-    grandTotal: fromPence(toPence(row.grandTotal.toString())),
+    subtotal: fromMinor(toMinor(row.subtotal.toString())),
+    taxTotal: fromMinor(toMinor(row.taxTotal.toString())),
+    shippingTotal: fromMinor(toMinor(row.shippingTotal.toString())),
+    grandTotal: fromMinor(toMinor(row.grandTotal.toString())),
     fulfilmentMethod: row.fulfilmentMethod,
     shippingAddress:
       (row.shippingAddressJson as ShippingAddressDto | null) ?? null,
     prescriptionStatus: null,
+    paymentUrl: paymentRow?.checkoutUrl ?? null,
+    hasRxLines: row.hasRxLines,
+    reservationExpiresAt: row.reservationExpiresAt
+      ? row.reservationExpiresAt.toISOString()
+      : null,
+    refundedTotal: fromMinor(toMinor(row.refundedTotal.toString())),
     placedAt: row.placedAt.toISOString(),
     updatedAt: row.updatedAt.toISOString(),
     items,
@@ -485,6 +526,14 @@ export interface SubscriptionRow {
   status: string;
   nextOrderAt: DateLike;
   cancelReason: string | null;
+  authorizationRef: string | null;
+  authorizationProvider: string | null;
+  renewalAttempts: number;
+  nextRetryAt: DateLike | null;
+  lastFailureReason: string | null;
+  activatedAt: DateLike | null;
+  pausedAt: DateLike | null;
+  cancelledAt: DateLike | null;
   createdAt: DateLike;
   updatedAt: DateLike;
   product: { id: string; name: string };
@@ -503,6 +552,13 @@ export function toSubscriptionDto(row: SubscriptionRow): SubscriptionDto {
     status: row.status,
     nextOrderAt: row.nextOrderAt.toISOString(),
     cancelReason: row.cancelReason,
+    hasAuthorization: row.authorizationRef !== null,
+    renewalAttempts: row.renewalAttempts,
+    nextRetryAt: row.nextRetryAt ? row.nextRetryAt.toISOString() : null,
+    lastFailureReason: row.lastFailureReason,
+    activatedAt: row.activatedAt ? row.activatedAt.toISOString() : null,
+    pausedAt: row.pausedAt ? row.pausedAt.toISOString() : null,
+    cancelledAt: row.cancelledAt ? row.cancelledAt.toISOString() : null,
     createdAt: row.createdAt.toISOString(),
     updatedAt: row.updatedAt.toISOString(),
   };

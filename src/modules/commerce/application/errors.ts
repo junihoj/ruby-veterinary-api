@@ -34,6 +34,35 @@ export function prescriptionPending(message: string): HttpException {
   );
 }
 
+/** M11: a line priced in another currency cannot be added to an NGN order. */
+export function currencyMismatch(message: string): HttpException {
+  return new HttpException(
+    { code: 'CURRENCY_MISMATCH', message },
+    HttpStatus.UNPROCESSABLE_ENTITY,
+  );
+}
+
+/** M11 fulfilment state machine: 409 with the allowed next states. */
+export function invalidFulfilmentTransition(
+  from: string,
+  to: string,
+  allowed: string[],
+): HttpException {
+  return new HttpException(
+    {
+      code: 'INVALID_FULFILMENT_TRANSITION',
+      message: `${from} cannot move to ${to}.`,
+      details: [{ issue: `allowed: ${allowed.join(', ')}` }],
+    },
+    HttpStatus.CONFLICT,
+  );
+}
+
+/** 409 for a business state that cannot accept the requested operation. */
+export function stateConflict(code: string, message: string): HttpException {
+  return new HttpException({ code, message }, HttpStatus.CONFLICT);
+}
+
 /** 422 with a stable business-rule code (e.g. SUBSCRIPTION_NOT_AVAILABLE). */
 export function unprocessable(code: string, message: string): HttpException {
   return new HttpException({ code, message }, HttpStatus.UNPROCESSABLE_ENTITY);

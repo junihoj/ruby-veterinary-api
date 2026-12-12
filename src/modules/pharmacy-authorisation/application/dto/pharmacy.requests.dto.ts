@@ -25,3 +25,10 @@ export class PrescriptionReasonDto {
   @MaxLength(2000)
   reasonText: string;
 }
+
+/** POST /prescriptions/{id}/responses — owner answer to a query (M11). */
+export class PrescriptionResponseDto {
+  @IsString()
+  @MaxLength(2000)
+  body: string;
+}
