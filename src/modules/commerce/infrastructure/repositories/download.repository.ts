@@ -22,7 +22,10 @@ export class DownloadRepository {
         product: {
           select: {
             name: true,
-            downloadFiles: { orderBy: { sortOrder: 'asc' } },
+            downloadFiles: {
+              where: { deletedAt: null },
+              orderBy: { sortOrder: 'asc' },
+            },
           },
         },
       },

@@ -5,5 +5,6 @@ export class AdminUpdateProductCommand {
   constructor(
     public readonly productId: string,
     public readonly input: AdminUpdateProductDto,
+    public readonly actorUserId: string,
   ) {}
 }

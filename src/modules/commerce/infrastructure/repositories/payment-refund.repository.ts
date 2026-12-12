@@ -1,6 +1,7 @@
 import { Injectable } from '@nestjs/common';
 import { Prisma } from '../../../../generated/prisma/client';
 import { PrismaService } from '../../../../prisma/prisma.service';
+import { appendStockMovement } from './stock-ledger';
 
 export interface RefundRow {
   id: string;
@@ -138,7 +139,7 @@ export class PaymentRefundRepository {
       });
 
       if (restock) {
-        await this.restockOrder(tx, refund.orderId);
+        await this.restockOrder(tx, refund.orderId, refund.requestedBy);
       }
       return { refund: toRow(refund), full };
     });
@@ -160,6 +161,7 @@ export class PaymentRefundRepository {
   private async restockOrder(
     tx: Prisma.TransactionClient,
     orderId: string,
+    actorUserId: string,
   ): Promise<void> {
     const items = await tx.orderItem.findMany({
       where: { orderId },
@@ -174,16 +176,37 @@ export class PaymentRefundRepository {
       if (item.product.isVirtual || item.product.isDownloadable) continue;
       if (item.components.length > 0) {
         for (const component of item.components) {
-          await tx.$executeRaw`
+          const units = component.quantity * item.quantity;
+          const updated = await tx.$queryRaw<Array<{ stock_quantity: number }>>`
             UPDATE commerce.product_variants
-               SET stock_quantity = stock_quantity + ${component.quantity * item.quantity}
-             WHERE id = ${component.variantId}::uuid`;
+               SET stock_quantity = stock_quantity + ${units}
+             WHERE id = ${component.variantId}::uuid
+             RETURNING stock_quantity`;
+          if (updated[0]) {
+            await appendStockMovement(tx, {
+              variantId: component.variantId,
+              delta: units,
+              resultingQuantity: updated[0].stock_quantity,
+              reasonCode: 'return',
+              actorUserId,
+            });
+          }
         }
       } else if (item.variantId) {
-        await tx.$executeRaw`
+        const updated = await tx.$queryRaw<Array<{ stock_quantity: number }>>`
           UPDATE commerce.product_variants
              SET stock_quantity = stock_quantity + ${item.quantity}
-           WHERE id = ${item.variantId}::uuid`;
+           WHERE id = ${item.variantId}::uuid
+           RETURNING stock_quantity`;
+        if (updated[0]) {
+          await appendStockMovement(tx, {
+            variantId: item.variantId,
+            delta: item.quantity,
+            resultingQuantity: updated[0].stock_quantity,
+            reasonCode: 'return',
+            actorUserId,
+          });
+        }
       }
     }
   }

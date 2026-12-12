@@ -63,6 +63,28 @@ export function stateConflict(code: string, message: string): HttpException {
   return new HttpException({ code, message }, HttpStatus.CONFLICT);
 }
 
+/** 422 with machine-readable publish blockers (M12). */
+export function productNotSellable(
+  blockers: Array<{ code: string; field?: string; message: string }>,
+): HttpException {
+  return new HttpException(
+    {
+      code: 'PRODUCT_NOT_SELLABLE',
+      message: 'This product is not ready to publish.',
+      details: blockers,
+    },
+    HttpStatus.UNPROCESSABLE_ENTITY,
+  );
+}
+
+/** 409 ITEM_UNAVAILABLE — a cart line's product/variant is no longer sellable. */
+export function itemUnavailable(message: string): HttpException {
+  return new HttpException(
+    { code: 'ITEM_UNAVAILABLE', message },
+    HttpStatus.CONFLICT,
+  );
+}
+
 /** 422 with a stable business-rule code (e.g. SUBSCRIPTION_NOT_AVAILABLE). */
 export function unprocessable(code: string, message: string): HttpException {
   return new HttpException({ code, message }, HttpStatus.UNPROCESSABLE_ENTITY);

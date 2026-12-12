@@ -1,4 +1,9 @@
-import { badRequest, currencyMismatch, prescriptionPending } from './errors';
+import {
+  badRequest,
+  currencyMismatch,
+  itemUnavailable,
+  prescriptionPending,
+} from './errors';
 import type { CartItemRow } from './dto/commerce.mapper';
 import type { FulfilmentMethod } from './money';
 
@@ -21,6 +26,23 @@ export function assertCartLinesEligible(
   method: FulfilmentMethod,
 ): void {
   for (const item of items) {
+    if (!item.product.published) {
+      throw itemUnavailable(
+        'This product is no longer available. Remove the line and choose another item.',
+      );
+    }
+    if (item.variant && !item.variant.active) {
+      throw itemUnavailable(
+        'This variant is no longer available. Remove the line and choose another item.',
+      );
+    }
+    for (const component of item.components) {
+      if (!component.product.published || !component.variant.active) {
+        throw itemUnavailable(
+          'An item in this box is no longer available. Remove the line and choose another item.',
+        );
+      }
+    }
     if (cartLineRequiresPrescription(item) && !item.petId) {
       throw prescriptionPending(
         'Prescription items need the pet they are for before checkout.',

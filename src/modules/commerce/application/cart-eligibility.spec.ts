@@ -10,7 +10,12 @@ const PET_ID = '9c1e2d3a-1111-4222-8333-444455556666';
 function line(overrides: {
   requiresPrescription?: boolean;
   petId?: string | null;
-  components?: Array<{ product: { requiresPrescription: boolean } }>;
+  published?: boolean;
+  variantActive?: boolean;
+  components?: Array<{
+    product: { requiresPrescription: boolean; published: boolean };
+    variant: { active: boolean };
+  }>;
 }): CartItemRow {
   return {
     id: '2f6f5f9a-1111-4222-8333-444455556666',
@@ -23,6 +28,7 @@ function line(overrides: {
       name: 'v',
       price: { toString: () => '10.00' },
       currency: 'GBP',
+      active: overrides.variantActive ?? true,
     },
     product: {
       name: 'p',
@@ -32,6 +38,7 @@ function line(overrides: {
       requiresPrescription: overrides.requiresPrescription ?? false,
       isVirtual: false,
       isDownloadable: false,
+      published: overrides.published ?? true,
     },
     components: (overrides.components ?? []) as CartItemRow['components'],
   };
@@ -49,9 +56,15 @@ describe('commerce/cart-eligibility (M5 Rx rules)', () => {
       cartLineRequiresPrescription(
         line({
           components: [
-            { product: { requiresPrescription: false } },
-            { product: { requiresPrescription: true } },
-          ] as never,
+            {
+              product: { requiresPrescription: false, published: true },
+              variant: { active: true },
+            },
+            {
+              product: { requiresPrescription: true, published: true },
+              variant: { active: true },
+            },
+          ],
         }),
       ),
     ).toBe(true);
@@ -76,6 +89,32 @@ describe('commerce/cart-eligibility (M5 Rx rules)', () => {
       expect(http.getStatus()).toBe(422);
       expect(http.getResponse()).toMatchObject({
         code: 'PRESCRIPTION_PENDING',
+      });
+    }
+  });
+
+  it('refuses an unpublished product with 409 ITEM_UNAVAILABLE', () => {
+    try {
+      assertCartLinesEligible([line({ published: false })], 'ship');
+      throw new Error('expected the guard to throw');
+    } catch (error) {
+      expect(error).toBeInstanceOf(HttpException);
+      expect((error as HttpException).getStatus()).toBe(409);
+      expect((error as HttpException).getResponse()).toMatchObject({
+        code: 'ITEM_UNAVAILABLE',
+      });
+    }
+  });
+
+  it('refuses an inactive variant with 409 ITEM_UNAVAILABLE', () => {
+    try {
+      assertCartLinesEligible([line({ variantActive: false })], 'ship');
+      throw new Error('expected the guard to throw');
+    } catch (error) {
+      expect(error).toBeInstanceOf(HttpException);
+      expect((error as HttpException).getStatus()).toBe(409);
+      expect((error as HttpException).getResponse()).toMatchObject({
+        code: 'ITEM_UNAVAILABLE',
       });
     }
   });

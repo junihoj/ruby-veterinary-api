@@ -1,8 +1,12 @@
 import type { Type } from '@nestjs/common';
 import {
   AcceptIntakeResultResponse,
+  AdminDownloadFileResponse,
   AdminOrderDetailResponse,
   AdminOrderSummaryResponse,
+  AdminProductCategoryResponse,
+  AdminProductDetailResponse,
+  AdminProductSummaryResponse,
   AiDocumentPageResponse,
   AiDocumentSummaryResponse,
   AlertResponse,
@@ -13,6 +17,8 @@ import {
   AuthTokensResponse,
   AuthUserResponse,
   CartResponse,
+  CatalogFacetResponse,
+  CatalogSellabilityReportItemResponse,
   CategoryResponse,
   ChatMessagesResponse,
   ChatMobileSessionResponse,
@@ -43,6 +49,7 @@ import {
   IntakeSubmissionResponse,
   MedicalHistoryRecordResponse,
   MedicalHistoryRecordUploadResponse,
+  MediaUrlResponse,
   NewsletterActionResponse,
   NewsletterSubscriptionResponse,
   NotificationDeliveryResponse,
@@ -56,13 +63,20 @@ import {
   PrescriptionRequestDetailResponse,
   PrescriptionRequestResponse,
   PrimaryVeterinarianLinkResponse,
+  ProductCategoryTreeNodeResponse,
   ProductDetailResponse,
+  ProductMediaResponse,
   ProductSummaryResponse,
+  ProductVariantResponse,
+  ProductVariantStockAdjustmentResponse,
+  PublishProductResponse,
+  PresignedMediaUploadResponse,
   QuoteResponse,
   ServiceDetailResponse,
   ServiceSummaryResponse,
   SignUploadResultResponse,
   StaffProfileResponse,
+  StockMovementResponse,
   SubscriptionResponse,
   TagResponse,
   TelegramAckResponse,
@@ -164,6 +178,127 @@ export const OPERATION_CONTRACTS: Readonly<Record<string, OperationContract>> =
       model: FulfilmentTransitionResponse,
       shape: 'single',
     },
+    // M12 catalog onboarding
+    listAdminProducts: {
+      model: AdminProductSummaryResponse,
+      shape: 'paginated',
+    },
+    getCatalogSellabilityReport: {
+      model: CatalogSellabilityReportItemResponse,
+      shape: 'paginated',
+    },
+    getAdminProduct: { model: AdminProductDetailResponse, shape: 'single' },
+    adminSubmitProductReview: {
+      model: AdminProductDetailResponse,
+      shape: 'single',
+    },
+    adminPublishProduct: { model: PublishProductResponse, shape: 'single' },
+    adminUnpublishProduct: {
+      model: AdminProductDetailResponse,
+      shape: 'single',
+    },
+    adminArchiveProduct: {
+      model: AdminProductDetailResponse,
+      shape: 'single',
+    },
+    adminRestoreProduct: {
+      model: AdminProductDetailResponse,
+      shape: 'single',
+    },
+    adminCreateProductVariant: {
+      model: ProductVariantResponse,
+      shape: 'single',
+    },
+    adminUpdateVariant: { model: ProductVariantResponse, shape: 'single' },
+    adminDeactivateVariant: {
+      model: ProductVariantResponse,
+      shape: 'single',
+    },
+    adminAdjustVariantStock: {
+      model: ProductVariantStockAdjustmentResponse,
+      shape: 'single',
+    },
+    listVariantStockMovements: {
+      model: StockMovementResponse,
+      shape: 'paginated',
+    },
+    adminReplaceProductOptions: {
+      model: ProductDetailResponse,
+      shape: 'single',
+    },
+    listProductCategories: {
+      model: ProductCategoryTreeNodeResponse,
+      shape: 'array',
+    },
+    listAdminProductCategories: {
+      model: AdminProductCategoryResponse,
+      shape: 'array',
+    },
+    adminCreateProductCategory: {
+      model: AdminProductCategoryResponse,
+      shape: 'single',
+    },
+    adminUpdateProductCategory: {
+      model: AdminProductCategoryResponse,
+      shape: 'single',
+    },
+    adminDeleteProductCategory: { shape: 'none' },
+    listAdminCatalogFacets: {
+      model: CatalogFacetResponse,
+      shape: 'array',
+    },
+    adminCreateCatalogFacet: {
+      model: CatalogFacetResponse,
+      shape: 'single',
+    },
+    adminUpdateCatalogFacet: {
+      model: CatalogFacetResponse,
+      shape: 'single',
+    },
+    adminDeleteCatalogFacet: { shape: 'none' },
+    adminSetProductFacets: { model: ProductDetailResponse, shape: 'single' },
+    adminCreateCompositeSlot: {
+      model: ProductDetailResponse,
+      shape: 'single',
+    },
+    adminUpdateCompositeSlot: {
+      model: ProductDetailResponse,
+      shape: 'single',
+    },
+    adminDeleteCompositeSlot: { shape: 'none' },
+    adminCreateCompositeSlotOption: {
+      model: ProductDetailResponse,
+      shape: 'single',
+    },
+    adminUpdateCompositeSlotOption: {
+      model: ProductDetailResponse,
+      shape: 'single',
+    },
+    adminDeleteCompositeSlotOption: { shape: 'none' },
+    adminSetGroupedMembers: {
+      model: ProductDetailResponse,
+      shape: 'single',
+    },
+    listAdminDownloadFiles: {
+      model: AdminDownloadFileResponse,
+      shape: 'array',
+    },
+    adminUpdateDownloadFile: { shape: 'none' },
+    adminDeleteDownloadFile: { shape: 'none' },
+    adminPresignMediaUpload: {
+      model: PresignedMediaUploadResponse,
+      shape: 'single',
+    },
+    adminRegisterProductMedia: {
+      model: ProductMediaResponse,
+      shape: 'single',
+    },
+    adminUpdateProductMedia: {
+      model: ProductMediaResponse,
+      shape: 'single',
+    },
+    adminRemoveProductMedia: { shape: 'none' },
+    getMediaUrl: { model: MediaUrlResponse, shape: 'single' },
 
     // Intake / care coordination
     createAppointmentRequest: {

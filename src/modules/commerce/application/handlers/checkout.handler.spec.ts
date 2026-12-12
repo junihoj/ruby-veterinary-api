@@ -73,6 +73,7 @@ function cartRow(overrides?: {
           name: 'Single pipette',
           price: { toString: () => '12.50' },
           currency: 'NGN',
+          active: true,
         },
         product: {
           name: overrides?.requiresPrescription
@@ -86,6 +87,7 @@ function cartRow(overrides?: {
           requiresPrescription: overrides?.requiresPrescription ?? false,
           isVirtual: false,
           isDownloadable: false,
+          published: true,
         },
         components: [],
       },

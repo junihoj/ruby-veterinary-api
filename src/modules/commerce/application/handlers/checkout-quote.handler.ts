@@ -92,6 +92,27 @@ export class CheckoutQuoteHandler implements IQueryHandler<CheckoutQuoteQuery> {
 
     for (const item of items) {
       const lineId = PrefixedId.format('cartItem', item.id);
+      if (!item.product.published || (item.variant && !item.variant.active)) {
+        blockers.push({
+          code: 'ITEM_UNAVAILABLE',
+          message: 'This product is no longer available.',
+          lineId,
+        });
+        continue;
+      }
+      if (
+        item.components.some(
+          (component) =>
+            !component.product.published || !component.variant.active,
+        )
+      ) {
+        blockers.push({
+          code: 'ITEM_UNAVAILABLE',
+          message: 'An item in this box is no longer available.',
+          lineId,
+        });
+        continue;
+      }
       const currencies = [
         item.variant?.currency,
         ...item.components.map((component) => component.variant.currency),

@@ -165,6 +165,27 @@ export class EnvVariables {
   })
   CART_ABANDONED_AFTER_HOURS: string = '24';
 
+  // M12 — catalog onboarding
+  @IsOptional()
+  @IsIn(['true', 'false'])
+  CATALOG_REVIEW_REQUIRED: string = 'false';
+
+  @IsOptional()
+  @Matches(/^\d+$/, {
+    message: 'CATALOG_MEDIA_MAX_BYTES must be a positive integer.',
+  })
+  CATALOG_MEDIA_MAX_BYTES: string = '5242880';
+
+  @IsOptional()
+  @IsString()
+  CATALOG_MEDIA_MIME_TYPES: string = 'image/jpeg,image/png,image/webp';
+
+  @IsOptional()
+  @Matches(/^\d+$/, {
+    message: 'CATALOG_MEDIA_URL_TTL_SECONDS must be a positive integer.',
+  })
+  CATALOG_MEDIA_URL_TTL_SECONDS: string = '300';
+
   // -------------------------------------------------------------------------
   // M6a — hybrid messaging + RAG AI assistant (ADR-0017)
   // -------------------------------------------------------------------------
@@ -668,6 +689,13 @@ export interface CommerceConfig {
   cartAbandonedAfterHours: number;
 }
 
+export interface CatalogConfig {
+  reviewRequired: boolean;
+  mediaMaxBytes: number;
+  mediaMimeTypes: string[];
+  mediaUrlTtlSeconds: number;
+}
+
 export interface AppConfig {
   databaseUrl: string;
   nodeEnv: 'development' | 'test' | 'production';
@@ -699,6 +727,7 @@ export interface AppConfig {
   payments: PaymentsConfig;
   subscriptions: SubscriptionsConfig;
   commerce: CommerceConfig;
+  catalog: CatalogConfig;
 }
 
 const DEV_NEWSLETTER_TOKEN_SECRET = 'dev-newsletter-token-secret-change-me';
@@ -1067,6 +1096,14 @@ export function buildAppConfig(env: EnvVariables): AppConfig {
     },
     commerce: {
       cartAbandonedAfterHours: Number(env.CART_ABANDONED_AFTER_HOURS),
+    },
+    catalog: {
+      reviewRequired: env.CATALOG_REVIEW_REQUIRED === 'true',
+      mediaMaxBytes: Number(env.CATALOG_MEDIA_MAX_BYTES),
+      mediaMimeTypes: env.CATALOG_MEDIA_MIME_TYPES.split(',')
+        .map((value) => value.trim())
+        .filter((value) => value.length > 0),
+      mediaUrlTtlSeconds: Number(env.CATALOG_MEDIA_URL_TTL_SECONDS),
     },
   });
 }

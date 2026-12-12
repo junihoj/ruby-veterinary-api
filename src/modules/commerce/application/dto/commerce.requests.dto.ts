@@ -136,8 +136,7 @@ export class CheckoutRequestDto {
   paymentMethodToken?: string;
 }
 
-/** POST /admin/products — creates a draft product of one of seven shapes. */
-export class AdminCreateProductDto {
+/** POST /admin/products — creates a draft product of one of seven shapes. */ export class AdminCreateProductDto {
   @IsString()
   @MaxLength(200)
   name: string;
@@ -430,4 +429,516 @@ export class AdminCreateDownloadFileDto {
   @IsString()
   @MaxLength(120)
   mimeType: string;
+}
+
+// ---------------------------------------------------------------------------
+// M12 catalog onboarding
+// ---------------------------------------------------------------------------
+
+export const STOCK_REASON_CODES = [
+  'restock',
+  'adjustment',
+  'damage',
+  'correction',
+  'initial',
+  'sale',
+  'return',
+] as const;
+export type StockReasonCode = (typeof STOCK_REASON_CODES)[number];
+
+export class AdminCreateVariantDto {
+  @IsString()
+  @MaxLength(200)
+  name: string;
+
+  @IsString()
+  @MaxLength(120)
+  sku: string;
+
+  @IsDecimal()
+  price: string;
+
+  @IsOptional()
+  @IsDecimal()
+  compareAtPrice?: string;
+
+  @IsOptional()
+  @IsString()
+  @MaxLength(3)
+  currency?: string;
+
+  @IsOptional()
+  @IsInt()
+  @Min(0)
+  stockQuantity?: number;
+
+  @IsOptional()
+  @IsInt()
+  @Min(0)
+  lowStockThreshold?: number;
+
+  @IsOptional()
+  @IsInt()
+  @Min(1)
+  weightGrams?: number;
+
+  @IsOptional()
+  @IsBoolean()
+  isDefault?: boolean;
+
+  @IsOptional()
+  @IsBoolean()
+  active?: boolean;
+
+  @IsOptional()
+  @IsArray()
+  @IsString({ each: true })
+  optionValueIds?: string[];
+}
+
+export class AdminUpdateVariantDto {
+  @IsOptional()
+  @IsString()
+  @MaxLength(200)
+  name?: string;
+
+  @IsOptional()
+  @IsString()
+  @MaxLength(120)
+  sku?: string;
+
+  @IsOptional()
+  @IsDecimal()
+  price?: string;
+
+  @IsOptional()
+  @IsDecimal()
+  compareAtPrice?: string | null;
+
+  @IsOptional()
+  @IsInt()
+  @Min(0)
+  stockQuantity?: number;
+
+  @IsOptional()
+  @IsInt()
+  @Min(0)
+  lowStockThreshold?: number | null;
+
+  @IsOptional()
+  @IsInt()
+  @Min(1)
+  weightGrams?: number | null;
+
+  @IsOptional()
+  @IsBoolean()
+  isDefault?: boolean;
+
+  @IsOptional()
+  @IsBoolean()
+  active?: boolean;
+
+  @IsOptional()
+  @IsArray()
+  @IsString({ each: true })
+  optionValueIds?: string[];
+}
+
+export class AdminDeactivateVariantDto {
+  @IsOptional()
+  @IsString()
+  @MaxLength(500)
+  reason?: string;
+}
+
+export class AdminStockAdjustmentDto {
+  @IsIn(['delta', 'absolute'])
+  mode: 'delta' | 'absolute';
+
+  @IsInt()
+  quantity: number;
+
+  @IsIn(STOCK_REASON_CODES)
+  reasonCode: StockReasonCode;
+
+  @IsOptional()
+  @IsString()
+  @MaxLength(500)
+  note?: string;
+
+  @IsOptional()
+  @IsBoolean()
+  allowBelowReserved?: boolean;
+}
+
+export class AdminOptionValueDto {
+  @IsString()
+  @MaxLength(120)
+  value: string;
+
+  @IsOptional()
+  @IsInt()
+  @Min(0)
+  position?: number;
+}
+
+export class AdminOptionDto {
+  @IsString()
+  @MaxLength(120)
+  name: string;
+
+  @IsOptional()
+  @IsInt()
+  @Min(0)
+  position?: number;
+
+  @IsArray()
+  @ValidateNested({ each: true })
+  @Type(() => AdminOptionValueDto)
+  values: AdminOptionValueDto[];
+}
+
+export class AdminProductOptionsDto {
+  @IsArray()
+  @ValidateNested({ each: true })
+  @Type(() => AdminOptionDto)
+  options: AdminOptionDto[];
+}
+
+export class AdminMediaPresignDto {
+  @IsString()
+  @MaxLength(255)
+  fileName: string;
+
+  @IsString()
+  @MaxLength(120)
+  mimeType: string;
+
+  @IsInt()
+  @Min(1)
+  byteSize: number;
+}
+
+export class AdminProductMediaDto {
+  @IsString()
+  @MaxLength(500)
+  objectKey: string;
+
+  @IsString()
+  @MaxLength(120)
+  mimeType: string;
+
+  @IsInt()
+  @Min(1)
+  byteSize: number;
+
+  @IsString()
+  @MaxLength(500)
+  altText: string;
+
+  @IsOptional()
+  @IsInt()
+  @Min(1)
+  widthPx?: number;
+
+  @IsOptional()
+  @IsInt()
+  @Min(1)
+  heightPx?: number;
+
+  @IsOptional()
+  @IsInt()
+  @Min(0)
+  sortOrder?: number;
+
+  @IsOptional()
+  @IsBoolean()
+  isPrimary?: boolean;
+}
+
+export class AdminUpdateProductMediaDto {
+  @IsOptional()
+  @IsString()
+  @MaxLength(500)
+  altText?: string;
+
+  @IsOptional()
+  @IsInt()
+  @Min(0)
+  sortOrder?: number;
+
+  @IsOptional()
+  @IsBoolean()
+  isPrimary?: boolean;
+}
+
+export class AdminCreateCategoryDto {
+  @IsString()
+  @MaxLength(120)
+  name: string;
+
+  @IsOptional()
+  @IsString()
+  @Matches(/^[a-z0-9]+(?:-[a-z0-9]+)*$/, {
+    message: 'slug must be lowercase kebab-case.',
+  })
+  slug?: string;
+
+  @IsOptional()
+  @IsString()
+  @MaxLength(1000)
+  description?: string;
+
+  @IsOptional()
+  @IsString()
+  parentId?: string;
+
+  @IsOptional()
+  @IsInt()
+  @Min(0)
+  sortOrder?: number;
+}
+
+export class AdminUpdateCategoryDto {
+  @IsOptional()
+  @IsString()
+  @MaxLength(120)
+  name?: string;
+
+  @IsOptional()
+  @IsString()
+  @Matches(/^[a-z0-9]+(?:-[a-z0-9]+)*$/, {
+    message: 'slug must be lowercase kebab-case.',
+  })
+  slug?: string;
+
+  @IsOptional()
+  @IsString()
+  @MaxLength(1000)
+  description?: string | null;
+
+  @IsOptional()
+  @IsString()
+  parentId?: string | null;
+
+  @IsOptional()
+  @IsInt()
+  @Min(0)
+  sortOrder?: number;
+}
+
+export class AdminDeleteCategoryDto {
+  @IsOptional()
+  @IsString()
+  reassignToCategoryId?: string;
+}
+
+export const CATALOG_FACET_TYPES = [
+  'pet_type',
+  'life_stage',
+  'health_condition',
+] as const;
+export type CatalogFacetType = (typeof CATALOG_FACET_TYPES)[number];
+
+export class AdminCreateFacetDto {
+  @IsIn(CATALOG_FACET_TYPES)
+  facetType: CatalogFacetType;
+
+  @IsString()
+  @MaxLength(120)
+  value: string;
+
+  @IsOptional()
+  @IsString()
+  @Matches(/^[a-z0-9]+(?:-[a-z0-9]+)*$/, {
+    message: 'slug must be lowercase kebab-case.',
+  })
+  slug?: string;
+
+  @IsOptional()
+  @IsInt()
+  @Min(0)
+  sortOrder?: number;
+
+  @IsOptional()
+  @IsBoolean()
+  active?: boolean;
+}
+
+export class AdminUpdateFacetDto {
+  @IsOptional()
+  @IsString()
+  @MaxLength(120)
+  value?: string;
+
+  @IsOptional()
+  @IsString()
+  @Matches(/^[a-z0-9]+(?:-[a-z0-9]+)*$/, {
+    message: 'slug must be lowercase kebab-case.',
+  })
+  slug?: string;
+
+  @IsOptional()
+  @IsInt()
+  @Min(0)
+  sortOrder?: number;
+
+  @IsOptional()
+  @IsBoolean()
+  active?: boolean;
+}
+
+export class AdminSetProductFacetsDto {
+  @IsArray()
+  @IsString({ each: true })
+  facetIds: string[];
+}
+
+export class AdminCreateSlotDto {
+  @IsString()
+  @MaxLength(120)
+  name: string;
+
+  @IsOptional()
+  @IsString()
+  @MaxLength(1000)
+  description?: string;
+
+  @IsOptional()
+  @IsInt()
+  @Min(0)
+  position?: number;
+
+  @IsInt()
+  @Min(0)
+  minSelect: number;
+
+  @IsInt()
+  @Min(1)
+  maxSelect: number;
+}
+
+export class AdminUpdateSlotDto {
+  @IsOptional()
+  @IsString()
+  @MaxLength(120)
+  name?: string;
+
+  @IsOptional()
+  @IsString()
+  @MaxLength(1000)
+  description?: string | null;
+
+  @IsOptional()
+  @IsInt()
+  @Min(0)
+  position?: number;
+
+  @IsOptional()
+  @IsInt()
+  @Min(0)
+  minSelect?: number;
+
+  @IsOptional()
+  @IsInt()
+  @Min(1)
+  maxSelect?: number;
+}
+
+export class AdminCreateSlotOptionDto {
+  @IsString()
+  productId: string;
+
+  @IsOptional()
+  @IsString()
+  variantId?: string;
+
+  @IsOptional()
+  @IsInt()
+  @Min(1)
+  quantity?: number;
+
+  @IsOptional()
+  @IsDecimal()
+  priceOverride?: string;
+
+  @IsOptional()
+  @IsInt()
+  @Min(0)
+  sortOrder?: number;
+}
+
+export class AdminUpdateSlotOptionDto {
+  @IsOptional()
+  @IsString()
+  variantId?: string | null;
+
+  @IsOptional()
+  @IsInt()
+  @Min(1)
+  quantity?: number;
+
+  @IsOptional()
+  @IsDecimal()
+  priceOverride?: string | null;
+
+  @IsOptional()
+  @IsInt()
+  @Min(0)
+  sortOrder?: number;
+}
+
+export class AdminGroupedMemberDto {
+  @IsString()
+  productId: string;
+
+  @IsOptional()
+  @IsInt()
+  @Min(1)
+  defaultQuantity?: number;
+
+  @IsOptional()
+  @IsInt()
+  @Min(0)
+  sortOrder?: number;
+}
+
+export class AdminSetGroupedMembersDto {
+  @IsArray()
+  @ValidateNested({ each: true })
+  @Type(() => AdminGroupedMemberDto)
+  members: AdminGroupedMemberDto[];
+}
+
+export class AdminUpdateDownloadFileDto {
+  @IsOptional()
+  @IsString()
+  @MaxLength(255)
+  fileName?: string;
+
+  @IsOptional()
+  @IsInt()
+  @Min(0)
+  sortOrder?: number;
+}
+
+export class AdminPublishProductDto {
+  @IsOptional()
+  @IsString()
+  @MaxLength(500)
+  note?: string;
+}
+
+export class AdminArchiveProductDto {
+  @IsOptional()
+  @IsString()
+  @MaxLength(500)
+  reason?: string;
+}
+
+export class AdminRestoreProductDto {
+  @IsOptional()
+  @IsString()
+  @MaxLength(500)
+  note?: string;
 }

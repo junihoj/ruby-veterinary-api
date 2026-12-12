@@ -2,6 +2,38 @@ import { AdminCreateProductCommand } from '../commands/admin-create-product.comm
 import { AdminUpdateProductCommand } from '../commands/admin-update-product.command';
 import { AdminCreateDownloadFileCommand } from '../commands/admin-create-download-file.command';
 import { AddCartItemCommand } from '../commands/add-cart-item.command';
+import {
+  AdjustVariantStockCommand,
+  ArchiveProductCommand,
+  CreateCatalogFacetCommand,
+  CreateCompositeSlotCommand,
+  CreateCompositeSlotOptionCommand,
+  CreateProductCategoryCommand,
+  CreateProductVariantCommand,
+  DeactivateVariantCommand,
+  DeleteCatalogFacetCommand,
+  DeleteCompositeSlotCommand,
+  DeleteCompositeSlotOptionCommand,
+  DeleteDownloadFileCommand,
+  DeleteProductCategoryCommand,
+  PresignMediaUploadCommand,
+  PublishProductCommand,
+  RegisterProductMediaCommand,
+  RemoveProductMediaCommand,
+  ReplaceProductOptionsCommand,
+  RestoreProductCommand,
+  SetGroupedMembersCommand,
+  SetProductFacetsCommand,
+  SubmitProductReviewCommand,
+  UnpublishProductCommand,
+  UpdateCatalogFacetCommand,
+  UpdateCompositeSlotCommand,
+  UpdateCompositeSlotOptionCommand,
+  UpdateDownloadFileCommand,
+  UpdateProductCategoryCommand,
+  UpdateProductMediaCommand,
+  UpdateVariantCommand,
+} from '../commands/catalog.commands';
 import { CancelAdminOrderCommand } from '../commands/cancel-admin-order.command';
 import { CancelSubscriptionCommand } from '../commands/cancel-subscription.command';
 import { CheckoutCommand } from '../commands/checkout.command';
@@ -16,23 +48,46 @@ import { TransitionFulfilmentCommand } from '../commands/transition-fulfilment.c
 import { UpdateCartItemCommand } from '../commands/update-cart-item.command';
 import { UpdateSubscriptionCommand } from '../commands/update-subscription.command';
 import {
+  AdminDownloadFileDto,
+  AdminProductCategoryDto,
+  AdminProductDetailDto,
+  AdminProductSummaryDto,
   AdminOrderDetailDto,
   AdminOrderSummaryDto,
   CartDto,
   CartItemDto,
+  CatalogFacetDto,
+  CatalogSellabilityReportItemDto,
   DownloadFileGrantDto,
   DownloadFileUploadDto,
   DownloadUrlDto,
   FulfilmentQueueItemDto,
   FulfilmentTransitionDto,
+  MediaUrlDto,
   OrderDto,
   OrderRefundDto,
   PaymentWebhookAckDto,
+  ProductCategoryTreeNodeDto,
   ProductDetailDto,
+  ProductMediaDto,
   ProductSummaryDto,
+  ProductVariantDto,
+  PublishProductDto,
   QuoteDto,
+  StockMovementDto,
   SubscriptionDto,
 } from '../dto/commerce.responses.dto';
+import {
+  CatalogSellabilityReportQuery,
+  GetAdminProductQuery,
+  GetMediaUrlQuery,
+  ListAdminCatalogFacetsQuery,
+  ListAdminDownloadFilesQuery,
+  ListAdminProductCategoriesQuery,
+  ListAdminProductsQuery,
+  ListProductCategoriesQuery,
+  ListVariantStockMovementsQuery,
+} from '../queries/catalog.queries';
 import { CheckoutQuoteQuery } from '../queries/checkout-quote.query';
 import { GetAdminOrderQuery } from '../queries/get-admin-order.query';
 import { GetCartQuery } from '../queries/get-cart.query';
@@ -143,6 +198,123 @@ export abstract class CommerceFacadePort {
   abstract transitionAdminFulfilment(
     command: TransitionFulfilmentCommand,
   ): Promise<FulfilmentTransitionDto>;
+
+  // M12 catalog onboarding
+  abstract listAdminProducts(
+    query: ListAdminProductsQuery,
+  ): Promise<PagedResult<AdminProductSummaryDto>>;
+  abstract getAdminProduct(
+    query: GetAdminProductQuery,
+  ): Promise<AdminProductDetailDto>;
+  abstract catalogSellabilityReport(
+    query: CatalogSellabilityReportQuery,
+  ): Promise<PagedResult<CatalogSellabilityReportItemDto>>;
+  abstract listProductCategories(
+    query: ListProductCategoriesQuery,
+  ): Promise<ProductCategoryTreeNodeDto[]>;
+  abstract listAdminProductCategories(
+    query: ListAdminProductCategoriesQuery,
+  ): Promise<AdminProductCategoryDto[]>;
+  abstract createProductCategory(
+    command: CreateProductCategoryCommand,
+  ): Promise<AdminProductCategoryDto>;
+  abstract updateProductCategory(
+    command: UpdateProductCategoryCommand,
+  ): Promise<AdminProductCategoryDto>;
+  abstract deleteProductCategory(
+    command: DeleteProductCategoryCommand,
+  ): Promise<void>;
+  abstract createProductVariant(
+    command: CreateProductVariantCommand,
+  ): Promise<ProductVariantDto>;
+  abstract updateVariant(
+    command: UpdateVariantCommand,
+  ): Promise<ProductVariantDto>;
+  abstract deactivateVariant(
+    command: DeactivateVariantCommand,
+  ): Promise<ProductVariantDto>;
+  abstract adjustVariantStock(
+    command: AdjustVariantStockCommand,
+  ): Promise<{ variant: ProductVariantDto; movement: StockMovementDto }>;
+  abstract replaceProductOptions(
+    command: ReplaceProductOptionsCommand,
+  ): Promise<ProductDetailDto>;
+  abstract listVariantStockMovements(
+    query: ListVariantStockMovementsQuery,
+  ): Promise<PagedResult<StockMovementDto>>;
+  abstract presignMediaUpload(
+    command: PresignMediaUploadCommand,
+  ): Promise<{ objectKey: string; uploadUrl: string; expiresIn: number }>;
+  abstract registerProductMedia(
+    command: RegisterProductMediaCommand,
+  ): Promise<ProductMediaDto>;
+  abstract updateProductMedia(
+    command: UpdateProductMediaCommand,
+  ): Promise<ProductMediaDto>;
+  abstract removeProductMedia(
+    command: RemoveProductMediaCommand,
+  ): Promise<void>;
+  abstract getMediaUrl(query: GetMediaUrlQuery): Promise<MediaUrlDto>;
+  abstract listAdminCatalogFacets(
+    query: ListAdminCatalogFacetsQuery,
+  ): Promise<CatalogFacetDto[]>;
+  abstract createCatalogFacet(
+    command: CreateCatalogFacetCommand,
+  ): Promise<CatalogFacetDto>;
+  abstract updateCatalogFacet(
+    command: UpdateCatalogFacetCommand,
+  ): Promise<CatalogFacetDto>;
+  abstract deleteCatalogFacet(
+    command: DeleteCatalogFacetCommand,
+  ): Promise<void>;
+  abstract setProductFacets(
+    command: SetProductFacetsCommand,
+  ): Promise<ProductDetailDto>;
+  abstract createCompositeSlot(
+    command: CreateCompositeSlotCommand,
+  ): Promise<ProductDetailDto>;
+  abstract updateCompositeSlot(
+    command: UpdateCompositeSlotCommand,
+  ): Promise<ProductDetailDto>;
+  abstract deleteCompositeSlot(
+    command: DeleteCompositeSlotCommand,
+  ): Promise<void>;
+  abstract createCompositeSlotOption(
+    command: CreateCompositeSlotOptionCommand,
+  ): Promise<ProductDetailDto>;
+  abstract updateCompositeSlotOption(
+    command: UpdateCompositeSlotOptionCommand,
+  ): Promise<ProductDetailDto>;
+  abstract deleteCompositeSlotOption(
+    command: DeleteCompositeSlotOptionCommand,
+  ): Promise<void>;
+  abstract setGroupedMembers(
+    command: SetGroupedMembersCommand,
+  ): Promise<ProductDetailDto>;
+  abstract listAdminDownloadFiles(
+    query: ListAdminDownloadFilesQuery,
+  ): Promise<AdminDownloadFileDto[]>;
+  abstract updateDownloadFile(
+    command: UpdateDownloadFileCommand,
+  ): Promise<void>;
+  abstract deleteDownloadFile(
+    command: DeleteDownloadFileCommand,
+  ): Promise<void>;
+  abstract submitProductReview(
+    command: SubmitProductReviewCommand,
+  ): Promise<AdminProductDetailDto>;
+  abstract publishProduct(
+    command: PublishProductCommand,
+  ): Promise<PublishProductDto>;
+  abstract unpublishProduct(
+    command: UnpublishProductCommand,
+  ): Promise<AdminProductDetailDto>;
+  abstract archiveProduct(
+    command: ArchiveProductCommand,
+  ): Promise<AdminProductDetailDto>;
+  abstract restoreProduct(
+    command: RestoreProductCommand,
+  ): Promise<AdminProductDetailDto>;
 
   /** M10 dashboard + low-stock monitoring reads. */
   abstract getDashboardCounts(

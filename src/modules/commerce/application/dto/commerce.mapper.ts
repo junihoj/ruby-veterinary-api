@@ -11,6 +11,7 @@ import {
   PaymentDto,
   ProductDetailDto,
   ProductFacetsDto,
+  ProductMediaDto,
   ProductSummaryDto,
   ProductVariantDto,
   SubscriptionDto,
@@ -39,6 +40,29 @@ export interface VariantRow {
   isDefault: boolean;
   active: boolean;
   weightGrams: number | null;
+  optionValues?: Array<{
+    optionValue: {
+      id: string;
+      value: string;
+      option: { id: string; name: string };
+    };
+  }>;
+}
+
+export interface MediaRow {
+  id: string;
+  widthPx: number | null;
+  heightPx: number | null;
+  altText: string;
+  sortOrder: number;
+  isPrimary: boolean;
+}
+
+export interface OptionRow {
+  id: string;
+  name: string;
+  position: number;
+  values: Array<{ id: string; value: string; position: number }>;
 }
 
 export interface ProductRow {
@@ -59,10 +83,13 @@ export interface ProductRow {
   externalUrl: string | null;
   buttonText: string | null;
   category: { id: string; name: string; slug: string };
+  media?: MediaRow[];
 }
 
 export interface ProductDetailRow extends ProductRow {
   variants: VariantRow[];
+  media?: MediaRow[];
+  options?: OptionRow[];
   facets: Array<{ facet: { facetType: string; value: string } }>;
   groupedParent: Array<{
     sortOrder: number;
@@ -114,6 +141,18 @@ function currencyOf(variants: VariantRow[]): string | null {
   return first ? first.currency : null;
 }
 
+export function toProductMediaDto(row: MediaRow): ProductMediaDto {
+  return {
+    id: PrefixedId.format('productMedia', row.id),
+    url: `/api/v1/media/${PrefixedId.format('productMedia', row.id)}`,
+    widthPx: row.widthPx,
+    heightPx: row.heightPx,
+    altText: row.altText,
+    sortOrder: row.sortOrder,
+    primary: row.isPrimary,
+  };
+}
+
 export function toVariantDto(row: VariantRow): ProductVariantDto {
   return {
     id: PrefixedId.format('variant', row.id),
@@ -129,6 +168,22 @@ export function toVariantDto(row: VariantRow): ProductVariantDto {
     isDefault: row.isDefault,
     active: row.active,
     weightGrams: row.weightGrams,
+    ...(row.optionValues
+      ? {
+          optionValues: row.optionValues.map((link) => ({
+            optionId: PrefixedId.format(
+              'productOption',
+              link.optionValue.option.id,
+            ),
+            optionName: link.optionValue.option.name,
+            optionValueId: PrefixedId.format(
+              'productOptionValue',
+              link.optionValue.id,
+            ),
+            value: link.optionValue.value,
+          })),
+        }
+      : {}),
   };
 }
 
@@ -152,6 +207,9 @@ export function toProductSummary(
     currency: currencyOf(variants),
     externalUrl: row.externalUrl,
     buttonText: row.buttonText,
+    ...(row.media && row.media.length > 0
+      ? { primaryImage: toProductMediaDto(row.media[0]) }
+      : { primaryImage: null }),
     category: {
       id: PrefixedId.format('productCategory', row.category.id),
       name: row.category.name,
@@ -187,6 +245,21 @@ export function toProductDetail(row: ProductDetailRow): ProductDetailDto {
     published: row.published,
     facets: toFacets(row.facets),
     variants: row.variants.map(toVariantDto),
+    ...(row.media ? { media: row.media.map(toProductMediaDto) } : {}),
+    ...(row.options
+      ? {
+          options: row.options.map((option) => ({
+            id: PrefixedId.format('productOption', option.id),
+            name: option.name,
+            position: option.position,
+            values: option.values.map((value) => ({
+              id: PrefixedId.format('productOptionValue', value.id),
+              value: value.value,
+              position: value.position,
+            })),
+          })),
+        }
+      : {}),
     members: row.groupedParent.map((link) => ({
       productId: PrefixedId.format('product', link.memberProduct.id),
       name: link.memberProduct.name,
@@ -224,13 +297,19 @@ export interface CartComponentRow {
   productId: string;
   variantId: string;
   quantity: number;
-  variant: { name: string; price: DecimalLike; currency: string };
+  variant: {
+    name: string;
+    price: DecimalLike;
+    currency: string;
+    active: boolean;
+  };
   product: {
     name: string;
     slug: string;
     requiresPrescription: boolean;
     isVirtual: boolean;
     isDownloadable: boolean;
+    published: boolean;
   };
   /** For price_override lookup: (slot, product, pinned variant) identity. */
   slot: {
@@ -255,6 +334,7 @@ export interface CartItemRow {
     name: string;
     price: DecimalLike;
     currency: string;
+    active: boolean;
   } | null;
   /** Product facts always read from the line's FK (composite lines may have
    *  no variant, so `variant.product` alone cannot carry them). */
@@ -266,6 +346,7 @@ export interface CartItemRow {
     requiresPrescription: boolean;
     isVirtual: boolean;
     isDownloadable: boolean;
+    published: boolean;
   };
   /** Composite selections (empty for plain variant lines). */
   components: CartComponentRow[];

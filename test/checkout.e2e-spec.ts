@@ -586,9 +586,7 @@ describe('Commerce checkout, idempotency & payments webhook (e2e)', () => {
         )
           .send({ to, ...(to === 'shipped' ? { carrier: 'DHL' } : {}) })
           .expect(200);
-        expect(
-          (res.body as Envelope<{ status: string }>).data.status,
-        ).toBe(to);
+        expect((res.body as Envelope<{ status: string }>).data.status).toBe(to);
       }
 
       const order = await getOrder(orderId);

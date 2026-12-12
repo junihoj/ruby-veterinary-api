@@ -980,6 +980,8 @@ async function main(): Promise<void> {
         buttonText: p.buttonText ?? null,
         requiresPrescription: p.requiresPrescription ?? false,
         published: true,
+        catalogStatus: 'published',
+        publishedAt: new Date(),
         featured: p.featured ?? false,
         categoryId: category.id,
       };
@@ -1013,6 +1015,28 @@ async function main(): Promise<void> {
             weightGrams: v.weightGrams ?? null,
           },
         });
+
+        // Keep the M12 stock ledger consistent across re-seeds: record the
+        // difference between seeded stock and the ledger's running total.
+        const seededVariant = await prisma.productVariant.findUniqueOrThrow({
+          where: { sku: v.sku },
+          select: { id: true, stockQuantity: true },
+        });
+        const movementSum = await prisma.stockMovement.aggregate({
+          where: { variantId: seededVariant.id },
+          _sum: { delta: true },
+        });
+        const ledgerTotal = movementSum._sum.delta ?? 0;
+        if (ledgerTotal !== seededVariant.stockQuantity) {
+          await prisma.stockMovement.create({
+            data: {
+              variantId: seededVariant.id,
+              delta: seededVariant.stockQuantity - ledgerTotal,
+              resultingQuantity: seededVariant.stockQuantity,
+              reasonCode: ledgerTotal === 0 ? 'initial' : 'correction',
+            },
+          });
+        }
       }
 
       for (const member of p.members ?? []) {

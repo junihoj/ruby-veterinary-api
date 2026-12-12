@@ -38,6 +38,8 @@ export const ROLE_PERMISSIONS: Record<string, readonly string[]> = {
     'ops:inbox',
     'rx:review',
     'catalog:write',
+    'catalog:publish',
+    'catalog:restore',
     'care:write',
     'ai:admin',
     'content:write',

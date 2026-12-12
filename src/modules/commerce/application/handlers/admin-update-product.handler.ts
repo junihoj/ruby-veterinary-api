@@ -1,16 +1,22 @@
 import { CommandHandler, ICommandHandler } from '@nestjs/cqrs';
 import { PrefixedId } from '../../../../shared/kernel/domain/prefixed-id';
 import { ProductRepository } from '../../infrastructure/repositories/product.repository';
+import { StockRepository } from '../../infrastructure/repositories/stock.repository';
+import { SellabilityService } from '../sellability.service';
 import { AdminUpdateProductCommand } from '../commands/admin-update-product.command';
 import { toProductDetail } from '../dto/commerce.mapper';
 import { ProductTypeInput } from '../dto/commerce.requests.dto';
 import { ProductDetailDto } from '../dto/commerce.responses.dto';
-import { badRequest, notFound } from '../errors';
+import { badRequest, notFound, productNotSellable } from '../errors';
 import { assertShapeInvariants } from '../product-shape';
 
 @CommandHandler(AdminUpdateProductCommand)
 export class AdminUpdateProductHandler implements ICommandHandler<AdminUpdateProductCommand> {
-  constructor(private readonly products: ProductRepository) {}
+  constructor(
+    private readonly products: ProductRepository,
+    private readonly stock: StockRepository,
+    private readonly sellability: SellabilityService,
+  ) {}
 
   async execute(command: AdminUpdateProductCommand): Promise<ProductDetailDto> {
     // Malformed ids are 404 (contract PATCH: 200/401/403/404), never a
@@ -31,14 +37,26 @@ export class AdminUpdateProductHandler implements ICommandHandler<AdminUpdatePro
         ? product.variants.find((v) => v.id === variantUuid)
         : undefined;
       if (!variant) throw notFound('Variant not found on this product.');
+      if (input.stockQuantity !== undefined) {
+        const result = await this.stock.adjust({
+          variantId: variant.id,
+          mode: 'absolute',
+          quantity: input.stockQuantity,
+          reasonCode: 'adjustment',
+          actorUserId: command.actorUserId,
+        });
+        if (result?.invalid === 'negative') {
+          throw badRequest('Stock cannot be negative.');
+        }
+        if (result?.invalid === 'below_reserved') {
+          throw badRequest('Stock cannot be set below the reserved quantity.');
+        }
+      }
       await this.products.updateVariant(variant.id, {
         ...(input.variantName !== undefined ? { name: input.variantName } : {}),
         ...(input.price !== undefined ? { price: input.price } : {}),
         ...(input.compareAtPrice !== undefined
           ? { compareAtPrice: input.compareAtPrice }
-          : {}),
-        ...(input.stockQuantity !== undefined
-          ? { stockQuantity: input.stockQuantity }
           : {}),
         ...(input.variantActive !== undefined
           ? { active: input.variantActive }
@@ -73,6 +91,23 @@ export class AdminUpdateProductHandler implements ICommandHandler<AdminUpdatePro
       input.pricingMode !== undefined ? input.pricingMode : product.pricingMode;
     assertShapeInvariants(productType, externalUrl, pricingMode);
 
+    // Legacy `published` alias (M12): publishing a draft routes through the
+    // sellability checklist; unpublished products keep editing normally.
+    const publishAlias =
+      input.published === true && !product.published
+        ? (() => {
+            const blockers = this.sellability.evaluate(product);
+            if (blockers.length > 0) throw productNotSellable(blockers);
+            return {
+              catalogStatus: 'published',
+              publishedAt: new Date(),
+              archivedAt: null,
+            };
+          })()
+        : input.published === false
+          ? { catalogStatus: 'draft', publishedAt: null }
+          : {};
+
     await this.products.updateProduct(productId, {
       ...(input.name !== undefined ? { name: input.name } : {}),
       ...(input.slug !== undefined ? { slug: input.slug } : {}),
@@ -97,6 +132,7 @@ export class AdminUpdateProductHandler implements ICommandHandler<AdminUpdatePro
         ? { requiresPetClaim: input.requiresPetClaim }
         : {}),
       ...(input.published !== undefined ? { published: input.published } : {}),
+      ...publishAlias,
       ...(input.featured !== undefined ? { featured: input.featured } : {}),
       ...(input.descriptionMd !== undefined
         ? { descriptionMd: input.descriptionMd }

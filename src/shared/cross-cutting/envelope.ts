@@ -25,7 +25,7 @@ export interface ErrorEnvelope {
   error: {
     code: string;
     message: string;
-    details?: Array<{ field?: string; issue: string }>;
+    details?: Array<{ code?: string; field?: string; issue: string }>;
     requestId: string;
   };
 }

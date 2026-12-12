@@ -24,6 +24,57 @@ import { GetOrderHandler } from './application/handlers/get-order.handler';
 import { GetProductHandler } from './application/handlers/get-product.handler';
 import { HandlePaymentWebhookHandler } from './application/handlers/handle-payment-webhook.handler';
 import { HandlePrescriptionRejectedHandler } from './application/handlers/handle-prescription-rejected.handler';
+import {
+  CreateProductCategoryHandler,
+  DeleteProductCategoryHandler,
+  ListAdminProductCategoriesHandler,
+  ListProductCategoriesHandler,
+  UpdateProductCategoryHandler,
+} from './application/handlers/catalog-category.handlers';
+import {
+  AdjustVariantStockHandler,
+  CreateProductVariantHandler,
+  DeactivateVariantHandler,
+  ReplaceProductOptionsHandler,
+  UpdateVariantHandler,
+} from './application/handlers/catalog-variant.handlers';
+import {
+  GetMediaUrlHandler,
+  PresignMediaUploadHandler,
+  RegisterProductMediaHandler,
+  RemoveProductMediaHandler,
+  UpdateProductMediaHandler,
+} from './application/handlers/catalog-media.handlers';
+import {
+  CreateCatalogFacetHandler,
+  DeleteCatalogFacetHandler,
+  ListAdminCatalogFacetsHandler,
+  SetProductFacetsHandler,
+  UpdateCatalogFacetHandler,
+} from './application/handlers/catalog-facet.handlers';
+import {
+  CreateCompositeSlotHandler,
+  CreateCompositeSlotOptionHandler,
+  DeleteCompositeSlotHandler,
+  DeleteCompositeSlotOptionHandler,
+  DeleteDownloadFileHandler,
+  ListAdminDownloadFilesHandler,
+  SetGroupedMembersHandler,
+  UpdateCompositeSlotHandler,
+  UpdateCompositeSlotOptionHandler,
+  UpdateDownloadFileHandler,
+} from './application/handlers/catalog-structure.handlers';
+import {
+  ArchiveProductHandler,
+  CatalogSellabilityReportHandler,
+  GetAdminProductHandler,
+  ListAdminProductsHandler,
+  ListVariantStockMovementsHandler,
+  PublishProductHandler,
+  RestoreProductHandler,
+  SubmitProductReviewHandler,
+  UnpublishProductHandler,
+} from './application/handlers/catalog-product.handlers';
 import { ReleaseRxOrderHandler } from './application/handlers/release-rx-order.handler';
 import { IssueDownloadUrlHandler } from './application/handlers/issue-download-url.handler';
 import { ListAdminOrdersHandler } from './application/handlers/list-admin-orders.handler';
@@ -46,20 +97,36 @@ import { CommerceFacadePort } from './application/facades/commerce-facade-port';
 import { CancelOrderService } from './application/services/cancel-order.service';
 import { PaymentSessionService } from './application/services/payment-session.service';
 import { RefundService } from './application/services/refund.service';
+import { SellabilityService } from './application/sellability.service';
 import { CartRepository } from './infrastructure/repositories/cart.repository';
+import { CatalogFacetRepository } from './infrastructure/repositories/catalog-facet.repository';
+import { CategoryRepository } from './infrastructure/repositories/category.repository';
 import { CommerceDashboardRepository } from './infrastructure/repositories/commerce-dashboard.repository';
 import { DownloadRepository } from './infrastructure/repositories/download.repository';
 import { FulfilmentRepository } from './infrastructure/repositories/fulfilment.repository';
 import { OrderRepository } from './infrastructure/repositories/order.repository';
 import { PaymentRefundRepository } from './infrastructure/repositories/payment-refund.repository';
 import { PaymentRepository } from './infrastructure/repositories/payment.repository';
+import { ProductMediaRepository } from './infrastructure/repositories/product-media.repository';
 import { ProductRepository } from './infrastructure/repositories/product.repository';
+import { StockRepository } from './infrastructure/repositories/stock.repository';
 import { SubscriptionRepository } from './infrastructure/repositories/subscription.repository';
 import { MockPaymentGateway } from './infrastructure/payment/mock-payment.gateway';
 import { PaymentGatewayPort } from './infrastructure/payment/payment-gateway.port';
 import { PaystackGateway } from './infrastructure/payment/paystack.gateway';
 import { AdminFulfilmentsController } from './presentation/admin-fulfilments.controller';
 import { AdminOrdersController } from './presentation/admin-orders.controller';
+import {
+  AdminProductCategoriesController,
+  ProductCategoriesController,
+} from './presentation/admin-product-categories.controller';
+import { AdminCatalogFacetsController } from './presentation/admin-catalog-facets.controller';
+import { AdminCatalogStructuresController } from './presentation/admin-catalog-structures.controller';
+import {
+  AdminProductMediaController,
+  MediaController,
+} from './presentation/admin-product-media.controller';
+import { AdminProductVariantsController } from './presentation/admin-product-variants.controller';
 import { AdminProductsController } from './presentation/admin-products.controller';
 import { CartController } from './presentation/cart.controller';
 import { CatalogController } from './presentation/catalog.controller';
@@ -94,6 +161,13 @@ import { SubscriptionsController } from './presentation/subscriptions.controller
     DownloadsController,
     SubscriptionsController,
     AdminProductsController,
+    AdminProductVariantsController,
+    AdminProductMediaController,
+    MediaController,
+    ProductCategoriesController,
+    AdminProductCategoriesController,
+    AdminCatalogFacetsController,
+    AdminCatalogStructuresController,
     AdminOrdersController,
     AdminFulfilmentsController,
     PaymentsWebhookController,
@@ -110,6 +184,11 @@ import { SubscriptionsController } from './presentation/subscriptions.controller
     DownloadRepository,
     SubscriptionRepository,
     CommerceDashboardRepository,
+    CategoryRepository,
+    StockRepository,
+    ProductMediaRepository,
+    CatalogFacetRepository,
+    SellabilityService,
     RefundService,
     CancelOrderService,
     PaymentSessionService,
@@ -160,6 +239,45 @@ import { SubscriptionsController } from './presentation/subscriptions.controller
     RefundAdminOrderHandler,
     ListFulfilmentsHandler,
     TransitionFulfilmentHandler,
+    ListProductCategoriesHandler,
+    ListAdminProductCategoriesHandler,
+    CreateProductCategoryHandler,
+    UpdateProductCategoryHandler,
+    DeleteProductCategoryHandler,
+    CreateProductVariantHandler,
+    UpdateVariantHandler,
+    DeactivateVariantHandler,
+    AdjustVariantStockHandler,
+    ReplaceProductOptionsHandler,
+    PresignMediaUploadHandler,
+    RegisterProductMediaHandler,
+    UpdateProductMediaHandler,
+    RemoveProductMediaHandler,
+    GetMediaUrlHandler,
+    ListAdminCatalogFacetsHandler,
+    CreateCatalogFacetHandler,
+    UpdateCatalogFacetHandler,
+    DeleteCatalogFacetHandler,
+    SetProductFacetsHandler,
+    CreateCompositeSlotHandler,
+    UpdateCompositeSlotHandler,
+    DeleteCompositeSlotHandler,
+    CreateCompositeSlotOptionHandler,
+    UpdateCompositeSlotOptionHandler,
+    DeleteCompositeSlotOptionHandler,
+    SetGroupedMembersHandler,
+    ListAdminDownloadFilesHandler,
+    UpdateDownloadFileHandler,
+    DeleteDownloadFileHandler,
+    ListAdminProductsHandler,
+    GetAdminProductHandler,
+    CatalogSellabilityReportHandler,
+    ListVariantStockMovementsHandler,
+    SubmitProductReviewHandler,
+    PublishProductHandler,
+    UnpublishProductHandler,
+    ArchiveProductHandler,
+    RestoreProductHandler,
     // M5/M11 Rx flow: approve-then-pay and rejection convergence.
     ReleaseRxOrderHandler,
     HandlePrescriptionRejectedHandler,

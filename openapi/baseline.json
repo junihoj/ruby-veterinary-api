@@ -1111,6 +1111,21 @@
       ],
       "responseProperties": {}
     },
+    "GET /admin/products": {
+      "operationId": "listAdminProducts",
+      "statuses": [
+        "200",
+        "401",
+        "403",
+        "500"
+      ],
+      "responseProperties": {
+        "200": [
+          "data",
+          "meta"
+        ]
+      }
+    },
     "POST /admin/products": {
       "operationId": "adminCreateProduct",
       "statuses": [
@@ -1126,10 +1141,42 @@
         ]
       }
     },
+    "GET /admin/products/sellability-report": {
+      "operationId": "getCatalogSellabilityReport",
+      "statuses": [
+        "200",
+        "401",
+        "403",
+        "500"
+      ],
+      "responseProperties": {
+        "200": [
+          "data",
+          "meta"
+        ]
+      }
+    },
+    "GET /admin/products/{id}": {
+      "operationId": "getAdminProduct",
+      "statuses": [
+        "200",
+        "401",
+        "403",
+        "404",
+        "500"
+      ],
+      "responseProperties": {
+        "200": [
+          "data",
+          "meta"
+        ]
+      }
+    },
     "PATCH /admin/products/{id}": {
       "operationId": "adminUpdateProduct",
       "statuses": [
         "200",
+        "400",
         "401",
         "403",
         "404",
@@ -1158,6 +1205,441 @@
           "meta"
         ]
       }
+    },
+    "GET /admin/products/{id}/download-files": {
+      "operationId": "listAdminDownloadFiles",
+      "statuses": [
+        "200",
+        "500"
+      ],
+      "responseProperties": {
+        "200": [
+          "data",
+          "meta"
+        ]
+      }
+    },
+    "POST /admin/products/{id}/submit-review": {
+      "operationId": "adminSubmitProductReview",
+      "statuses": [
+        "200",
+        "500"
+      ],
+      "responseProperties": {
+        "200": [
+          "data",
+          "meta"
+        ]
+      }
+    },
+    "POST /admin/products/{id}/publish": {
+      "operationId": "adminPublishProduct",
+      "statuses": [
+        "200",
+        "409",
+        "422",
+        "500"
+      ],
+      "responseProperties": {
+        "200": [
+          "data",
+          "meta"
+        ]
+      }
+    },
+    "POST /admin/products/{id}/unpublish": {
+      "operationId": "adminUnpublishProduct",
+      "statuses": [
+        "200",
+        "500"
+      ],
+      "responseProperties": {
+        "200": [
+          "data",
+          "meta"
+        ]
+      }
+    },
+    "POST /admin/products/{id}/archive": {
+      "operationId": "adminArchiveProduct",
+      "statuses": [
+        "200",
+        "500"
+      ],
+      "responseProperties": {
+        "200": [
+          "data",
+          "meta"
+        ]
+      }
+    },
+    "POST /admin/products/{id}/restore": {
+      "operationId": "adminRestoreProduct",
+      "statuses": [
+        "200",
+        "500"
+      ],
+      "responseProperties": {
+        "200": [
+          "data",
+          "meta"
+        ]
+      }
+    },
+    "POST /admin/products/{id}/variants": {
+      "operationId": "adminCreateProductVariant",
+      "statuses": [
+        "201",
+        "500"
+      ],
+      "responseProperties": {
+        "201": [
+          "data",
+          "meta"
+        ]
+      }
+    },
+    "PATCH /admin/variants/{id}": {
+      "operationId": "adminUpdateVariant",
+      "statuses": [
+        "200",
+        "500"
+      ],
+      "responseProperties": {
+        "200": [
+          "data",
+          "meta"
+        ]
+      }
+    },
+    "POST /admin/variants/{id}/deactivate": {
+      "operationId": "adminDeactivateVariant",
+      "statuses": [
+        "200",
+        "500"
+      ],
+      "responseProperties": {
+        "200": [
+          "data",
+          "meta"
+        ]
+      }
+    },
+    "POST /admin/variants/{id}/stock-adjustments": {
+      "operationId": "adminAdjustVariantStock",
+      "statuses": [
+        "201",
+        "500"
+      ],
+      "responseProperties": {
+        "201": [
+          "data",
+          "meta"
+        ]
+      }
+    },
+    "GET /admin/variants/{id}/stock-movements": {
+      "operationId": "listVariantStockMovements",
+      "statuses": [
+        "200",
+        "500"
+      ],
+      "responseProperties": {
+        "200": [
+          "data",
+          "meta"
+        ]
+      }
+    },
+    "PUT /admin/products/{id}/options": {
+      "operationId": "adminReplaceProductOptions",
+      "statuses": [
+        "200",
+        "500"
+      ],
+      "responseProperties": {
+        "200": [
+          "data",
+          "meta"
+        ]
+      }
+    },
+    "POST /admin/media/presign": {
+      "operationId": "adminPresignMediaUpload",
+      "statuses": [
+        "201",
+        "500"
+      ],
+      "responseProperties": {
+        "201": [
+          "data",
+          "meta"
+        ]
+      }
+    },
+    "POST /admin/products/{id}/media": {
+      "operationId": "adminRegisterProductMedia",
+      "statuses": [
+        "201",
+        "500"
+      ],
+      "responseProperties": {
+        "201": [
+          "data",
+          "meta"
+        ]
+      }
+    },
+    "PATCH /admin/products/{id}/media/{mediaId}": {
+      "operationId": "adminUpdateProductMedia",
+      "statuses": [
+        "200",
+        "500"
+      ],
+      "responseProperties": {
+        "200": [
+          "data",
+          "meta"
+        ]
+      }
+    },
+    "DELETE /admin/products/{id}/media/{mediaId}": {
+      "operationId": "adminRemoveProductMedia",
+      "statuses": [
+        "204",
+        "500"
+      ],
+      "responseProperties": {}
+    },
+    "GET /media/{id}": {
+      "operationId": "getMediaUrl",
+      "statuses": [
+        "200",
+        "500"
+      ],
+      "responseProperties": {
+        "200": [
+          "data",
+          "meta"
+        ]
+      }
+    },
+    "GET /product-categories": {
+      "operationId": "listProductCategories",
+      "statuses": [
+        "200",
+        "500"
+      ],
+      "responseProperties": {
+        "200": [
+          "data",
+          "meta"
+        ]
+      }
+    },
+    "GET /admin/product-categories": {
+      "operationId": "listAdminProductCategories",
+      "statuses": [
+        "200",
+        "500"
+      ],
+      "responseProperties": {
+        "200": [
+          "data",
+          "meta"
+        ]
+      }
+    },
+    "POST /admin/product-categories": {
+      "operationId": "adminCreateProductCategory",
+      "statuses": [
+        "201",
+        "500"
+      ],
+      "responseProperties": {
+        "201": [
+          "data",
+          "meta"
+        ]
+      }
+    },
+    "PATCH /admin/product-categories/{id}": {
+      "operationId": "adminUpdateProductCategory",
+      "statuses": [
+        "200",
+        "500"
+      ],
+      "responseProperties": {
+        "200": [
+          "data",
+          "meta"
+        ]
+      }
+    },
+    "DELETE /admin/product-categories/{id}": {
+      "operationId": "adminDeleteProductCategory",
+      "statuses": [
+        "204",
+        "500"
+      ],
+      "responseProperties": {}
+    },
+    "GET /admin/catalog-facets": {
+      "operationId": "listAdminCatalogFacets",
+      "statuses": [
+        "200",
+        "500"
+      ],
+      "responseProperties": {
+        "200": [
+          "data",
+          "meta"
+        ]
+      }
+    },
+    "POST /admin/catalog-facets": {
+      "operationId": "adminCreateCatalogFacet",
+      "statuses": [
+        "201",
+        "500"
+      ],
+      "responseProperties": {
+        "201": [
+          "data",
+          "meta"
+        ]
+      }
+    },
+    "PATCH /admin/catalog-facets/{id}": {
+      "operationId": "adminUpdateCatalogFacet",
+      "statuses": [
+        "200",
+        "500"
+      ],
+      "responseProperties": {
+        "200": [
+          "data",
+          "meta"
+        ]
+      }
+    },
+    "DELETE /admin/catalog-facets/{id}": {
+      "operationId": "adminDeleteCatalogFacet",
+      "statuses": [
+        "204",
+        "500"
+      ],
+      "responseProperties": {}
+    },
+    "PUT /admin/products/{id}/facets": {
+      "operationId": "adminSetProductFacets",
+      "statuses": [
+        "200",
+        "500"
+      ],
+      "responseProperties": {
+        "200": [
+          "data",
+          "meta"
+        ]
+      }
+    },
+    "POST /admin/products/{id}/slots": {
+      "operationId": "adminCreateCompositeSlot",
+      "statuses": [
+        "201",
+        "500"
+      ],
+      "responseProperties": {
+        "201": [
+          "data",
+          "meta"
+        ]
+      }
+    },
+    "PATCH /admin/slots/{id}": {
+      "operationId": "adminUpdateCompositeSlot",
+      "statuses": [
+        "200",
+        "500"
+      ],
+      "responseProperties": {
+        "200": [
+          "data",
+          "meta"
+        ]
+      }
+    },
+    "DELETE /admin/slots/{id}": {
+      "operationId": "adminDeleteCompositeSlot",
+      "statuses": [
+        "204",
+        "500"
+      ],
+      "responseProperties": {}
+    },
+    "POST /admin/slots/{id}/options": {
+      "operationId": "adminCreateCompositeSlotOption",
+      "statuses": [
+        "201",
+        "500"
+      ],
+      "responseProperties": {
+        "201": [
+          "data",
+          "meta"
+        ]
+      }
+    },
+    "PATCH /admin/slot-options/{id}": {
+      "operationId": "adminUpdateCompositeSlotOption",
+      "statuses": [
+        "200",
+        "500"
+      ],
+      "responseProperties": {
+        "200": [
+          "data",
+          "meta"
+        ]
+      }
+    },
+    "DELETE /admin/slot-options/{id}": {
+      "operationId": "adminDeleteCompositeSlotOption",
+      "statuses": [
+        "204",
+        "500"
+      ],
+      "responseProperties": {}
+    },
+    "PUT /admin/products/{id}/members": {
+      "operationId": "adminSetGroupedMembers",
+      "statuses": [
+        "200",
+        "500"
+      ],
+      "responseProperties": {
+        "200": [
+          "data",
+          "meta"
+        ]
+      }
+    },
+    "PATCH /admin/download-files/{id}": {
+      "operationId": "adminUpdateDownloadFile",
+      "statuses": [
+        "204",
+        "500"
+      ],
+      "responseProperties": {}
+    },
+    "DELETE /admin/download-files/{id}": {
+      "operationId": "adminDeleteDownloadFile",
+      "statuses": [
+        "204",
+        "500"
+      ],
+      "responseProperties": {}
     },
     "GET /admin/orders": {
       "operationId": "listAdminOrders",

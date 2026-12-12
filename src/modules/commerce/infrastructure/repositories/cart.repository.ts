@@ -11,12 +11,15 @@ const productSelect = {
     requiresPrescription: true,
     isVirtual: true,
     isDownloadable: true,
+    published: true,
   },
 };
 
 /** Component rows carry everything line pricing and eligibility need. */
 const componentInclude = {
-  variant: { select: { name: true, price: true, currency: true } },
+  variant: {
+    select: { name: true, price: true, currency: true, active: true },
+  },
   product: {
     select: {
       name: true,
@@ -24,6 +27,7 @@ const componentInclude = {
       requiresPrescription: true,
       isVirtual: true,
       isDownloadable: true,
+      published: true,
     },
   },
   // For price_override lookup: (slot, product, pinned variant) identity.
@@ -44,7 +48,9 @@ const cartInclude = {
   items: {
     orderBy: { addedAt: 'asc' },
     include: {
-      variant: { select: { name: true, price: true, currency: true } },
+      variant: {
+        select: { name: true, price: true, currency: true, active: true },
+      },
       product: productSelect,
       components: { include: componentInclude },
     },
@@ -53,7 +59,9 @@ const cartInclude = {
 
 const itemInclude = {
   cart: { select: { id: true, userId: true, status: true } },
-  variant: { select: { name: true, price: true, currency: true } },
+  variant: {
+    select: { name: true, price: true, currency: true, active: true },
+  },
   product: productSelect,
   components: { include: componentInclude },
 } satisfies Prisma.CartItemInclude;

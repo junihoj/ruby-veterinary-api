@@ -28,7 +28,8 @@ export class ApiExceptionFilter implements ExceptionFilter {
     let status: number = HttpStatus.INTERNAL_SERVER_ERROR;
     let code = 'INTERNAL_ERROR';
     let message = 'An unexpected error occurred.';
-    let details: Array<{ field?: string; issue: string }> | undefined;
+    let details:
+      Array<{ code?: string; field?: string; issue: string }> | undefined;
 
     if (exception instanceof HttpException) {
       status = exception.getStatus();
@@ -44,6 +45,27 @@ export class ApiExceptionFilter implements ExceptionFilter {
           code = 'VALIDATION_FAILED';
           details = b.message.map((issue) => ({ issue: String(issue) }));
           message = 'Request validation failed.';
+        } else if (Array.isArray(b.details)) {
+          // Domain exceptions may carry machine-readable details (M12 blockers,
+          // fulfilment transitions). Normalise message/issue and keep `code`.
+          details = b.details.map((raw) => {
+            const item = raw as {
+              code?: unknown;
+              field?: unknown;
+              issue?: unknown;
+              message?: unknown;
+            };
+            return {
+              ...(typeof item.code === 'string' ? { code: item.code } : {}),
+              ...(typeof item.field === 'string' ? { field: item.field } : {}),
+              issue:
+                typeof item.issue === 'string'
+                  ? item.issue
+                  : typeof item.message === 'string'
+                    ? item.message
+                    : '',
+            };
+          });
         }
       }
       // 429 (HttpStatus.TOO_MANY_REQUESTS) carries no stable code — map by

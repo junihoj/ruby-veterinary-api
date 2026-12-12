@@ -592,17 +592,22 @@ model PrimaryVeterinarianLink {
 // Schema: commerce (data-model/commerce.md)
 // ---------------------------------------------------------------------------
 
-/// commerce.product_categories — storefront categories
+/// commerce.product_categories — storefront categories (M12 hierarchy)
 model ProductCategory {
   id          String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
   name        String   @db.Text
   slug        String   @unique(map: "uq_product_categories_slug") @db.Text
   description String?  @db.Text
+  parentId    String?  @map("parent_id") @db.Uuid
   sortOrder   Int      @default(0) @map("sort_order")
   createdAt   DateTime @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt   DateTime @updatedAt @map("updated_at") @db.Timestamptz
 
+  parent   ProductCategory?  @relation("ProductCategoryTree", fields: [parentId], references: [id])
+  children ProductCategory[] @relation("ProductCategoryTree")
   products Product[]
 
+  @@index([parentId, sortOrder], map: "ix_product_categories_parent")
   @@map("product_categories")
   @@schema("commerce")
 }
@@ -624,12 +629,18 @@ model Product {
   requiresPrescription Boolean  @map("requires_prescription") @default(false)
   requiresPetClaim     Boolean  @map("requires_pet_claim") @default(false)
   published            Boolean  @default(false)
+  catalogStatus        String   @default("draft") @map("catalog_status") @db.Text
+  publishedAt          DateTime? @map("published_at") @db.Timestamptz
+  archivedAt           DateTime? @map("archived_at") @db.Timestamptz
+  reviewRequestedAt    DateTime? @map("review_requested_at") @db.Timestamptz
   featured             Boolean  @default(false)
   createdAt            DateTime @default(now()) @map("created_at") @db.Timestamptz
   updatedAt            DateTime @updatedAt @map("updated_at") @db.Timestamptz
 
   category       ProductCategory        @relation(fields: [categoryId], references: [id])
   variants       ProductVariant[]
+  options        ProductOption[]
+  media          ProductMedia[]
   compositeSlots CompositeSlot[]        @relation("CompositeParent")
   optionInSlots  CompositeSlotOption[]  @relation("CompositeCandidate")
   groupedParent  GroupedMember[]        @relation("GroupedMembersParent")
@@ -644,6 +655,7 @@ model Product {
   subscriptions  Subscription[]
 
   @@index([published, categoryId, featured], map: "ix_products_catalog")
+  @@index([catalogStatus, updatedAt(sort: Desc)], map: "ix_products_catalog_status")
   @@map("products")
   @@schema("commerce")
 }
@@ -663,10 +675,13 @@ model ProductVariant {
   weightGrams     Int?     @map("weight_grams") // null for virtual/downloadable
   isDefault       Boolean  @map("is_default") @default(false)
   active          Boolean  @default(true)
+  optionSignature String?  @map("option_signature") @db.Text // sorted option-value ids; unique per product (partial index)
   createdAt       DateTime @default(now()) @map("created_at") @db.Timestamptz
   updatedAt       DateTime @updatedAt @map("updated_at") @db.Timestamptz
 
   product           Product                  @relation(fields: [productId], references: [id])
+  optionValues      ProductVariantOptionValue[]
+  stockMovements    StockMovement[]
   cartItems         CartItem[]
   cartComponents    CartItemComponent[]
   orderItems        OrderItem[]
@@ -676,6 +691,96 @@ model ProductVariant {
 
   @@index([productId, active], map: "ix_product_variants_product")
   @@map("product_variants")
+  @@schema("commerce")
+}
+
+/// commerce.product_options — variable-product option definitions (M12)
+model ProductOption {
+  id        String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  productId String   @map("product_id") @db.Uuid
+  name      String   @db.Text
+  position  Int      @default(0)
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt DateTime @updatedAt @map("updated_at") @db.Timestamptz
+
+  product Product              @relation(fields: [productId], references: [id])
+  values  ProductOptionValue[]
+
+  @@unique([productId, name], map: "uq_product_options_name")
+  @@index([productId, position], map: "ix_product_options_product")
+  @@map("product_options")
+  @@schema("commerce")
+}
+
+/// commerce.product_option_values — values for a product option (M12)
+model ProductOptionValue {
+  id        String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  optionId  String   @map("option_id") @db.Uuid
+  value     String   @db.Text
+  position  Int      @default(0)
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz
+
+  option       ProductOption               @relation(fields: [optionId], references: [id])
+  variantLinks ProductVariantOptionValue[]
+
+  @@unique([optionId, value], map: "uq_product_option_values_value")
+  @@map("product_option_values")
+  @@schema("commerce")
+}
+
+/// commerce.product_variant_option_values — variant↔option-value mapping (M12)
+model ProductVariantOptionValue {
+  variantId     String @map("variant_id") @db.Uuid
+  optionValueId String @map("option_value_id") @db.Uuid
+
+  variant     ProductVariant     @relation(fields: [variantId], references: [id])
+  optionValue ProductOptionValue @relation(fields: [optionValueId], references: [id])
+
+  @@id([variantId, optionValueId])
+  @@index([optionValueId], map: "ix_variant_option_values_value")
+  @@map("product_variant_option_values")
+  @@schema("commerce")
+}
+
+/// commerce.stock_movements — append-only stock ledger (M12)
+model StockMovement {
+  id                String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  variantId         String   @map("variant_id") @db.Uuid
+  delta             Int
+  resultingQuantity Int      @map("resulting_quantity")
+  reasonCode        String   @map("reason_code") @db.Text
+  note              String?  @db.Text
+  actorUserId       String?  @map("actor_user_id") @db.Uuid
+  createdAt         DateTime @default(now()) @map("created_at") @db.Timestamptz
+
+  variant ProductVariant @relation(fields: [variantId], references: [id])
+
+  @@index([variantId, createdAt(sort: Desc)], map: "ix_stock_movements_variant_created")
+  @@map("stock_movements")
+  @@schema("commerce")
+}
+
+/// commerce.product_media — product image references (M12)
+model ProductMedia {
+  id         String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  productId  String    @map("product_id") @db.Uuid
+  objectKey  String    @map("object_key") @db.Text
+  mimeType   String    @map("mime_type") @db.Text
+  byteSize   Int       @map("byte_size")
+  widthPx    Int?      @map("width_px")
+  heightPx   Int?      @map("height_px")
+  altText    String    @map("alt_text") @db.Text
+  sortOrder  Int       @map("sort_order") @default(0)
+  isPrimary  Boolean   @map("is_primary") @default(false)
+  uploadedBy String?   @map("uploaded_by") @db.Uuid
+  createdAt  DateTime  @default(now()) @map("created_at") @db.Timestamptz
+  deletedAt  DateTime? @map("deleted_at") @db.Timestamptz
+
+  product Product @relation(fields: [productId], references: [id])
+
+  // uq_product_media_primary / uq_product_media_object_key partial indexes live in migration raw SQL
+  @@index([productId, sortOrder], map: "ix_product_media_product_sort")
+  @@map("product_media")
   @@schema("commerce")
 }
 
@@ -726,6 +831,7 @@ model GroupedMember {
   id              String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
   groupedProductId String  @map("grouped_product_id") @db.Uuid
   memberProductId String   @map("member_product_id") @db.Uuid
+  defaultQuantity Int      @default(1) @map("default_quantity")
   sortOrder       Int      @map("sort_order") @default(0)
   createdAt       DateTime @default(now()) @map("created_at") @db.Timestamptz
 
@@ -747,6 +853,7 @@ model ProductDownloadFile {
   mimeType      String   @map("mime_type") @db.Text
   sortOrder     Int      @map("sort_order") @default(0)
   createdAt     DateTime @default(now()) @map("created_at") @db.Timestamptz
+  deletedAt     DateTime? @map("deleted_at") @db.Timestamptz
 
   product Product @relation(fields: [productId], references: [id])
 
@@ -783,6 +890,7 @@ model CatalogFacet {
   value     String @db.Text
   slug      String @db.Text
   sortOrder Int    @map("sort_order") @default(0)
+  active    Boolean @default(true)
 
   products ProductFacet[]
 

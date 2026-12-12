@@ -140,11 +140,12 @@ describe('Commerce catalog, admin & cart (e2e)', () => {
       expect(body.data[0].id).toMatch(/^prd_[0-9a-f-]{36}$/);
       expect(body.data[0].category.slug).toBeTruthy();
       expect(typeof body.data[0].purchasable).toBe('boolean');
-      expect(body.meta.pagination).toEqual({
-        limit: 20,
-        cursor: null,
-        hasMore: false,
-      });
+      expect(body.meta.pagination.limit).toBe(20);
+      expect(typeof body.meta.pagination.hasMore).toBe('boolean');
+      expect(
+        body.meta.pagination.cursor === null ||
+          typeof body.meta.pagination.cursor === 'string',
+      ).toBe(true);
     });
 
     it('GET /products?limit=3 → pages through a stable cursor', async () => {

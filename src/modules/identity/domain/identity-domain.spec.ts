@@ -73,6 +73,8 @@ describe('identity/domain', () => {
         [
           'ai:admin',
           'audit:read',
+          'catalog:publish',
+          'catalog:restore',
           'catalog:write',
           'care:write',
           'content:write',
@@ -125,6 +127,8 @@ describe('identity/domain', () => {
         [
           'ai:admin',
           'audit:read',
+          'catalog:publish',
+          'catalog:restore',
           'catalog:write',
           'care:write',
           'content:write',

@@ -24,12 +24,43 @@ export interface ProductVariantDto {
   isDefault: boolean;
   active: boolean;
   weightGrams: number | null;
+  optionValues?: ProductVariantOptionValueDto[];
+}
+
+export interface ProductVariantOptionValueDto {
+  optionId: string;
+  optionName: string;
+  optionValueId: string;
+  value: string;
+}
+
+export interface ProductMediaDto {
+  id: string;
+  url: string;
+  widthPx: number | null;
+  heightPx: number | null;
+  altText: string;
+  sortOrder: number;
+  primary: boolean;
 }
 
 export interface ProductFacetsDto {
   petTypes: string[];
   lifeStages: string[];
   conditions: string[];
+}
+
+export interface ProductOptionValueDto {
+  id: string;
+  value: string;
+  position: number;
+}
+
+export interface ProductOptionDto {
+  id: string;
+  name: string;
+  position: number;
+  values: ProductOptionValueDto[];
 }
 
 export interface ProductSummaryDto {
@@ -50,6 +81,8 @@ export interface ProductSummaryDto {
   externalUrl: string | null;
   buttonText: string | null;
   category: ProductCategoryRefDto;
+  /** M12 primary image (null when none). */
+  primaryImage?: ProductMediaDto | null;
 }
 
 export interface ProductDetailDto extends ProductSummaryDto {
@@ -59,6 +92,10 @@ export interface ProductDetailDto extends ProductSummaryDto {
   published: boolean;
   facets: ProductFacetsDto;
   variants: ProductVariantDto[];
+  /** M12 media gallery (ordered; primary first). */
+  media?: ProductMediaDto[];
+  /** M12 variable-product option definitions. */
+  options?: ProductOptionDto[];
   members: Array<{
     productId: string;
     name: string;
@@ -389,4 +426,110 @@ export interface DownloadFileUploadDto {
   mimeType: string;
   uploadUrl: string;
   uploadExpiresIn: number;
+}
+
+// ---------------------------------------------------------------------------
+// M12 catalog onboarding
+// ---------------------------------------------------------------------------
+
+export interface SellabilityBlockerDto {
+  code: string;
+  field?: string;
+  message: string;
+}
+
+export interface AdminProductSummaryDto {
+  id: string;
+  name: string;
+  slug: string;
+  productType: string;
+  catalogStatus: string;
+  published: boolean;
+  category: ProductCategoryRefDto;
+  fromPrice: string | null;
+  currency: string | null;
+  variantCount: number;
+  primaryImage: ProductMediaDto | null;
+  blockerCount: number;
+  updatedAt: string;
+}
+
+export interface AdminDownloadFileDto {
+  id: string;
+  productId: string;
+  fileName: string;
+  objectKey: string;
+  fileSizeBytes: number;
+  mimeType: string;
+  sortOrder: number;
+  createdAt: string;
+}
+
+export interface AdminProductDetailDto extends ProductDetailDto {
+  catalogStatus: string;
+  publishedAt: string | null;
+  archivedAt: string | null;
+  reviewRequestedAt: string | null;
+  media: ProductMediaDto[];
+  options: ProductOptionDto[];
+  downloadFiles: AdminDownloadFileDto[];
+  blockers: SellabilityBlockerDto[];
+}
+
+export interface StockMovementDto {
+  id: string;
+  variantId: string;
+  delta: number;
+  resultingQuantity: number;
+  reasonCode: string;
+  note: string | null;
+  actorUserId: string | null;
+  createdAt: string;
+}
+
+export interface AdminProductCategoryDto {
+  id: string;
+  name: string;
+  slug: string;
+  description: string | null;
+  parentId: string | null;
+  sortOrder: number;
+  productCount: number;
+  children: AdminProductCategoryDto[];
+}
+
+export interface ProductCategoryTreeNodeDto {
+  id: string;
+  name: string;
+  slug: string;
+  sortOrder: number;
+  productCount: number;
+  children: ProductCategoryTreeNodeDto[];
+}
+
+export interface CatalogFacetDto {
+  id: string;
+  facetType: string;
+  value: string;
+  slug: string;
+  sortOrder: number;
+  active: boolean;
+}
+
+export interface CatalogSellabilityReportItemDto {
+  productId: string;
+  name: string;
+  slug: string;
+  catalogStatus: string;
+  blockers: SellabilityBlockerDto[];
+}
+
+export interface PublishProductDto {
+  product: AdminProductDetailDto;
+  blockers: SellabilityBlockerDto[];
+}
+
+export interface MediaUrlDto {
+  url: string;
+  expiresIn: number;
 }

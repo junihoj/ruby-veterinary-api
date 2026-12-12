@@ -1,6 +1,7 @@
 import { Injectable } from '@nestjs/common';
 import { Prisma } from '../../../../generated/prisma/client';
 import { PrismaService } from '../../../../prisma/prisma.service';
+import { appendStockMovement } from './stock-ledger';
 
 export interface PaymentRow {
   id: string;
@@ -192,34 +193,67 @@ export class PaymentRepository {
         where: { orderId },
         include: {
           components: true,
-          product: { select: { isDownloadable: true } },
+          product: {
+            select: {
+              isDownloadable: true,
+              downloadFiles: {
+                where: { deletedAt: null },
+                select: { id: true },
+                take: 1,
+              },
+            },
+          },
         },
       });
 
       // Settle stock exactly where it was reserved: component variants for
-      // composite lines, the line variant otherwise.
+      // composite lines, the line variant otherwise. Each settlement appends a
+      // `sale` movement so the ledger reconciles to on-hand stock (M12).
       for (const item of items) {
         if (item.components.length > 0) {
           for (const component of item.components) {
             const units = component.quantity * item.quantity;
-            await tx.$executeRaw`
+            const updated = await tx.$queryRaw<
+              Array<{ stock_quantity: number }>
+            >`
               UPDATE commerce.product_variants
                  SET stock_quantity = stock_quantity - ${units},
                      stock_reserved = GREATEST(stock_reserved - ${units}, 0)
                WHERE id = ${component.variantId}::uuid
-                 AND stock_reserved >= ${units}`;
+                 AND stock_reserved >= ${units}
+               RETURNING stock_quantity`;
+            if (updated[0]) {
+              await appendStockMovement(tx, {
+                variantId: component.variantId,
+                delta: -units,
+                resultingQuantity: updated[0].stock_quantity,
+                reasonCode: 'sale',
+              });
+            }
           }
         } else if (item.variantId) {
-          await tx.$executeRaw`
+          const updated = await tx.$queryRaw<Array<{ stock_quantity: number }>>`
             UPDATE commerce.product_variants
                SET stock_quantity = stock_quantity - ${item.quantity},
                    stock_reserved = GREATEST(stock_reserved - ${item.quantity}, 0)
              WHERE id = ${item.variantId}::uuid
-               AND stock_reserved >= ${item.quantity}`;
+               AND stock_reserved >= ${item.quantity}
+             RETURNING stock_quantity`;
+          if (updated[0]) {
+            await appendStockMovement(tx, {
+              variantId: item.variantId,
+              delta: -item.quantity,
+              resultingQuantity: updated[0].stock_quantity,
+              reasonCode: 'sale',
+            });
+          }
         }
       }
 
-      const grantItems = items.filter((item) => item.product.isDownloadable);
+      const grantItems = items.filter(
+        (item) =>
+          item.product.isDownloadable && item.product.downloadFiles.length > 0,
+      );
       if (grantItems.length > 0) {
         await tx.productDownloadGrant.createMany({
           data: grantItems.map((item) => ({

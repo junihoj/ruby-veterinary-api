@@ -42,6 +42,9 @@ export class ResponseMetaResponse {
 
 export class ErrorDetailResponse {
   @ApiPropertyOptional()
+  code?: string;
+
+  @ApiPropertyOptional()
   field?: string;
 
   @ApiProperty()
@@ -947,6 +950,71 @@ export class ProductVariantResponse {
 
   @ApiProperty({ nullable: true })
   weightGrams: number | null;
+
+  @ApiPropertyOptional({ type: () => [ProductVariantOptionValueResponse] })
+  optionValues?: ProductVariantOptionValueResponse[];
+}
+
+export class ProductVariantOptionValueResponse {
+  @ApiProperty()
+  optionId: string;
+
+  @ApiProperty()
+  optionName: string;
+
+  @ApiProperty()
+  optionValueId: string;
+
+  @ApiProperty()
+  value: string;
+}
+
+export class ProductMediaResponse {
+  @ApiProperty()
+  id: string;
+
+  @ApiProperty()
+  url: string;
+
+  @ApiProperty({ nullable: true })
+  widthPx: number | null;
+
+  @ApiProperty({ nullable: true })
+  heightPx: number | null;
+
+  @ApiProperty()
+  altText: string;
+
+  @ApiProperty()
+  sortOrder: number;
+
+  @ApiProperty()
+  primary: boolean;
+}
+
+export class ProductOptionValueResponse {
+  @ApiProperty()
+  id: string;
+
+  @ApiProperty()
+  value: string;
+
+  @ApiProperty()
+  position: number;
+}
+
+export class ProductOptionResponse {
+  @ApiProperty()
+  id: string;
+
+  @ApiProperty()
+  name: string;
+
+  @ApiProperty()
+  position: number;
+
+  @ApiProperty({ type: () => [ProductOptionValueResponse] })
+  values: ProductOptionValueResponse[];
 }
 
 export class ProductFacetsResponse {
@@ -1008,6 +1076,9 @@ export class ProductSummaryResponse {
 
   @ApiProperty({ type: () => ProductCategoryRefResponse })
   category: ProductCategoryRefResponse;
+
+  @ApiPropertyOptional({ type: () => ProductMediaResponse, nullable: true })
+  primaryImage?: ProductMediaResponse | null;
 }
 
 export class ProductMemberResponse {
@@ -1095,11 +1166,245 @@ export class ProductDetailResponse extends ProductSummaryResponse {
   @ApiProperty({ type: () => [ProductVariantResponse] })
   variants: ProductVariantResponse[];
 
+  @ApiPropertyOptional({ type: () => [ProductMediaResponse] })
+  media?: ProductMediaResponse[];
+
+  @ApiPropertyOptional({ type: () => [ProductOptionResponse] })
+  options?: ProductOptionResponse[];
+
   @ApiProperty({ type: () => [ProductMemberResponse] })
   members: ProductMemberResponse[];
 
   @ApiProperty({ type: () => [ProductSlotResponse] })
   slots: ProductSlotResponse[];
+}
+
+// ---------------------------------------------------------------------------
+// M12 catalog onboarding
+// ---------------------------------------------------------------------------
+
+export class SellabilityBlockerResponse {
+  @ApiProperty()
+  code: string;
+
+  @ApiPropertyOptional()
+  field?: string;
+
+  @ApiProperty()
+  message: string;
+}
+
+export class AdminDownloadFileResponse {
+  @ApiProperty()
+  id: string;
+
+  @ApiProperty()
+  productId: string;
+
+  @ApiProperty()
+  fileName: string;
+
+  @ApiProperty()
+  objectKey: string;
+
+  @ApiProperty()
+  fileSizeBytes: number;
+
+  @ApiProperty()
+  mimeType: string;
+
+  @ApiProperty()
+  sortOrder: number;
+
+  @ApiProperty()
+  createdAt: string;
+}
+
+export class AdminProductSummaryResponse {
+  @ApiProperty()
+  id: string;
+
+  @ApiProperty()
+  name: string;
+
+  @ApiProperty()
+  slug: string;
+
+  @ApiProperty()
+  productType: string;
+
+  @ApiProperty()
+  catalogStatus: string;
+
+  @ApiProperty()
+  published: boolean;
+
+  @ApiProperty({ type: () => ProductCategoryRefResponse })
+  category: ProductCategoryRefResponse;
+
+  @ApiProperty({ nullable: true })
+  fromPrice: string | null;
+
+  @ApiProperty({ nullable: true })
+  currency: string | null;
+
+  @ApiProperty()
+  variantCount: number;
+
+  @ApiPropertyOptional({ type: () => ProductMediaResponse, nullable: true })
+  primaryImage: ProductMediaResponse | null;
+
+  @ApiProperty()
+  blockerCount: number;
+
+  @ApiProperty()
+  updatedAt: string;
+}
+
+export class AdminProductDetailResponse extends ProductDetailResponse {
+  @ApiProperty()
+  catalogStatus: string;
+
+  @ApiProperty({ nullable: true })
+  publishedAt: string | null;
+
+  @ApiProperty({ nullable: true })
+  archivedAt: string | null;
+
+  @ApiProperty({ nullable: true })
+  reviewRequestedAt: string | null;
+
+  @ApiProperty({ type: () => [AdminDownloadFileResponse] })
+  downloadFiles: AdminDownloadFileResponse[];
+
+  @ApiProperty({ type: () => [SellabilityBlockerResponse] })
+  blockers: SellabilityBlockerResponse[];
+}
+
+export class StockMovementResponse {
+  @ApiProperty()
+  id: string;
+
+  @ApiProperty()
+  variantId: string;
+
+  @ApiProperty()
+  delta: number;
+
+  @ApiProperty()
+  resultingQuantity: number;
+
+  @ApiProperty()
+  reasonCode: string;
+
+  @ApiProperty({ nullable: true })
+  note: string | null;
+
+  @ApiProperty({ nullable: true })
+  actorUserId: string | null;
+
+  @ApiProperty()
+  createdAt: string;
+}
+
+export class ProductVariantStockAdjustmentResponse {
+  @ApiProperty({ type: () => ProductVariantResponse })
+  variant: ProductVariantResponse;
+
+  @ApiProperty({ type: () => StockMovementResponse })
+  movement: StockMovementResponse;
+}
+
+export class ProductCategoryTreeNodeResponse {
+  @ApiProperty()
+  id: string;
+
+  @ApiProperty()
+  name: string;
+
+  @ApiProperty()
+  slug: string;
+
+  @ApiProperty()
+  sortOrder: number;
+
+  @ApiProperty()
+  productCount: number;
+
+  @ApiProperty({ type: () => [ProductCategoryTreeNodeResponse] })
+  children: ProductCategoryTreeNodeResponse[];
+}
+
+export class AdminProductCategoryResponse extends ProductCategoryTreeNodeResponse {
+  @ApiProperty({ nullable: true })
+  description: string | null;
+
+  @ApiProperty({ nullable: true })
+  parentId: string | null;
+}
+
+export class CatalogFacetResponse {
+  @ApiProperty()
+  id: string;
+
+  @ApiProperty()
+  facetType: string;
+
+  @ApiProperty()
+  value: string;
+
+  @ApiProperty()
+  slug: string;
+
+  @ApiProperty()
+  sortOrder: number;
+
+  @ApiProperty()
+  active: boolean;
+}
+
+export class CatalogSellabilityReportItemResponse {
+  @ApiProperty()
+  productId: string;
+
+  @ApiProperty()
+  name: string;
+
+  @ApiProperty()
+  slug: string;
+
+  @ApiProperty()
+  catalogStatus: string;
+
+  @ApiProperty({ type: () => [SellabilityBlockerResponse] })
+  blockers: SellabilityBlockerResponse[];
+}
+
+export class PublishProductResponse {
+  @ApiProperty({ type: () => AdminProductDetailResponse })
+  product: AdminProductDetailResponse;
+
+  @ApiProperty({ type: () => [SellabilityBlockerResponse] })
+  blockers: SellabilityBlockerResponse[];
+}
+
+export class MediaUrlResponse {
+  @ApiProperty()
+  url: string;
+
+  @ApiProperty()
+  expiresIn: number;
+}
+
+export class PresignedMediaUploadResponse {
+  @ApiProperty()
+  objectKey: string;
+
+  @ApiProperty()
+  uploadUrl: string;
+
+  @ApiProperty()
+  expiresIn: number;
 }
 
 export class CartItemComponentResponse {
