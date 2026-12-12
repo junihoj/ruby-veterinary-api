@@ -65,13 +65,15 @@ export class CancelOrderService {
         requestedBy: input.requestedBy,
         idempotencyKey: input.idempotencyKey,
       });
-      await this.payments.cancelOrder(
+      const cancelResult = await this.payments.cancelOrder(
         input.orderId,
         input.reason,
         ['paid', 'fulfilling'],
         input.restock,
       );
-      await this.publishCancelled(order.userId, input.orderId, input.reason);
+      if (cancelResult.cancelled) {
+        await this.publishCancelled(order.userId, input.orderId, input.reason);
+      }
       return { cancelled: true, refund };
     }
 
