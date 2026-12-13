@@ -13,6 +13,10 @@ const cardInclude = {
     },
     orderBy: { tag: { name: 'asc' } },
   },
+  images: {
+    where: { deletedAt: null },
+    orderBy: { sortOrder: 'asc' },
+  },
 } satisfies Prisma.ArticleInclude;
 
 const detailInclude = {

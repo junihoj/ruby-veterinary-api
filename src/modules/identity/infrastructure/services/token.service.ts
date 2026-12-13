@@ -8,6 +8,8 @@ export interface AccessTokenClaims {
   kind: 'client' | 'staff';
   roles: string[];
   permissions: string[];
+  /** User token version (M13); stale versions are rejected by AuthGuard. */
+  ver: number;
 }
 
 export interface IssuedAccessToken {

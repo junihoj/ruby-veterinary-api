@@ -7,6 +7,7 @@ import type {
 import {
   ArticleAuthorDto,
   ArticleDetailDto,
+  ArticleImageDto,
   ArticleSeoDto,
   ArticleSummaryDto,
   CategoryDto,
@@ -71,12 +72,14 @@ export function toArticleDetail(
   author: ArticleAuthorDto | null,
   coverUrl: string | null,
   related: ArticleSummaryDto[],
+  images: ArticleImageDto[] = [],
 ): ArticleDetailDto {
   return {
     ...toArticleSummary(row, author, coverUrl),
     bodyMd: row.bodyMd,
     seo: toSeo(row.seoMetadata),
     related,
+    images,
   };
 }
 

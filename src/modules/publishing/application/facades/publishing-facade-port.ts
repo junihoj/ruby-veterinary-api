@@ -3,6 +3,7 @@ import { CreateArticleCommand } from '../commands/create-article.command';
 import { CreateCategoryCommand } from '../commands/create-category.command';
 import { CreateTagCommand } from '../commands/create-tag.command';
 import { PublishArticleCommand } from '../commands/publish-article.command';
+import { UnpublishArticleCommand } from '../commands/unpublish-article.command';
 import { SubscribeNewsletterCommand } from '../commands/subscribe-newsletter.command';
 import { UnsubscribeNewsletterCommand } from '../commands/unsubscribe-newsletter.command';
 import { UpdateArticleCommand } from '../commands/update-article.command';
@@ -42,6 +43,9 @@ export abstract class PublishingFacadePort {
   ): Promise<ArticleDetailDto>;
   abstract publishArticle(
     command: PublishArticleCommand,
+  ): Promise<ArticleDetailDto>;
+  abstract unpublishArticle(
+    command: UnpublishArticleCommand,
   ): Promise<ArticleDetailDto>;
   abstract listArticles(
     query: ListArticlesQuery,

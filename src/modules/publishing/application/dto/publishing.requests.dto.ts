@@ -258,3 +258,68 @@ export class UnsubscribeNewsletterDto {
   @IsString()
   token?: string;
 }
+
+// ---------------------------------------------------------------------------
+// M13 owner-local article images
+// ---------------------------------------------------------------------------
+
+export const ARTICLE_IMAGE_ROLES = ['cover', 'inline'] as const;
+export type ArticleImageRoleInput = (typeof ARTICLE_IMAGE_ROLES)[number];
+
+export class AdminRequestArticleImageDto {
+  @IsString()
+  @MaxLength(255)
+  fileName: string;
+
+  @IsString()
+  @MaxLength(120)
+  mimeType: string;
+
+  @IsInt()
+  @Min(1)
+  byteSize: number;
+
+  @IsOptional()
+  @IsIn(ARTICLE_IMAGE_ROLES)
+  role?: ArticleImageRoleInput;
+
+  @IsOptional()
+  @IsString()
+  @MaxLength(500)
+  altText?: string;
+
+  @IsOptional()
+  @IsString()
+  @MaxLength(500)
+  caption?: string;
+
+  @IsOptional()
+  @IsBoolean()
+  decorative?: boolean;
+
+  @IsOptional()
+  @IsInt()
+  @Min(0)
+  sortOrder?: number;
+}
+
+export class AdminUpdateArticleImageDto {
+  @IsOptional()
+  @IsString()
+  @MaxLength(500)
+  altText?: string | null;
+
+  @IsOptional()
+  @IsString()
+  @MaxLength(500)
+  caption?: string | null;
+
+  @IsOptional()
+  @IsBoolean()
+  decorative?: boolean;
+
+  @IsOptional()
+  @IsInt()
+  @Min(0)
+  sortOrder?: number;
+}

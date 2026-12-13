@@ -28,3 +28,11 @@ export function invalidToken(
     HttpStatus.BAD_REQUEST,
   );
 }
+
+export function unprocessable(code: string, message: string): HttpException {
+  return new HttpException({ code, message }, HttpStatus.UNPROCESSABLE_ENTITY);
+}
+
+export function conflict(code: string, message: string): HttpException {
+  return new HttpException({ code, message }, HttpStatus.CONFLICT);
+}

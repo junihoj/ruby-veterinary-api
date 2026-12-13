@@ -30,12 +30,13 @@ datasource db {
 model User {
   id              String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
   email           String    @unique(map: "uq_users_email") @db.Citext
-  passwordHash    String    @map("password_hash") @db.Text
+  passwordHash    String?   @map("password_hash") @db.Text
   displayName     String?   @map("display_name") @db.Text
   phone           String?   @db.Text // E.164
   kind            String    @db.Text // client | staff
   emailVerifiedAt DateTime? @map("email_verified_at") @db.Timestamptz
-  status          String    @default("active") @db.Text // active | suspended | deleted
+  status          String    @default("active") @db.Text // active | invited | suspended | deleted
+  tokenVersion    Int       @default(0) @map("token_version")
   lastLoginAt     DateTime? @map("last_login_at") @db.Timestamptz
   createdAt       DateTime  @default(now()) @map("created_at") @db.Timestamptz
   updatedAt       DateTime  @updatedAt @map("updated_at") @db.Timestamptz
@@ -45,6 +46,7 @@ model User {
   grantedRoles     UserRole[]         @relation("UserRoleGrantor")
   sessions         Session[]
   staffMembership  StaffMembership?
+  invitations      StaffInvitation[]
 
   @@index([kind, status], map: "ix_users_kind_status")
   @@map("users")
@@ -116,6 +118,25 @@ model StaffMembership {
   @@schema("identity")
 }
 
+/// identity.staff_invitations — one-time set-password tokens (M13)
+model StaffInvitation {
+  id        String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  userId    String    @map("user_id") @db.Uuid
+  tokenHash String    @unique(map: "uq_staff_invitations_token") @map("token_hash") @db.Text
+  jti       String    @unique(map: "uq_staff_invitations_jti") @db.Uuid
+  expiresAt DateTime  @map("expires_at") @db.Timestamptz
+  usedAt    DateTime? @map("used_at") @db.Timestamptz
+  revokedAt DateTime? @map("revoked_at") @db.Timestamptz
+  createdBy String?   @map("created_by") @db.Uuid
+  createdAt DateTime  @default(now()) @map("created_at") @db.Timestamptz
+
+  user User @relation(fields: [userId], references: [id])
+
+  @@index([userId, expiresAt], map: "ix_staff_invitations_user")
+  @@map("staff_invitations")
+  @@schema("identity")
+}
+
 // ---------------------------------------------------------------------------
 // Schema: content (data-model/clinic-content.md)
 // ---------------------------------------------------------------------------
@@ -135,7 +156,10 @@ model Clinic {
   longitude        Decimal? @db.Decimal(9, 6)
   mainPhone        String   @map("main_phone") @db.Text // E.164
   emergencyPhone   String   @map("emergency_phone") @db.Text // E.164; never hidden
+  email            String?  @db.Text
   whatsappDisplay  String?  @map("whatsapp_display") @db.Text
+  mapUrl           String?  @map("map_url") @db.Text
+  socialLinksJson  Json?    @map("social_links_json")
   timezone         String   @db.Text // IANA
   createdAt        DateTime @default(now()) @map("created_at") @db.Timestamptz
   updatedAt        DateTime @updatedAt @map("updated_at") @db.Timestamptz
@@ -143,6 +167,7 @@ model Clinic {
   services      Service[]
   businessHours BusinessHour[]
   holidayHours  HolidayHour[]
+  hourExceptions HourException[]
 
   @@map("clinics")
   @@schema("content")
@@ -163,8 +188,20 @@ model Service {
   requiresAppointment Boolean  @map("requires_appointment") @default(false)
   published           Boolean  @default(false)
   sortOrder           Int      @default(0) @map("sort_order")
+  imageObjectKey      String?  @map("image_object_key") @db.Text
+  imageMimeType       String?  @map("image_mime_type") @db.Text
+  imageByteSize       Int?     @map("image_byte_size")
+  imageWidthPx        Int?     @map("image_width_px")
+  imageHeightPx       Int?     @map("image_height_px")
+  imageChecksum       String?  @map("image_checksum") @db.Text
+  imageAltText        String?  @map("image_alt_text") @db.Text
+  imageDecorative     Boolean  @default(false) @map("image_decorative")
+  imageStatus         String?  @map("image_status") @db.Text // pending | ready | rejected
+  imageRenditions     Json?    @map("image_renditions")
+  imageUpdatedAt      DateTime? @map("image_updated_at") @db.Timestamptz
   createdAt           DateTime @default(now()) @map("created_at") @db.Timestamptz
   updatedAt           DateTime @updatedAt @map("updated_at") @db.Timestamptz
+  deletedAt           DateTime? @map("deleted_at") @db.Timestamptz
 
   clinic Clinic @relation(fields: [clinicId], references: [id])
 
@@ -183,11 +220,22 @@ model StaffProfile {
   accreditations String[] @db.Text
   bioMd          String?   @map("bio_md") @db.Text
   photoObjectKey String?   @map("photo_object_key") @db.Text
+  photoMimeType  String?   @map("photo_mime_type") @db.Text
+  photoByteSize  Int?      @map("photo_byte_size")
+  photoWidthPx   Int?      @map("photo_width_px")
+  photoHeightPx  Int?      @map("photo_height_px")
+  photoChecksum  String?   @map("photo_checksum") @db.Text
+  photoAltText   String?   @map("photo_alt_text") @db.Text
+  photoDecorative Boolean  @default(false) @map("photo_decorative")
+  photoStatus    String?   @map("photo_status") @db.Text
+  photoRenditions Json?    @map("photo_renditions")
+  photoUpdatedAt DateTime? @map("photo_updated_at") @db.Timestamptz
   specialisms    String[] @db.Text
   published      Boolean   @default(false)
   sortOrder      Int       @default(0) @map("sort_order")
   createdAt      DateTime  @default(now()) @map("created_at") @db.Timestamptz
   updatedAt      DateTime  @updatedAt @map("updated_at") @db.Timestamptz
+  deletedAt      DateTime? @map("deleted_at") @db.Timestamptz
 
   @@index([published, sortOrder], map: "ix_staff_profiles_published")
   @@map("staff_profiles")
@@ -229,6 +277,26 @@ model HolidayHour {
   @@schema("content")
 }
 
+/// content.hour_exceptions — date-range closures/special hours (M13)
+model HourException {
+  id         String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  clinicId   String   @map("clinic_id") @db.Uuid
+  startsOn   DateTime @map("starts_on") @db.Date
+  endsOn     DateTime @map("ends_on") @db.Date
+  opensAt    DateTime? @map("opens_at") @db.Time(6)
+  closesAt   DateTime? @map("closes_at") @db.Time(6)
+  closed     Boolean   @default(true)
+  label      String?  @db.Text
+  createdAt  DateTime @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt  DateTime @updatedAt @map("updated_at") @db.Timestamptz
+
+  clinic Clinic @relation(fields: [clinicId], references: [id])
+
+  @@index([clinicId, startsOn, endsOn], map: "ix_hour_exceptions_clinic_range")
+  @@map("hour_exceptions")
+  @@schema("content")
+}
+
 /// content.information_pages — static pages (about, privacy, …)
 model InformationPage {
   id             String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
@@ -250,13 +318,36 @@ model DownloadableDocument {
   title       String   @db.Text
   slug        String   @unique(map: "uq_downloadable_documents_slug") @db.Text
   description String?  @db.Text
+  category    String?  @db.Text
   objectKey   String   @map("object_key") @db.Text
   mimeType    String   @map("mime_type") @db.Text // application/pdf
   byteSize    Int      @map("byte_size")
   published   Boolean  @default(false)
   createdAt   DateTime @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt   DateTime @updatedAt @map("updated_at") @db.Timestamptz
+  deletedAt   DateTime? @map("deleted_at") @db.Timestamptz
+
+  versions DocumentVersion[]
 
   @@map("downloadable_documents")
+  @@schema("content")
+}
+
+/// content.document_versions — archived files on replacement (M13)
+model DocumentVersion {
+  id         String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  documentId String   @map("document_id") @db.Uuid
+  version    Int
+  objectKey  String   @map("object_key") @db.Text
+  mimeType   String   @map("mime_type") @db.Text
+  byteSize   Int      @map("byte_size")
+  createdBy  String?  @map("created_by") @db.Uuid
+  createdAt  DateTime @default(now()) @map("created_at") @db.Timestamptz
+
+  document DownloadableDocument @relation(fields: [documentId], references: [id])
+
+  @@unique([documentId, version], map: "uq_document_versions_version")
+  @@map("document_versions")
   @@schema("content")
 }
 
@@ -285,10 +376,40 @@ model Article {
   tags       ArticleTag[]
   relationsFrom ArticleRelation[] @relation("ArticleRelationFrom")
   relationsTo   ArticleRelation[] @relation("ArticleRelationTo")
+  images     ArticleImage[]
 
   @@index([status, publishedAt(sort: Desc)], map: "ix_articles_status_published")
   @@index([categoryId, status], map: "ix_articles_category")
   @@map("articles")
+  @@schema("publishing")
+}
+
+/// publishing.article_images — owner-local CMS images (M13)
+model ArticleImage {
+  id          String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  articleId   String    @map("article_id") @db.Uuid
+  role        String    @default("inline") @db.Text // cover | inline
+  objectKey   String    @map("object_key") @db.Text
+  mimeType    String    @map("mime_type") @db.Text
+  byteSize    Int       @map("byte_size")
+  widthPx     Int?      @map("width_px")
+  heightPx    Int?      @map("height_px")
+  checksum    String?   @db.Text
+  altText     String?   @map("alt_text") @db.Text
+  caption     String?   @db.Text
+  decorative  Boolean   @default(false)
+  status      String    @default("pending") @db.Text // pending | ready | rejected
+  sortOrder   Int       @default(0) @map("sort_order")
+  renditions  Json?
+  uploadedBy  String?   @map("uploaded_by") @db.Uuid
+  createdAt   DateTime  @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt   DateTime  @updatedAt @map("updated_at") @db.Timestamptz
+  deletedAt   DateTime? @map("deleted_at") @db.Timestamptz
+
+  article Article @relation(fields: [articleId], references: [id])
+
+  @@index([articleId, sortOrder], map: "ix_article_images_article")
+  @@map("article_images")
   @@schema("publishing")
 }
 
@@ -348,22 +469,6 @@ model SeoMetadata {
   articles Article[]
 
   @@map("seo_metadata")
-  @@schema("publishing")
-}
-
-/// publishing.media_assets — embedded article media (object storage refs)
-model MediaAsset {
-  id          String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
-  objectKey   String   @unique(map: "uq_media_assets_object_key") @map("object_key") @db.Text
-  mimeType    String   @map("mime_type") @db.Text // image/jpeg | image/png | image/webp
-  byteSize    Int      @map("byte_size")
-  altText     String   @map("alt_text") @db.Text // required for a11y
-  widthPx     Int?     @map("width_px")
-  heightPx    Int?     @map("height_px")
-  uploadedBy  String?  @map("uploaded_by") @db.Uuid // cross-schema → staff user id
-  createdAt   DateTime @default(now()) @map("created_at") @db.Timestamptz
-
-  @@map("media_assets")
   @@schema("publishing")
 }
 
@@ -769,11 +874,17 @@ model ProductMedia {
   byteSize   Int       @map("byte_size")
   widthPx    Int?      @map("width_px")
   heightPx   Int?      @map("height_px")
-  altText    String    @map("alt_text") @db.Text
+  altText    String?   @map("alt_text") @db.Text
+  caption    String?   @db.Text
+  decorative Boolean   @default(false)
+  status     String    @default("ready") @db.Text // pending | ready | rejected
+  checksum   String?   @db.Text
+  renditions Json?
   sortOrder  Int       @map("sort_order") @default(0)
   isPrimary  Boolean   @map("is_primary") @default(false)
   uploadedBy String?   @map("uploaded_by") @db.Uuid
   createdAt  DateTime  @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt  DateTime  @updatedAt @map("updated_at") @db.Timestamptz
   deletedAt  DateTime? @map("deleted_at") @db.Timestamptz
 
   product Product @relation(fields: [productId], references: [id])

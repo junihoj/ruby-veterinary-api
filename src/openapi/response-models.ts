@@ -743,6 +743,143 @@ export class ClinicHolidayHoursResponse {
   closed: boolean;
 }
 
+export class SocialLinksResponse {
+  @ApiPropertyOptional()
+  facebook?: string;
+
+  @ApiPropertyOptional()
+  instagram?: string;
+
+  @ApiPropertyOptional()
+  x?: string;
+
+  @ApiPropertyOptional()
+  linkedin?: string;
+}
+
+export class ClinicHourExceptionResponse {
+  @ApiProperty()
+  id: string;
+
+  @ApiProperty()
+  startsOn: string;
+
+  @ApiProperty()
+  endsOn: string;
+
+  @ApiProperty({ nullable: true })
+  opensAt: string | null;
+
+  @ApiProperty({ nullable: true })
+  closesAt: string | null;
+
+  @ApiProperty()
+  closed: boolean;
+
+  @ApiProperty({ nullable: true })
+  label: string | null;
+}
+
+export class EffectiveClinicHoursResponse {
+  @ApiProperty()
+  date: string;
+
+  @ApiProperty({ nullable: true })
+  opensAt: string | null;
+
+  @ApiProperty({ nullable: true })
+  closesAt: string | null;
+
+  @ApiProperty()
+  closed: boolean;
+
+  @ApiProperty({ enum: ['standard', 'exception'] })
+  source: 'standard' | 'exception';
+}
+
+export class UpcomingClinicExceptionResponse {
+  @ApiProperty()
+  id: string;
+
+  @ApiProperty()
+  startsOn: string;
+
+  @ApiProperty()
+  endsOn: string;
+
+  @ApiProperty({ nullable: true })
+  label: string | null;
+}
+
+export class MediaImageRenditionResponse {
+  @ApiProperty()
+  kind: string;
+
+  @ApiProperty()
+  url: string;
+
+  @ApiProperty()
+  widthPx: number;
+
+  @ApiProperty()
+  heightPx: number;
+}
+
+export class MediaImageResponse {
+  @ApiProperty()
+  url: string;
+
+  @ApiProperty({ nullable: true })
+  widthPx: number | null;
+
+  @ApiProperty({ nullable: true })
+  heightPx: number | null;
+
+  @ApiProperty({ nullable: true })
+  altText: string | null;
+
+  @ApiProperty()
+  decorative: boolean;
+
+  @ApiProperty({ type: () => [MediaImageRenditionResponse] })
+  renditions: MediaImageRenditionResponse[];
+}
+
+export class ArticleImageResponse {
+  @ApiProperty()
+  id: string;
+
+  @ApiProperty()
+  role: string;
+
+  @ApiProperty({ nullable: true })
+  url: string | null;
+
+  @ApiProperty({ nullable: true })
+  widthPx: number | null;
+
+  @ApiProperty({ nullable: true })
+  heightPx: number | null;
+
+  @ApiProperty({ nullable: true })
+  altText: string | null;
+
+  @ApiProperty({ nullable: true })
+  caption: string | null;
+
+  @ApiProperty()
+  decorative: boolean;
+
+  @ApiProperty()
+  status: string;
+
+  @ApiProperty()
+  sortOrder: number;
+
+  @ApiProperty({ type: () => [MediaImageRenditionResponse] })
+  renditions: MediaImageRenditionResponse[];
+}
+
 export class ClinicHoursResponse {
   @ApiProperty()
   timezone: string;
@@ -755,6 +892,15 @@ export class ClinicHoursResponse {
 
   @ApiProperty({ type: () => [ClinicHolidayHoursResponse] })
   holidays: ClinicHolidayHoursResponse[];
+
+  @ApiProperty({ type: () => [ClinicHourExceptionResponse] })
+  exceptions: ClinicHourExceptionResponse[];
+
+  @ApiProperty({ type: () => EffectiveClinicHoursResponse })
+  effectiveToday: EffectiveClinicHoursResponse;
+
+  @ApiProperty({ type: () => [UpcomingClinicExceptionResponse] })
+  upcomingExceptions: UpcomingClinicExceptionResponse[];
 }
 
 export class ClinicAddressResponse {
@@ -791,7 +937,16 @@ export class ClinicContactResponse {
   emergencyPhone: string;
 
   @ApiProperty({ nullable: true })
+  email: string | null;
+
+  @ApiProperty({ nullable: true })
   whatsappDisplay: string | null;
+
+  @ApiProperty({ nullable: true })
+  mapUrl: string | null;
+
+  @ApiPropertyOptional({ type: () => SocialLinksResponse })
+  socialLinks: SocialLinksResponse | null;
 }
 
 export class ServiceSummaryResponse {
@@ -818,6 +973,9 @@ export class ServiceSummaryResponse {
 
   @ApiProperty()
   featured: boolean;
+
+  @ApiPropertyOptional({ type: () => MediaImageResponse })
+  image: MediaImageResponse | null;
 }
 
 export class ServiceDetailResponse extends ServiceSummaryResponse {
@@ -850,6 +1008,9 @@ export class StaffProfileResponse {
   @ApiProperty({ nullable: true })
   photoUrl: string | null;
 
+  @ApiPropertyOptional({ type: () => MediaImageResponse })
+  photo: MediaImageResponse | null;
+
   @ApiProperty({ type: [String] })
   specialisms: string[];
 }
@@ -867,11 +1028,17 @@ export class ClinicDocumentSummaryResponse {
   @ApiProperty({ nullable: true })
   description: string | null;
 
+  @ApiProperty({ nullable: true })
+  category: string | null;
+
   @ApiProperty()
   mimeType: string;
 
   @ApiProperty()
   byteSize: number;
+
+  @ApiProperty()
+  updatedAt: string;
 }
 
 export class ClinicDocumentDownloadResponse {
@@ -982,8 +1149,14 @@ export class ProductMediaResponse {
   @ApiProperty({ nullable: true })
   heightPx: number | null;
 
-  @ApiProperty()
-  altText: string;
+  @ApiProperty({ nullable: true })
+  altText: string | null;
+
+  @ApiPropertyOptional()
+  decorative?: boolean;
+
+  @ApiPropertyOptional()
+  status?: string;
 
   @ApiProperty()
   sortOrder: number;
@@ -2315,6 +2488,9 @@ export class ArticleDetailResponse extends ArticleSummaryResponse {
 
   @ApiProperty({ type: () => [ArticleSummaryResponse] })
   related: ArticleSummaryResponse[];
+
+  @ApiProperty({ type: () => [ArticleImageResponse] })
+  images: ArticleImageResponse[];
 }
 
 export class CategoryResponse {
@@ -2578,3 +2754,245 @@ export class InboxMessageResponse {
 }
 
 export class InboxNoteResponse extends InboxMessageResponse {}
+
+// ---------------------------------------------------------------------------
+// M13 back-office administration
+// ---------------------------------------------------------------------------
+
+export class MediaUploadTicketResponse {
+  @ApiProperty()
+  id: string;
+
+  @ApiProperty()
+  objectKey: string;
+
+  @ApiProperty()
+  uploadUrl: string;
+
+  @ApiProperty()
+  expiresIn: number;
+}
+
+export class UploadTicketResponse {
+  @ApiProperty()
+  objectKey: string;
+
+  @ApiProperty()
+  uploadUrl: string;
+
+  @ApiProperty()
+  expiresIn: number;
+}
+
+export class AdminServiceResponse {
+  @ApiProperty()
+  id: string;
+
+  @ApiProperty()
+  name: string;
+
+  @ApiProperty()
+  slug: string;
+
+  @ApiProperty()
+  summary: string;
+
+  @ApiProperty({ nullable: true })
+  descriptionMd: string | null;
+
+  @ApiProperty({ nullable: true })
+  baselinePrice: string | null;
+
+  @ApiProperty({ nullable: true })
+  currency: string | null;
+
+  @ApiProperty()
+  category: string;
+
+  @ApiProperty()
+  featured: boolean;
+
+  @ApiProperty()
+  requiresAppointment: boolean;
+
+  @ApiProperty()
+  published: boolean;
+
+  @ApiProperty()
+  sortOrder: number;
+
+  @ApiPropertyOptional({ type: () => MediaImageResponse })
+  image: MediaImageResponse | null;
+
+  @ApiPropertyOptional({ nullable: true })
+  imageStatus?: string | null;
+}
+
+export class AdminStaffProfileResponse {
+  @ApiProperty()
+  id: string;
+
+  @ApiProperty()
+  userId: string;
+
+  @ApiProperty()
+  displayName: string;
+
+  @ApiProperty()
+  title: string;
+
+  @ApiProperty({ type: [String] })
+  credentials: string[];
+
+  @ApiProperty({ type: [String] })
+  accreditations: string[];
+
+  @ApiProperty({ nullable: true })
+  bioMd: string | null;
+
+  @ApiProperty({ type: [String] })
+  specialisms: string[];
+
+  @ApiProperty()
+  published: boolean;
+
+  @ApiProperty()
+  sortOrder: number;
+
+  @ApiPropertyOptional({ type: () => MediaImageResponse })
+  photo: MediaImageResponse | null;
+
+  @ApiProperty({ nullable: true })
+  photoStatus: string | null;
+}
+
+export class AdminHourExceptionResponse {
+  @ApiProperty()
+  id: string;
+
+  @ApiProperty()
+  startsOn: string;
+
+  @ApiProperty()
+  endsOn: string;
+
+  @ApiProperty({ nullable: true })
+  opensAt: string | null;
+
+  @ApiProperty({ nullable: true })
+  closesAt: string | null;
+
+  @ApiProperty()
+  closed: boolean;
+
+  @ApiProperty({ nullable: true })
+  label: string | null;
+}
+
+export class AdminClinicHoursResponse {
+  @ApiProperty()
+  timezone: string;
+
+  @ApiProperty({ type: () => [ClinicStandardHoursResponse] })
+  standard: ClinicStandardHoursResponse[];
+
+  @ApiProperty({ type: () => [AdminHourExceptionResponse] })
+  exceptions: AdminHourExceptionResponse[];
+}
+
+export class AdminClinicContactResponse extends ClinicContactResponse {
+  @ApiProperty()
+  timezone: string;
+}
+
+export class AdminDocumentVersionResponse {
+  @ApiProperty()
+  id: string;
+
+  @ApiProperty()
+  version: number;
+
+  @ApiProperty()
+  mimeType: string;
+
+  @ApiProperty()
+  byteSize: number;
+
+  @ApiProperty()
+  createdAt: string;
+}
+
+export class AdminDocumentResponse {
+  @ApiProperty()
+  id: string;
+
+  @ApiProperty()
+  title: string;
+
+  @ApiProperty()
+  slug: string;
+
+  @ApiProperty({ nullable: true })
+  description: string | null;
+
+  @ApiProperty({ nullable: true })
+  category: string | null;
+
+  @ApiProperty()
+  mimeType: string;
+
+  @ApiProperty()
+  byteSize: number;
+
+  @ApiProperty()
+  published: boolean;
+
+  @ApiProperty()
+  updatedAt: string;
+
+  @ApiProperty({ type: () => [AdminDocumentVersionResponse] })
+  versions: AdminDocumentVersionResponse[];
+}
+
+export class StaffAccountResponse {
+  @ApiProperty()
+  id: string;
+
+  @ApiProperty()
+  email: string;
+
+  @ApiProperty({ nullable: true })
+  displayName: string | null;
+
+  @ApiProperty({ nullable: true })
+  phone: string | null;
+
+  @ApiProperty()
+  status: string;
+
+  @ApiProperty({ type: [String] })
+  roles: string[];
+
+  @ApiProperty({ nullable: true })
+  lastLoginAt: string | null;
+
+  @ApiProperty()
+  createdAt: string;
+
+  @ApiProperty({ nullable: true })
+  staffProfileId: string | null;
+}
+
+export class StaffInvitationIssuedResponse {
+  @ApiProperty()
+  userId: string;
+
+  @ApiProperty()
+  email: string;
+
+  @ApiProperty()
+  expiresAt: string;
+
+  @ApiPropertyOptional()
+  invitationUrl?: string;
+}

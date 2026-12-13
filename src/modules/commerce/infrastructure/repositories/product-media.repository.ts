@@ -1,4 +1,5 @@
 import { Injectable } from '@nestjs/common';
+import { Prisma } from '../../../../generated/prisma/client';
 import { PrismaService } from '../../../../prisma/prisma.service';
 
 export interface ProductMediaRow {
@@ -9,7 +10,12 @@ export interface ProductMediaRow {
   byteSize: number;
   widthPx: number | null;
   heightPx: number | null;
-  altText: string;
+  altText: string | null;
+  caption?: string | null;
+  decorative?: boolean;
+  status?: string;
+  checksum?: string | null;
+  renditions?: unknown;
   sortOrder: number;
   isPrimary: boolean;
   uploadedBy: string | null;
@@ -50,7 +56,12 @@ export class ProductMediaRepository {
     byteSize: number;
     widthPx: number | null;
     heightPx: number | null;
-    altText: string;
+    altText: string | null;
+    caption?: string | null;
+    decorative?: boolean;
+    status?: string;
+    checksum?: string | null;
+    renditions?: Prisma.InputJsonValue;
     sortOrder: number;
     isPrimary: boolean;
     uploadedBy: string | null;
@@ -69,9 +80,18 @@ export class ProductMediaRepository {
   async update(
     id: string,
     input: {
-      altText?: string;
+      altText?: string | null;
+      caption?: string | null;
+      decorative?: boolean;
       sortOrder?: number;
       isPrimary?: boolean;
+      status?: string;
+      mimeType?: string;
+      byteSize?: number;
+      widthPx?: number | null;
+      heightPx?: number | null;
+      checksum?: string | null;
+      renditions?: Prisma.InputJsonValue;
     },
   ): Promise<ProductMediaRow | null> {
     return this.prisma.$transaction(async (tx) => {
@@ -91,11 +111,24 @@ export class ProductMediaRepository {
         where: { id },
         data: {
           ...(input.altText !== undefined ? { altText: input.altText } : {}),
+          ...(input.caption !== undefined ? { caption: input.caption } : {}),
+          ...(input.decorative !== undefined
+            ? { decorative: input.decorative }
+            : {}),
           ...(input.sortOrder !== undefined
             ? { sortOrder: input.sortOrder }
             : {}),
           ...(input.isPrimary !== undefined
             ? { isPrimary: input.isPrimary }
+            : {}),
+          ...(input.status !== undefined ? { status: input.status } : {}),
+          ...(input.mimeType !== undefined ? { mimeType: input.mimeType } : {}),
+          ...(input.byteSize !== undefined ? { byteSize: input.byteSize } : {}),
+          ...(input.widthPx !== undefined ? { widthPx: input.widthPx } : {}),
+          ...(input.heightPx !== undefined ? { heightPx: input.heightPx } : {}),
+          ...(input.checksum !== undefined ? { checksum: input.checksum } : {}),
+          ...(input.renditions !== undefined
+            ? { renditions: input.renditions }
             : {}),
         },
       });
@@ -108,6 +141,20 @@ export class ProductMediaRepository {
       data: { deletedAt: new Date(), isPrimary: false },
     });
     return result.count > 0;
+  }
+
+  async findStalePending(
+    olderThan: Date,
+    limit = 50,
+  ): Promise<ProductMediaRow[]> {
+    return this.prisma.productMedia.findMany({
+      where: {
+        status: 'pending',
+        deletedAt: null,
+        createdAt: { lt: olderThan },
+      },
+      take: limit,
+    });
   }
 
   /** Public media URL lookup: only media on a published product is servable. */

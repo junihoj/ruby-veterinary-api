@@ -18,6 +18,9 @@ import { ListStaffProfilesByIdsHandler } from './application/handlers/list-staff
 import { ListDocumentsHandler } from './application/handlers/list-documents.handler';
 import { GetDocumentDownloadHandler } from './application/handlers/get-document-download.handler';
 import { ClinicContentController } from './presentation/clinic-content.controller';
+import { AdminClinicContentController } from './presentation/admin-clinic-content.controller';
+import { ClinicAdminService } from './application/services/clinic-admin.service';
+import { ContentMediaCleanupJob } from './application/jobs/content-media-cleanup.job';
 
 /**
  * Clinic Content bounded context (schema: content) — M2: seven sessionless
@@ -25,8 +28,10 @@ import { ClinicContentController } from './presentation/clinic-content.controlle
  */
 @Module({
   imports: [CqrsModule],
-  controllers: [ClinicContentController],
+  controllers: [ClinicContentController, AdminClinicContentController],
   providers: [
+    ClinicAdminService,
+    ContentMediaCleanupJob,
     ClinicContentFacade,
     { provide: ClinicContentFacadePort, useExisting: ClinicContentFacade },
     ClinicRepository,

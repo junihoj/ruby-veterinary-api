@@ -45,10 +45,30 @@ export interface ArticleSummaryDto {
   updatedAt: string;
 }
 
+export interface ArticleImageDto {
+  id: string;
+  role: string;
+  url: string | null;
+  widthPx: number | null;
+  heightPx: number | null;
+  altText: string | null;
+  caption: string | null;
+  decorative: boolean;
+  status: string;
+  sortOrder: number;
+  renditions: Array<{
+    kind: string;
+    url: string;
+    widthPx: number;
+    heightPx: number;
+  }>;
+}
+
 export interface ArticleDetailDto extends ArticleSummaryDto {
   bodyMd: string;
   seo: ArticleSeoDto | null;
   related: ArticleSummaryDto[];
+  images: ArticleImageDto[];
 }
 
 export interface CategoryDto {

@@ -39,7 +39,9 @@ export interface ProductMediaDto {
   url: string;
   widthPx: number | null;
   heightPx: number | null;
-  altText: string;
+  altText: string | null;
+  decorative?: boolean;
+  status?: string;
   sortOrder: number;
   primary: boolean;
 }

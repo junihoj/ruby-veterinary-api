@@ -6,6 +6,7 @@ import { CreateArticleCommand } from '../commands/create-article.command';
 import { CreateCategoryCommand } from '../commands/create-category.command';
 import { CreateTagCommand } from '../commands/create-tag.command';
 import { PublishArticleCommand } from '../commands/publish-article.command';
+import { UnpublishArticleCommand } from '../commands/unpublish-article.command';
 import { SubscribeNewsletterCommand } from '../commands/subscribe-newsletter.command';
 import { UnsubscribeNewsletterCommand } from '../commands/unsubscribe-newsletter.command';
 import { UpdateArticleCommand } from '../commands/update-article.command';
@@ -46,6 +47,12 @@ export class PublishingFacade extends PublishingFacadePort {
   }
 
   updateArticle(command: UpdateArticleCommand): Promise<ArticleDetailDto> {
+    return this.commands.execute(command);
+  }
+
+  unpublishArticle(
+    command: UnpublishArticleCommand,
+  ): Promise<ArticleDetailDto> {
     return this.commands.execute(command);
   }
 

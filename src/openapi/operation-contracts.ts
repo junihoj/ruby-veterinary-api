@@ -2,7 +2,19 @@ import type { Type } from '@nestjs/common';
 import {
   AcceptIntakeResultResponse,
   AdminDownloadFileResponse,
+  AdminClinicContactResponse,
+  AdminClinicHoursResponse,
+  AdminDocumentResponse,
+  AdminDocumentVersionResponse,
+  AdminHourExceptionResponse,
   AdminOrderDetailResponse,
+  AdminServiceResponse,
+  AdminStaffProfileResponse,
+  ArticleImageResponse,
+  MediaUploadTicketResponse,
+  StaffAccountResponse,
+  StaffInvitationIssuedResponse,
+  UploadTicketResponse,
   AdminOrderSummaryResponse,
   AdminProductCategoryResponse,
   AdminProductDetailResponse,
@@ -298,6 +310,14 @@ export const OPERATION_CONTRACTS: Readonly<Record<string, OperationContract>> =
       shape: 'single',
     },
     adminRemoveProductMedia: { shape: 'none' },
+    adminRequestProductMediaUpload: {
+      model: MediaUploadTicketResponse,
+      shape: 'single',
+    },
+    adminConfirmProductMedia: {
+      model: ProductMediaResponse,
+      shape: 'single',
+    },
     getMediaUrl: { model: MediaUrlResponse, shape: 'single' },
 
     // Intake / care coordination
@@ -412,6 +432,24 @@ export const OPERATION_CONTRACTS: Readonly<Record<string, OperationContract>> =
     createArticle: { model: ArticleDetailResponse, shape: 'single' },
     updateArticle: { model: ArticleDetailResponse, shape: 'single' },
     publishArticle: { model: ArticleDetailResponse, shape: 'single' },
+    unpublishArticle: { model: ArticleDetailResponse, shape: 'single' },
+    listAdminArticleImages: {
+      model: ArticleImageResponse,
+      shape: 'array',
+    },
+    adminRequestArticleImageUpload: {
+      model: MediaUploadTicketResponse,
+      shape: 'single',
+    },
+    adminConfirmArticleImage: {
+      model: ArticleImageResponse,
+      shape: 'single',
+    },
+    adminUpdateArticleImage: {
+      model: ArticleImageResponse,
+      shape: 'single',
+    },
+    adminRemoveArticleImage: { shape: 'none' },
     listAdminArticles: {
       model: ArticleSummaryResponse,
       shape: 'paginated',
@@ -478,4 +516,155 @@ export const OPERATION_CONTRACTS: Readonly<Record<string, OperationContract>> =
       shape: 'single',
     },
     addInboxNote: { model: InboxNoteResponse, shape: 'single' },
+
+    // M13 clinic content admin
+    listAdminServices: {
+      model: AdminServiceResponse,
+      shape: 'paginated',
+    },
+    getAdminService: { model: AdminServiceResponse, shape: 'single' },
+    adminCreateService: { model: AdminServiceResponse, shape: 'single' },
+    adminUpdateService: { model: AdminServiceResponse, shape: 'single' },
+    adminPublishService: { model: AdminServiceResponse, shape: 'single' },
+    adminUnpublishService: { model: AdminServiceResponse, shape: 'single' },
+    adminArchiveService: { model: AdminServiceResponse, shape: 'single' },
+    adminDeleteService: { shape: 'none' },
+    listAdminStaffProfiles: {
+      model: AdminStaffProfileResponse,
+      shape: 'paginated',
+    },
+    getAdminStaffProfile: {
+      model: AdminStaffProfileResponse,
+      shape: 'single',
+    },
+    adminCreateStaffProfile: {
+      model: AdminStaffProfileResponse,
+      shape: 'single',
+    },
+    adminUpdateStaffProfile: {
+      model: AdminStaffProfileResponse,
+      shape: 'single',
+    },
+    adminPublishStaffProfile: {
+      model: AdminStaffProfileResponse,
+      shape: 'single',
+    },
+    adminUnpublishStaffProfile: {
+      model: AdminStaffProfileResponse,
+      shape: 'single',
+    },
+    adminArchiveStaffProfile: {
+      model: AdminStaffProfileResponse,
+      shape: 'single',
+    },
+    adminDeleteStaffProfile: { shape: 'none' },
+    getAdminClinicHours: {
+      model: AdminClinicHoursResponse,
+      shape: 'single',
+    },
+    adminReplaceClinicHours: {
+      model: AdminClinicHoursResponse,
+      shape: 'single',
+    },
+    listAdminHourExceptions: {
+      model: AdminHourExceptionResponse,
+      shape: 'array',
+    },
+    adminCreateHourException: {
+      model: AdminHourExceptionResponse,
+      shape: 'single',
+    },
+    adminUpdateHourException: {
+      model: AdminHourExceptionResponse,
+      shape: 'single',
+    },
+    adminDeleteHourException: { shape: 'none' },
+    getAdminClinicContact: {
+      model: AdminClinicContactResponse,
+      shape: 'single',
+    },
+    adminUpdateClinicContact: {
+      model: AdminClinicContactResponse,
+      shape: 'single',
+    },
+    listAdminDocuments: {
+      model: AdminDocumentResponse,
+      shape: 'paginated',
+    },
+    adminPresignDocumentUpload: {
+      model: UploadTicketResponse,
+      shape: 'single',
+    },
+    adminCreateDocument: {
+      model: AdminDocumentResponse,
+      shape: 'single',
+    },
+    adminUpdateDocument: {
+      model: AdminDocumentResponse,
+      shape: 'single',
+    },
+    adminReplaceDocumentFile: {
+      model: AdminDocumentResponse,
+      shape: 'single',
+    },
+    listDocumentVersions: {
+      model: AdminDocumentVersionResponse,
+      shape: 'array',
+    },
+    adminDeleteDocument: { shape: 'none' },
+    adminRequestServiceImageUpload: {
+      model: MediaUploadTicketResponse,
+      shape: 'single',
+    },
+    adminConfirmServiceImage: {
+      model: AdminServiceResponse,
+      shape: 'single',
+    },
+    adminUpdateServiceImage: {
+      model: AdminServiceResponse,
+      shape: 'single',
+    },
+    adminRemoveServiceImage: { shape: 'none' },
+    adminRequestStaffPhotoUpload: {
+      model: MediaUploadTicketResponse,
+      shape: 'single',
+    },
+    adminConfirmStaffPhoto: {
+      model: AdminStaffProfileResponse,
+      shape: 'single',
+    },
+    adminUpdateStaffPhoto: {
+      model: AdminStaffProfileResponse,
+      shape: 'single',
+    },
+    adminRemoveStaffPhoto: { shape: 'none' },
+
+    // M13 staff accounts
+    listStaffAccounts: {
+      model: StaffAccountResponse,
+      shape: 'paginated',
+    },
+    getStaffAccount: { model: StaffAccountResponse, shape: 'single' },
+    createStaffAccount: {
+      model: StaffInvitationIssuedResponse,
+      shape: 'single',
+    },
+    updateStaffAccount: { model: StaffAccountResponse, shape: 'single' },
+    updateStaffAccountRoles: {
+      model: StaffAccountResponse,
+      shape: 'single',
+    },
+    resendStaffInvitation: {
+      model: StaffInvitationIssuedResponse,
+      shape: 'single',
+    },
+    deactivateStaffAccount: {
+      model: StaffAccountResponse,
+      shape: 'single',
+    },
+    reactivateStaffAccount: {
+      model: StaffAccountResponse,
+      shape: 'single',
+    },
+    acceptStaffInvitation: { model: AuthTokensResponse, shape: 'single' },
   };

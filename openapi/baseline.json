@@ -95,6 +95,123 @@
         ]
       }
     },
+    "GET /admin/staff-accounts": {
+      "operationId": "listStaffAccounts",
+      "statuses": [
+        "200",
+        "500"
+      ],
+      "responseProperties": {
+        "200": [
+          "data",
+          "meta"
+        ]
+      }
+    },
+    "POST /admin/staff-accounts": {
+      "operationId": "createStaffAccount",
+      "statuses": [
+        "201",
+        "500"
+      ],
+      "responseProperties": {
+        "201": [
+          "data",
+          "meta"
+        ]
+      }
+    },
+    "GET /admin/staff-accounts/{id}": {
+      "operationId": "getStaffAccount",
+      "statuses": [
+        "200",
+        "500"
+      ],
+      "responseProperties": {
+        "200": [
+          "data",
+          "meta"
+        ]
+      }
+    },
+    "PATCH /admin/staff-accounts/{id}": {
+      "operationId": "updateStaffAccount",
+      "statuses": [
+        "200",
+        "500"
+      ],
+      "responseProperties": {
+        "200": [
+          "data",
+          "meta"
+        ]
+      }
+    },
+    "PATCH /admin/staff-accounts/{id}/roles": {
+      "operationId": "updateStaffAccountRoles",
+      "statuses": [
+        "200",
+        "500"
+      ],
+      "responseProperties": {
+        "200": [
+          "data",
+          "meta"
+        ]
+      }
+    },
+    "POST /admin/staff-accounts/{id}/resend-invitation": {
+      "operationId": "resendStaffInvitation",
+      "statuses": [
+        "201",
+        "500"
+      ],
+      "responseProperties": {
+        "201": [
+          "data",
+          "meta"
+        ]
+      }
+    },
+    "POST /admin/staff-accounts/{id}/deactivate": {
+      "operationId": "deactivateStaffAccount",
+      "statuses": [
+        "200",
+        "500"
+      ],
+      "responseProperties": {
+        "200": [
+          "data",
+          "meta"
+        ]
+      }
+    },
+    "POST /admin/staff-accounts/{id}/reactivate": {
+      "operationId": "reactivateStaffAccount",
+      "statuses": [
+        "200",
+        "500"
+      ],
+      "responseProperties": {
+        "200": [
+          "data",
+          "meta"
+        ]
+      }
+    },
+    "POST /auth/staff/accept-invitation": {
+      "operationId": "acceptStaffInvitation",
+      "statuses": [
+        "200",
+        "500"
+      ],
+      "responseProperties": {
+        "200": [
+          "data",
+          "meta"
+        ]
+      }
+    },
     "GET /clinic/hours": {
       "operationId": "getClinicHours",
       "statuses": [
@@ -188,6 +305,483 @@
         ]
       }
     },
+    "GET /admin/services": {
+      "operationId": "listAdminServices",
+      "statuses": [
+        "200",
+        "500"
+      ],
+      "responseProperties": {
+        "200": [
+          "data",
+          "meta"
+        ]
+      }
+    },
+    "POST /admin/services": {
+      "operationId": "adminCreateService",
+      "statuses": [
+        "201",
+        "500"
+      ],
+      "responseProperties": {
+        "201": [
+          "data",
+          "meta"
+        ]
+      }
+    },
+    "GET /admin/services/{id}": {
+      "operationId": "getAdminService",
+      "statuses": [
+        "200",
+        "500"
+      ],
+      "responseProperties": {
+        "200": [
+          "data",
+          "meta"
+        ]
+      }
+    },
+    "PATCH /admin/services/{id}": {
+      "operationId": "adminUpdateService",
+      "statuses": [
+        "200",
+        "500"
+      ],
+      "responseProperties": {
+        "200": [
+          "data",
+          "meta"
+        ]
+      }
+    },
+    "DELETE /admin/services/{id}": {
+      "operationId": "adminDeleteService",
+      "statuses": [
+        "204",
+        "500"
+      ],
+      "responseProperties": {}
+    },
+    "POST /admin/services/{id}/publish": {
+      "operationId": "adminPublishService",
+      "statuses": [
+        "200",
+        "500"
+      ],
+      "responseProperties": {
+        "200": [
+          "data",
+          "meta"
+        ]
+      }
+    },
+    "POST /admin/services/{id}/unpublish": {
+      "operationId": "adminUnpublishService",
+      "statuses": [
+        "200",
+        "500"
+      ],
+      "responseProperties": {
+        "200": [
+          "data",
+          "meta"
+        ]
+      }
+    },
+    "POST /admin/services/{id}/archive": {
+      "operationId": "adminArchiveService",
+      "statuses": [
+        "200",
+        "500"
+      ],
+      "responseProperties": {
+        "200": [
+          "data",
+          "meta"
+        ]
+      }
+    },
+    "GET /admin/staff-profiles": {
+      "operationId": "listAdminStaffProfiles",
+      "statuses": [
+        "200",
+        "500"
+      ],
+      "responseProperties": {
+        "200": [
+          "data",
+          "meta"
+        ]
+      }
+    },
+    "POST /admin/staff-profiles": {
+      "operationId": "adminCreateStaffProfile",
+      "statuses": [
+        "201",
+        "500"
+      ],
+      "responseProperties": {
+        "201": [
+          "data",
+          "meta"
+        ]
+      }
+    },
+    "GET /admin/staff-profiles/{id}": {
+      "operationId": "getAdminStaffProfile",
+      "statuses": [
+        "200",
+        "500"
+      ],
+      "responseProperties": {
+        "200": [
+          "data",
+          "meta"
+        ]
+      }
+    },
+    "PATCH /admin/staff-profiles/{id}": {
+      "operationId": "adminUpdateStaffProfile",
+      "statuses": [
+        "200",
+        "500"
+      ],
+      "responseProperties": {
+        "200": [
+          "data",
+          "meta"
+        ]
+      }
+    },
+    "DELETE /admin/staff-profiles/{id}": {
+      "operationId": "adminDeleteStaffProfile",
+      "statuses": [
+        "204",
+        "500"
+      ],
+      "responseProperties": {}
+    },
+    "POST /admin/staff-profiles/{id}/publish": {
+      "operationId": "adminPublishStaffProfile",
+      "statuses": [
+        "200",
+        "500"
+      ],
+      "responseProperties": {
+        "200": [
+          "data",
+          "meta"
+        ]
+      }
+    },
+    "POST /admin/staff-profiles/{id}/unpublish": {
+      "operationId": "adminUnpublishStaffProfile",
+      "statuses": [
+        "200",
+        "500"
+      ],
+      "responseProperties": {
+        "200": [
+          "data",
+          "meta"
+        ]
+      }
+    },
+    "POST /admin/staff-profiles/{id}/archive": {
+      "operationId": "adminArchiveStaffProfile",
+      "statuses": [
+        "200",
+        "500"
+      ],
+      "responseProperties": {
+        "200": [
+          "data",
+          "meta"
+        ]
+      }
+    },
+    "GET /admin/clinic/hours": {
+      "operationId": "getAdminClinicHours",
+      "statuses": [
+        "200",
+        "500"
+      ],
+      "responseProperties": {
+        "200": [
+          "data",
+          "meta"
+        ]
+      }
+    },
+    "PUT /admin/clinic/hours": {
+      "operationId": "adminReplaceClinicHours",
+      "statuses": [
+        "200",
+        "500"
+      ],
+      "responseProperties": {
+        "200": [
+          "data",
+          "meta"
+        ]
+      }
+    },
+    "GET /admin/clinic/hour-exceptions": {
+      "operationId": "listAdminHourExceptions",
+      "statuses": [
+        "200",
+        "500"
+      ],
+      "responseProperties": {
+        "200": [
+          "data",
+          "meta"
+        ]
+      }
+    },
+    "POST /admin/clinic/hour-exceptions": {
+      "operationId": "adminCreateHourException",
+      "statuses": [
+        "201",
+        "500"
+      ],
+      "responseProperties": {
+        "201": [
+          "data",
+          "meta"
+        ]
+      }
+    },
+    "PATCH /admin/clinic/hour-exceptions/{id}": {
+      "operationId": "adminUpdateHourException",
+      "statuses": [
+        "200",
+        "500"
+      ],
+      "responseProperties": {
+        "200": [
+          "data",
+          "meta"
+        ]
+      }
+    },
+    "DELETE /admin/clinic/hour-exceptions/{id}": {
+      "operationId": "adminDeleteHourException",
+      "statuses": [
+        "204",
+        "500"
+      ],
+      "responseProperties": {}
+    },
+    "GET /admin/clinic/contact": {
+      "operationId": "getAdminClinicContact",
+      "statuses": [
+        "200",
+        "500"
+      ],
+      "responseProperties": {
+        "200": [
+          "data",
+          "meta"
+        ]
+      }
+    },
+    "PATCH /admin/clinic/contact": {
+      "operationId": "adminUpdateClinicContact",
+      "statuses": [
+        "200",
+        "500"
+      ],
+      "responseProperties": {
+        "200": [
+          "data",
+          "meta"
+        ]
+      }
+    },
+    "GET /admin/documents": {
+      "operationId": "listAdminDocuments",
+      "statuses": [
+        "200",
+        "500"
+      ],
+      "responseProperties": {
+        "200": [
+          "data",
+          "meta"
+        ]
+      }
+    },
+    "POST /admin/documents": {
+      "operationId": "adminCreateDocument",
+      "statuses": [
+        "201",
+        "500"
+      ],
+      "responseProperties": {
+        "201": [
+          "data",
+          "meta"
+        ]
+      }
+    },
+    "POST /admin/documents/presign": {
+      "operationId": "adminPresignDocumentUpload",
+      "statuses": [
+        "201",
+        "500"
+      ],
+      "responseProperties": {
+        "201": [
+          "data",
+          "meta"
+        ]
+      }
+    },
+    "PATCH /admin/documents/{id}": {
+      "operationId": "adminUpdateDocument",
+      "statuses": [
+        "200",
+        "500"
+      ],
+      "responseProperties": {
+        "200": [
+          "data",
+          "meta"
+        ]
+      }
+    },
+    "DELETE /admin/documents/{id}": {
+      "operationId": "adminDeleteDocument",
+      "statuses": [
+        "204",
+        "500"
+      ],
+      "responseProperties": {}
+    },
+    "POST /admin/documents/{id}/replace": {
+      "operationId": "adminReplaceDocumentFile",
+      "statuses": [
+        "200",
+        "500"
+      ],
+      "responseProperties": {
+        "200": [
+          "data",
+          "meta"
+        ]
+      }
+    },
+    "GET /admin/documents/{id}/versions": {
+      "operationId": "listDocumentVersions",
+      "statuses": [
+        "200",
+        "500"
+      ],
+      "responseProperties": {
+        "200": [
+          "data",
+          "meta"
+        ]
+      }
+    },
+    "POST /admin/services/{id}/image/request-upload": {
+      "operationId": "adminRequestServiceImageUpload",
+      "statuses": [
+        "201",
+        "500"
+      ],
+      "responseProperties": {
+        "201": [
+          "data",
+          "meta"
+        ]
+      }
+    },
+    "POST /admin/services/{id}/image/confirm": {
+      "operationId": "adminConfirmServiceImage",
+      "statuses": [
+        "200",
+        "500"
+      ],
+      "responseProperties": {
+        "200": [
+          "data",
+          "meta"
+        ]
+      }
+    },
+    "PATCH /admin/services/{id}/image": {
+      "operationId": "adminUpdateServiceImage",
+      "statuses": [
+        "200",
+        "500"
+      ],
+      "responseProperties": {
+        "200": [
+          "data",
+          "meta"
+        ]
+      }
+    },
+    "DELETE /admin/services/{id}/image": {
+      "operationId": "adminRemoveServiceImage",
+      "statuses": [
+        "204",
+        "500"
+      ],
+      "responseProperties": {}
+    },
+    "POST /admin/staff-profiles/{id}/photo/request-upload": {
+      "operationId": "adminRequestStaffPhotoUpload",
+      "statuses": [
+        "201",
+        "500"
+      ],
+      "responseProperties": {
+        "201": [
+          "data",
+          "meta"
+        ]
+      }
+    },
+    "POST /admin/staff-profiles/{id}/photo/confirm": {
+      "operationId": "adminConfirmStaffPhoto",
+      "statuses": [
+        "200",
+        "500"
+      ],
+      "responseProperties": {
+        "200": [
+          "data",
+          "meta"
+        ]
+      }
+    },
+    "PATCH /admin/staff-profiles/{id}/photo": {
+      "operationId": "adminUpdateStaffPhoto",
+      "statuses": [
+        "200",
+        "500"
+      ],
+      "responseProperties": {
+        "200": [
+          "data",
+          "meta"
+        ]
+      }
+    },
+    "DELETE /admin/staff-profiles/{id}/photo": {
+      "operationId": "adminRemoveStaffPhoto",
+      "statuses": [
+        "204",
+        "500"
+      ],
+      "responseProperties": {}
+    },
     "GET /articles": {
       "operationId": "listArticles",
       "statuses": [
@@ -264,6 +858,22 @@
         ]
       }
     },
+    "POST /articles/{id}/unpublish": {
+      "operationId": "unpublishArticle",
+      "statuses": [
+        "200",
+        "401",
+        "403",
+        "404",
+        "500"
+      ],
+      "responseProperties": {
+        "200": [
+          "data",
+          "meta"
+        ]
+      }
+    },
     "GET /admin/articles": {
       "operationId": "listAdminArticles",
       "statuses": [
@@ -295,6 +905,66 @@
           "meta"
         ]
       }
+    },
+    "GET /admin/articles/{id}/images": {
+      "operationId": "listAdminArticleImages",
+      "statuses": [
+        "200",
+        "500"
+      ],
+      "responseProperties": {
+        "200": [
+          "data",
+          "meta"
+        ]
+      }
+    },
+    "POST /admin/articles/{id}/images/request-upload": {
+      "operationId": "adminRequestArticleImageUpload",
+      "statuses": [
+        "201",
+        "500"
+      ],
+      "responseProperties": {
+        "201": [
+          "data",
+          "meta"
+        ]
+      }
+    },
+    "POST /admin/articles/{id}/images/{imageId}/confirm": {
+      "operationId": "adminConfirmArticleImage",
+      "statuses": [
+        "200",
+        "500"
+      ],
+      "responseProperties": {
+        "200": [
+          "data",
+          "meta"
+        ]
+      }
+    },
+    "PATCH /admin/articles/{id}/images/{imageId}": {
+      "operationId": "adminUpdateArticleImage",
+      "statuses": [
+        "200",
+        "500"
+      ],
+      "responseProperties": {
+        "200": [
+          "data",
+          "meta"
+        ]
+      }
+    },
+    "DELETE /admin/articles/{id}/images/{imageId}": {
+      "operationId": "adminRemoveArticleImage",
+      "statuses": [
+        "204",
+        "500"
+      ],
+      "responseProperties": {}
     },
     "GET /categories": {
       "operationId": "listCategories",
@@ -1385,6 +2055,32 @@
       ],
       "responseProperties": {
         "201": [
+          "data",
+          "meta"
+        ]
+      }
+    },
+    "POST /admin/products/{id}/media/request-upload": {
+      "operationId": "adminRequestProductMediaUpload",
+      "statuses": [
+        "201",
+        "500"
+      ],
+      "responseProperties": {
+        "201": [
+          "data",
+          "meta"
+        ]
+      }
+    },
+    "POST /admin/products/{id}/media/{mediaId}/confirm": {
+      "operationId": "adminConfirmProductMedia",
+      "statuses": [
+        "200",
+        "500"
+      ],
+      "responseProperties": {
+        "200": [
           "data",
           "meta"
         ]

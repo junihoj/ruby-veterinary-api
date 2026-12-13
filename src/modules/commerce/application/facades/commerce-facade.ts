@@ -21,6 +21,8 @@ import {
   PresignMediaUploadCommand,
   PublishProductCommand,
   RegisterProductMediaCommand,
+  ConfirmProductMediaCommand,
+  RequestProductMediaUploadCommand,
   RemoveProductMediaCommand,
   ReplaceProductOptionsCommand,
   RestoreProductCommand,
@@ -299,6 +301,21 @@ export class CommerceFacade implements CommerceFacadePort {
   }
   registerProductMedia(
     command: RegisterProductMediaCommand,
+  ): Promise<ProductMediaDto> {
+    return this.commands.execute(command);
+  }
+  requestProductMediaUpload(
+    command: RequestProductMediaUploadCommand,
+  ): Promise<{
+    id: string;
+    objectKey: string;
+    uploadUrl: string;
+    expiresIn: number;
+  }> {
+    return this.commands.execute(command);
+  }
+  confirmProductMedia(
+    command: ConfirmProductMediaCommand,
   ): Promise<ProductMediaDto> {
     return this.commands.execute(command);
   }

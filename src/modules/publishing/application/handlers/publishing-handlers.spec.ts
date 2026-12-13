@@ -69,6 +69,7 @@ describe('publishing handlers', () => {
         presenter,
         publisher,
         uow,
+        { assertPublishable: jest.fn() } as never,
       );
 
       const result = await handler.execute(
@@ -99,6 +100,7 @@ describe('publishing handlers', () => {
         presenter,
         publisher,
         uow,
+        { assertPublishable: jest.fn() } as never,
       );
 
       await handler.execute(new PublishArticleCommand('art_' + ARTICLE_UUID));
@@ -129,6 +131,7 @@ describe('publishing handlers', () => {
         presenter,
         publisher,
         uow,
+        { assertPublishable: jest.fn() } as never,
       );
 
       await expect(

@@ -15,6 +15,9 @@ import { ListArticlesHandler } from './application/handlers/list-articles.handle
 import { ListCategoriesHandler } from './application/handlers/list-categories.handler';
 import { ListTagsHandler } from './application/handlers/list-tags.handler';
 import { PublishArticleHandler } from './application/handlers/publish-article.handler';
+import { UnpublishArticleHandler } from './application/handlers/unpublish-article.handler';
+import { ArticleMediaCleanupJob } from './application/jobs/article-media-cleanup.job';
+import { ArticleMediaService } from './application/services/article-media.service';
 import { SubscribeNewsletterHandler } from './application/handlers/subscribe-newsletter.handler';
 import { UnsubscribeNewsletterHandler } from './application/handlers/unsubscribe-newsletter.handler';
 import { UpdateArticleHandler } from './application/handlers/update-article.handler';
@@ -23,11 +26,13 @@ import { UpdateTagHandler } from './application/handlers/update-tag.handler';
 import { PublishingFacade } from './application/facades/publishing-facade';
 import { PublishingFacadePort } from './application/facades/publishing-facade-port';
 import { ArticleRepository } from './infrastructure/repositories/article.repository';
+import { ArticleImageRepository } from './infrastructure/repositories/article-image.repository';
 import { CategoryRepository } from './infrastructure/repositories/category.repository';
 import { NewsletterRepository } from './infrastructure/repositories/newsletter.repository';
 import { NewsletterTokenService } from './infrastructure/services/newsletter-token.service';
 import { TagRepository } from './infrastructure/repositories/tag.repository';
 import { AdminArticlesController } from './presentation/admin-articles.controller';
+import { AdminArticleImagesController } from './presentation/admin-article-images.controller';
 import { ArticlesController } from './presentation/articles.controller';
 import { CategoriesController } from './presentation/categories.controller';
 import { NewsletterController } from './presentation/newsletter.controller';
@@ -37,6 +42,7 @@ const HANDLERS = [
   CreateArticleHandler,
   UpdateArticleHandler,
   PublishArticleHandler,
+  UnpublishArticleHandler,
   ListArticlesHandler,
   GetArticleHandler,
   ListAdminArticlesHandler,
@@ -68,12 +74,16 @@ const HANDLERS = [
   controllers: [
     ArticlesController,
     AdminArticlesController,
+    AdminArticleImagesController,
     CategoriesController,
     TagsController,
     NewsletterController,
   ],
   providers: [
     ArticleRepository,
+    ArticleImageRepository,
+    ArticleMediaService,
+    ArticleMediaCleanupJob,
     CategoryRepository,
     TagRepository,
     NewsletterRepository,

@@ -4,11 +4,12 @@ import { PrismaService } from '../../../../prisma/prisma.service';
 export interface UserWithRoles {
   id: string;
   email: string;
-  passwordHash: string;
+  passwordHash: string | null;
   displayName: string | null;
   phone: string | null;
   kind: 'client' | 'staff';
-  status: 'active' | 'suspended' | 'deleted';
+  status: 'active' | 'invited' | 'suspended' | 'deleted';
+  tokenVersion: number;
   lastLoginAt: Date | null;
   roles: string[];
 }
@@ -73,11 +74,12 @@ export class UserRepository {
   private toWithRoles(user: {
     id: string;
     email: string;
-    passwordHash: string;
+    passwordHash: string | null;
     displayName: string | null;
     phone: string | null;
     kind: string;
     status: string;
+    tokenVersion: number;
     lastLoginAt: Date | null;
     roles?: Array<{ role: { code: string } }>;
   }): UserWithRoles {
@@ -88,7 +90,8 @@ export class UserRepository {
       displayName: user.displayName,
       phone: user.phone,
       kind: user.kind as 'client' | 'staff',
-      status: user.status as 'active' | 'suspended' | 'deleted',
+      status: user.status as 'active' | 'invited' | 'suspended' | 'deleted',
+      tokenVersion: user.tokenVersion,
       lastLoginAt: user.lastLoginAt,
       roles: (user.roles ?? []).map((ur) => ur.role.code),
     };

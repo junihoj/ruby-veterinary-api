@@ -16,6 +16,6 @@ export class ListStaffProfilesByIdsHandler implements IQueryHandler<ListStaffPro
     return query.ids
       .map((id) => byId.get(id))
       .filter((row): row is NonNullable<typeof row> => row !== undefined)
-      .map(toStaffProfileDto);
+      .map((row) => toStaffProfileDto(row));
   }
 }

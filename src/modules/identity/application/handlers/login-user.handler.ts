@@ -27,7 +27,7 @@ export class LoginUserHandler implements ICommandHandler<LoginUserCommand> {
 
     // Uniform failure: unknown email and wrong password share one code so
     // the endpoint does not reveal which part failed.
-    if (!user || user.status !== 'active') {
+    if (!user || user.status !== 'active' || !user.passwordHash) {
       throw this.invalidCredentials();
     }
     const passwordOk = await this.hasher.verify(
@@ -60,6 +60,7 @@ export class LoginUserHandler implements ICommandHandler<LoginUserCommand> {
       displayName: string | null;
       kind: 'client' | 'staff';
       roles: string[];
+      tokenVersion: number;
     },
     context: { ip?: string; userAgent?: string; deviceLabel?: string },
   ): Promise<AuthTokensDto> {
@@ -83,6 +84,7 @@ export class LoginUserHandler implements ICommandHandler<LoginUserCommand> {
       kind: user.kind,
       roles: user.roles,
       permissions: permissionsForRoles(user.roles),
+      ver: user.tokenVersion,
     });
 
     return {

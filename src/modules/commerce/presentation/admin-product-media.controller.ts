@@ -18,15 +18,18 @@ import {
 } from '../../../shared/cross-cutting/decorators';
 import type { AuthUser } from '../../../shared/cross-cutting/decorators';
 import {
+  ConfirmProductMediaCommand,
   PresignMediaUploadCommand,
   RegisterProductMediaCommand,
   RemoveProductMediaCommand,
+  RequestProductMediaUploadCommand,
   UpdateProductMediaCommand,
 } from '../application/commands/catalog.commands';
 import { CommerceFacadePort } from '../application/facades/commerce-facade-port';
 import {
   AdminMediaPresignDto,
   AdminProductMediaDto,
+  AdminRequestProductMediaDto,
   AdminUpdateProductMediaDto,
 } from '../application/dto/commerce.requests.dto';
 import {
@@ -70,6 +73,45 @@ export class AdminProductMediaController {
   ): Promise<ProductMediaDto> {
     return this.commerce.registerProductMedia(
       new RegisterProductMediaCommand(id, body, user.id),
+    );
+  }
+
+  @Post('products/:id/media/request-upload')
+  @HttpCode(HttpStatus.CREATED)
+  @Audited('catalog.media.request-upload', 'Product')
+  @ApiOperation({
+    operationId: 'adminRequestProductMediaUpload',
+    summary: 'Create a pending row and presign the product image upload',
+  })
+  requestUpload(
+    @CurrentUser() user: AuthUser,
+    @Param('id') id: string,
+    @Body() body: AdminRequestProductMediaDto,
+  ): Promise<{
+    id: string;
+    objectKey: string;
+    uploadUrl: string;
+    expiresIn: number;
+  }> {
+    return this.commerce.requestProductMediaUpload(
+      new RequestProductMediaUploadCommand(id, body, user.id),
+    );
+  }
+
+  @Post('products/:id/media/:mediaId/confirm')
+  @HttpCode(HttpStatus.OK)
+  @Audited('catalog.media.confirm', 'Product')
+  @ApiOperation({
+    operationId: 'adminConfirmProductMedia',
+    summary: 'Validate the uploaded product image and mark it ready',
+  })
+  confirm(
+    @CurrentUser() user: AuthUser,
+    @Param('id') id: string,
+    @Param('mediaId') mediaId: string,
+  ): Promise<ProductMediaDto> {
+    return this.commerce.confirmProductMedia(
+      new ConfirmProductMediaCommand(id, mediaId, user.id),
     );
   }
 

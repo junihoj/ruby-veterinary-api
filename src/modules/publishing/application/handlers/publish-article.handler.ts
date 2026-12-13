@@ -8,6 +8,7 @@ import { ArticleDetailDto } from '../dto/publishing.responses.dto';
 import { ArticlePublished } from '../events/article-published.event';
 import { notFound } from '../errors';
 import { ArticleRepository } from '../../infrastructure/repositories/article.repository';
+import { ArticleMediaService } from '../services/article-media.service';
 
 @CommandHandler(PublishArticleCommand)
 export class PublishArticleHandler implements ICommandHandler<PublishArticleCommand> {
@@ -16,6 +17,7 @@ export class PublishArticleHandler implements ICommandHandler<PublishArticleComm
     private readonly presenter: ArticlePresenter,
     private readonly events: IntegrationEventPublisher,
     private readonly uow: UnitOfWork,
+    private readonly media: ArticleMediaService,
   ) {}
 
   async execute(command: PublishArticleCommand): Promise<ArticleDetailDto> {
@@ -28,6 +30,8 @@ export class PublishArticleHandler implements ICommandHandler<PublishArticleComm
     if (article.status === 'published') {
       return this.presenter.presentRow(article);
     }
+
+    await this.media.assertPublishable(id);
 
     const row = await this.uow.run(async (tx) => {
       const updated = await this.articles.updateArticle(

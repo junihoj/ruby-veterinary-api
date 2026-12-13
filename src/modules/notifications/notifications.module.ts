@@ -32,6 +32,11 @@ import {
   SubscriptionPausedNotificationHandler,
   SubscriptionRenewalFailedNotificationHandler,
 } from './application/handlers/commerce-notification.handlers';
+import {
+  StaffInvitedNotificationHandler,
+  StaffRoleGrantedNotificationHandler,
+  StaffRoleRevokedNotificationHandler,
+} from './application/handlers/staff-notification.handlers';
 import { NotificationContextFactory } from './application/services/notification-context.factory';
 import { NotificationEventService } from './application/services/notification-event.service';
 import { NotificationsService } from './application/services/notifications.service';
@@ -67,6 +72,9 @@ const EVENT_HANDLERS = [
   SubscriptionRenewalFailedNotificationHandler,
   SubscriptionPausedNotificationHandler,
   SubscriptionCancelledNotificationHandler,
+  StaffInvitedNotificationHandler,
+  StaffRoleGrantedNotificationHandler,
+  StaffRoleRevokedNotificationHandler,
 ];
 
 /**

@@ -51,6 +51,17 @@ export class LruCacheAdapter extends CachePort {
     this.entries.delete(key);
   }
 
+  deleteByPrefix(prefix: string): number {
+    let removed = 0;
+    for (const key of this.entries.keys()) {
+      if (key.startsWith(prefix)) {
+        this.entries.delete(key);
+        removed += 1;
+      }
+    }
+    return removed;
+  }
+
   clear(): void {
     this.entries.clear();
   }

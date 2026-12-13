@@ -77,6 +77,8 @@ describe('identity/domain', () => {
           'catalog:restore',
           'catalog:write',
           'care:write',
+          'content:delete',
+          'content:publish',
           'content:write',
           'ops:alerts',
           'ops:inbox',
@@ -84,6 +86,7 @@ describe('identity/domain', () => {
           'orders:read',
           'orders:write',
           'rx:review',
+          'staff:admin',
         ].sort(),
       );
     });
@@ -131,6 +134,8 @@ describe('identity/domain', () => {
           'catalog:restore',
           'catalog:write',
           'care:write',
+          'content:delete',
+          'content:publish',
           'content:write',
           'ops:alerts',
           'ops:inbox',
@@ -138,6 +143,7 @@ describe('identity/domain', () => {
           'orders:read',
           'orders:write',
           'rx:review',
+          'staff:admin',
         ].sort(),
       );
     });

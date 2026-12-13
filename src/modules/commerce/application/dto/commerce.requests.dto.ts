@@ -663,6 +663,43 @@ export class AdminUpdateProductMediaDto {
   altText?: string;
 
   @IsOptional()
+  @IsBoolean()
+  decorative?: boolean;
+
+  @IsOptional()
+  @IsInt()
+  @Min(0)
+  sortOrder?: number;
+
+  @IsOptional()
+  @IsBoolean()
+  isPrimary?: boolean;
+}
+
+/** POST /admin/products/{id}/media/request-upload (M13). */
+export class AdminRequestProductMediaDto {
+  @IsString()
+  @MaxLength(255)
+  fileName: string;
+
+  @IsString()
+  @MaxLength(120)
+  mimeType: string;
+
+  @IsInt()
+  @Min(1)
+  byteSize: number;
+
+  @IsOptional()
+  @IsString()
+  @MaxLength(500)
+  altText?: string;
+
+  @IsOptional()
+  @IsBoolean()
+  decorative?: boolean;
+
+  @IsOptional()
   @IsInt()
   @Min(0)
   sortOrder?: number;

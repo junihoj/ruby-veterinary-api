@@ -69,6 +69,7 @@ export class RefreshTokensHandler implements ICommandHandler<RefreshTokensComman
       kind: user.kind,
       roles: user.roles,
       permissions: permissionsForRoles(user.roles),
+      ver: user.tokenVersion,
     });
 
     return {

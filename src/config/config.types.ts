@@ -69,6 +69,10 @@ export class EnvVariables {
   @IsString()
   S3_SECRET_KEY?: string;
 
+  @IsOptional()
+  @IsString()
+  S3_BUCKET: string = 'ruby-veterinary';
+
   // Shared secret for inbound payment webhooks (X-Provider-Signature HMAC).
   // Optional like S3_*: the webhook endpoint fails closed (401) when unset.
   @IsOptional()
@@ -185,6 +189,56 @@ export class EnvVariables {
     message: 'CATALOG_MEDIA_URL_TTL_SECONDS must be a positive integer.',
   })
   CATALOG_MEDIA_URL_TTL_SECONDS: string = '300';
+
+  // M13 — shared media primitives and staff administration
+  @IsOptional()
+  @Matches(/^\d+$/, {
+    message: 'MEDIA_MAX_BYTES must be a positive integer.',
+  })
+  MEDIA_MAX_BYTES: string = '10485760';
+
+  @IsOptional()
+  @IsString()
+  MEDIA_MIME_TYPES: string = 'image/jpeg,image/png,image/webp';
+
+  @IsOptional()
+  @Matches(/^\d+$/, {
+    message: 'MEDIA_URL_TTL_SECONDS must be a positive integer.',
+  })
+  MEDIA_URL_TTL_SECONDS: string = '300';
+
+  @IsOptional()
+  @IsIn(['true', 'false'])
+  MEDIA_RENDITIONS_ENABLED: string = 'true';
+
+  @IsOptional()
+  @Matches(/^\d+(\s*,\s*\d+)*$/, {
+    message:
+      'MEDIA_WEBP_RENDITION_WIDTHS must be a comma-separated list of integers.',
+  })
+  MEDIA_WEBP_RENDITION_WIDTHS: string = '480,960';
+
+  @IsOptional()
+  @Matches(/^\d+$/, {
+    message: 'MEDIA_WEBP_QUALITY must be an integer.',
+  })
+  MEDIA_WEBP_QUALITY: string = '80';
+
+  @IsOptional()
+  @Matches(/^\d+$/, {
+    message: 'MEDIA_THUMBNAIL_WIDTH must be a positive integer.',
+  })
+  MEDIA_THUMBNAIL_WIDTH: string = '320';
+
+  @IsOptional()
+  @Matches(/^\d+$/, {
+    message: 'STAFF_INVITATION_TTL_HOURS must be a positive integer.',
+  })
+  STAFF_INVITATION_TTL_HOURS: string = '72';
+
+  @IsOptional()
+  @IsString()
+  STAFF_INVITATION_SECRET: string = 'dev-staff-invitation-secret-change-me';
 
   // -------------------------------------------------------------------------
   // M6a — hybrid messaging + RAG AI assistant (ADR-0017)
@@ -545,6 +599,7 @@ export interface S3Config {
   endpoint: string;
   accessKey: string;
   secretKey: string;
+  bucket: string;
 }
 
 export interface AiConfig {
@@ -696,6 +751,21 @@ export interface CatalogConfig {
   mediaUrlTtlSeconds: number;
 }
 
+export interface MediaConfig {
+  maxBytes: number;
+  mimeTypes: string[];
+  urlTtlSeconds: number;
+  renditionsEnabled: boolean;
+  webpWidths: number[];
+  webpQuality: number;
+  thumbnailWidth: number;
+}
+
+export interface StaffConfig {
+  invitationTtlHours: number;
+  invitationSecret: string;
+}
+
 export interface AppConfig {
   databaseUrl: string;
   nodeEnv: 'development' | 'test' | 'production';
@@ -728,6 +798,8 @@ export interface AppConfig {
   subscriptions: SubscriptionsConfig;
   commerce: CommerceConfig;
   catalog: CatalogConfig;
+  media: MediaConfig;
+  staff: StaffConfig;
 }
 
 const DEV_NEWSLETTER_TOKEN_SECRET = 'dev-newsletter-token-secret-change-me';
@@ -922,6 +994,7 @@ export function buildAppConfig(env: EnvVariables): AppConfig {
           endpoint: env.S3_ENDPOINT,
           accessKey: env.S3_ACCESS_KEY,
           secretKey: env.S3_SECRET_KEY,
+          bucket: env.S3_BUCKET,
         }
       : undefined;
 
@@ -1104,6 +1177,23 @@ export function buildAppConfig(env: EnvVariables): AppConfig {
         .map((value) => value.trim())
         .filter((value) => value.length > 0),
       mediaUrlTtlSeconds: Number(env.CATALOG_MEDIA_URL_TTL_SECONDS),
+    },
+    media: {
+      maxBytes: Number(env.MEDIA_MAX_BYTES),
+      mimeTypes: env.MEDIA_MIME_TYPES.split(',')
+        .map((value) => value.trim())
+        .filter((value) => value.length > 0),
+      urlTtlSeconds: Number(env.MEDIA_URL_TTL_SECONDS),
+      renditionsEnabled: env.MEDIA_RENDITIONS_ENABLED === 'true',
+      webpWidths: env.MEDIA_WEBP_RENDITION_WIDTHS.split(',').map((value) =>
+        Number(value.trim()),
+      ),
+      webpQuality: Number(env.MEDIA_WEBP_QUALITY),
+      thumbnailWidth: Number(env.MEDIA_THUMBNAIL_WIDTH),
+    },
+    staff: {
+      invitationTtlHours: Number(env.STAFF_INVITATION_TTL_HOURS),
+      invitationSecret: env.STAFF_INVITATION_SECRET,
     },
   });
 }

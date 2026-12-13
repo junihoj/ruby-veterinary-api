@@ -53,7 +53,9 @@ export interface MediaRow {
   id: string;
   widthPx: number | null;
   heightPx: number | null;
-  altText: string;
+  altText: string | null;
+  decorative?: boolean;
+  status?: string;
   sortOrder: number;
   isPrimary: boolean;
 }
@@ -148,6 +150,8 @@ export function toProductMediaDto(row: MediaRow): ProductMediaDto {
     widthPx: row.widthPx,
     heightPx: row.heightPx,
     altText: row.altText,
+    ...(row.decorative !== undefined ? { decorative: row.decorative } : {}),
+    ...(row.status !== undefined ? { status: row.status } : {}),
     sortOrder: row.sortOrder,
     primary: row.isPrimary,
   };

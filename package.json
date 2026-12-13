@@ -29,6 +29,7 @@
     "openapi:baseline": "ts-node scripts/openapi-baseline.ts",
     "openapi:lint": "spectral lint dist/openapi.json --ruleset .spectral.yaml --fail-severity error",
     "email:preview": "ts-node scripts/email-preview.ts",
+    "staff:bootstrap": "ts-node scripts/staff-bootstrap.ts",
     "ai:ingest": "ts-node scripts/ingest-rag-documents.ts"
   },
   "pnpm": {
@@ -72,6 +73,7 @@
     "pg-boss": "^12.40.0",
     "reflect-metadata": "^0.2.2",
     "rxjs": "^7.8.1",
+    "sharp": "^0.35.6",
     "socket.io": "^4.8.4",
     "yaml": "^2.9.1"
   },

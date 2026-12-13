@@ -23,7 +23,11 @@ export interface SellabilityRow {
     }>;
   }>;
   options?: Array<{ id: string; name: string }>;
-  media?: Array<{ altText: string }>;
+  media?: Array<{
+    altText: string | null;
+    decorative?: boolean;
+    status?: string;
+  }>;
   groupedParent?: Array<{
     defaultQuantity: number;
     memberProduct: { published: boolean };
@@ -84,11 +88,18 @@ export class SellabilityService {
         field: 'media',
         message: 'Add at least one product image.',
       });
-    } else if (row.media.some((media) => !media.altText?.trim())) {
+    } else if (
+      row.media.some(
+        (media) =>
+          (media.status !== undefined && media.status !== 'ready') ||
+          (!media.decorative && !media.altText?.trim()),
+      )
+    ) {
       blockers.push({
         code: 'MEDIA_ALT_TEXT_REQUIRED',
         field: 'media',
-        message: 'Every product image needs alt text.',
+        message:
+          'Every product image must be ready and have alt text or be decorative.',
       });
     }
 

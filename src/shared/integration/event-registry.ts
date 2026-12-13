@@ -21,6 +21,14 @@ import { ArticlePublished } from '../../modules/publishing/application/events/ar
 import { ArticleUnpublished } from '../../modules/publishing/application/events/article-unpublished.event';
 import { NewsletterSubscribed } from '../../modules/publishing/application/events/newsletter-subscribed.event';
 import { NewsletterSubscriptionRequested } from '../../modules/publishing/application/events/newsletter-subscription-requested.event';
+import {
+  StaffDeactivated,
+  StaffInvitationAccepted,
+  StaffInvited,
+  StaffReactivated,
+  StaffRoleGranted,
+  StaffRoleRevoked,
+} from '../../modules/identity/application/events/staff.events';
 import { AlertRaised } from '../../modules/notifications/application/events/alert-raised.event';
 import { NotificationDelivered } from '../../modules/notifications/application/events/notification-delivered.event';
 import {
@@ -69,6 +77,12 @@ export const INTEGRATION_EVENT_TYPES: Readonly<
   PaymentFailed: PaymentFailed,
   PaymentWebhookRejected: PaymentWebhookRejected,
   SubscriptionRenewalFailed: SubscriptionRenewalFailed,
+  StaffInvited: StaffInvited,
+  StaffInvitationAccepted: StaffInvitationAccepted,
+  StaffRoleGranted: StaffRoleGranted,
+  StaffRoleRevoked: StaffRoleRevoked,
+  StaffDeactivated: StaffDeactivated,
+  StaffReactivated: StaffReactivated,
   OutboxEventDead: OutboxEventDead,
 };
 

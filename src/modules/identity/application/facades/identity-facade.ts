@@ -7,6 +7,21 @@ import { LogoutUserCommand } from '../commands/logout-user.command';
 import { RefreshTokensCommand } from '../commands/refresh-tokens.command';
 import { RegisterUserCommand } from '../commands/register-user.command';
 import { GetCurrentUserQuery } from '../queries/get-current-user.query';
+import {
+  AcceptStaffInvitationCommand,
+  CreateStaffAccountCommand,
+  DeactivateStaffAccountCommand,
+  GetStaffAccountQuery,
+  ListStaffAccountsQuery,
+  ReactivateStaffAccountCommand,
+  ResendStaffInvitationCommand,
+  UpdateStaffAccountCommand,
+  UpdateStaffRolesCommand,
+} from '../commands/staff-account.commands';
+import type {
+  StaffAccountDto,
+  StaffInvitationIssuedDto,
+} from '../dto/staff-account.dto';
 import { UserRepository } from '../../infrastructure/repositories/user.repository';
 import { toAuthUserDto } from '../dto/user.mapper';
 
@@ -40,6 +55,58 @@ export class IdentityFacade implements IdentityFacadePort {
 
   getCurrentUser(query: GetCurrentUserQuery): Promise<AuthUserDto> {
     return this.queries.execute(query);
+  }
+
+  listStaffAccounts(query: ListStaffAccountsQuery): Promise<{
+    data: StaffAccountDto[];
+    nextCursor: string | null;
+    hasMore: boolean;
+  }> {
+    return this.queries.execute(query);
+  }
+
+  getStaffAccount(query: GetStaffAccountQuery): Promise<StaffAccountDto> {
+    return this.queries.execute(query);
+  }
+
+  createStaffAccount(
+    command: CreateStaffAccountCommand,
+  ): Promise<StaffInvitationIssuedDto> {
+    return this.commands.execute(command);
+  }
+
+  updateStaffAccount(
+    command: UpdateStaffAccountCommand,
+  ): Promise<StaffAccountDto> {
+    return this.commands.execute(command);
+  }
+
+  updateStaffRoles(command: UpdateStaffRolesCommand): Promise<StaffAccountDto> {
+    return this.commands.execute(command);
+  }
+
+  deactivateStaffAccount(
+    command: DeactivateStaffAccountCommand,
+  ): Promise<StaffAccountDto> {
+    return this.commands.execute(command);
+  }
+
+  reactivateStaffAccount(
+    command: ReactivateStaffAccountCommand,
+  ): Promise<StaffAccountDto> {
+    return this.commands.execute(command);
+  }
+
+  resendStaffInvitation(
+    command: ResendStaffInvitationCommand,
+  ): Promise<StaffInvitationIssuedDto> {
+    return this.commands.execute(command);
+  }
+
+  acceptStaffInvitation(
+    command: AcceptStaffInvitationCommand,
+  ): Promise<AuthTokensDto> {
+    return this.commands.execute(command);
   }
 
   async getUserById(userId: string): Promise<AuthUserDto | null> {

@@ -22,6 +22,7 @@ import {
   AdminUpdateSlotOptionDto,
   AdminUpdateVariantDto,
   AdminMediaPresignDto,
+  AdminRequestProductMediaDto,
 } from '../dto/commerce.requests.dto';
 
 export class CreateProductCategoryCommand {
@@ -95,6 +96,22 @@ export class RegisterProductMediaCommand {
   constructor(
     public readonly productId: string,
     public readonly input: AdminProductMediaDto,
+    public readonly actorUserId: string,
+  ) {}
+}
+
+export class RequestProductMediaUploadCommand {
+  constructor(
+    public readonly productId: string,
+    public readonly input: AdminRequestProductMediaDto,
+    public readonly actorUserId: string,
+  ) {}
+}
+
+export class ConfirmProductMediaCommand {
+  constructor(
+    public readonly productId: string,
+    public readonly mediaId: string,
     public readonly actorUserId: string,
   ) {}
 }

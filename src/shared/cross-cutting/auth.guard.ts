@@ -9,6 +9,7 @@ import {
 import { Reflector } from '@nestjs/core';
 import { JwtService } from '@nestjs/jwt';
 import { APP_CONFIG, type AppConfig } from '../../config/config.types';
+import { TokenVersionStore } from '../auth/token-version.store';
 import { IS_OPTIONAL_AUTH_KEY, IS_PUBLIC_KEY, AuthUser } from './decorators';
 
 /**
@@ -24,6 +25,7 @@ export class AuthGuard implements CanActivate {
   constructor(
     private readonly jwt: JwtService,
     private readonly reflector: Reflector,
+    private readonly tokenVersions: TokenVersionStore,
     @Inject(APP_CONFIG) private readonly config: AppConfig,
   ) {}
 
@@ -76,6 +78,30 @@ export class AuthGuard implements CanActivate {
 
     const sub = typeof payload.sub === 'string' ? payload.sub : '';
     const email = typeof payload.email === 'string' ? payload.email : '';
+    const version = typeof payload.ver === 'number' ? payload.ver : null;
+    if (!sub || version === null) {
+      if (isOptional) return true;
+      throw new HttpException(
+        { code: 'INVALID_CREDENTIALS', message: 'Invalid access token.' },
+        HttpStatus.UNAUTHORIZED,
+      );
+    }
+    let current = false;
+    try {
+      current = await this.tokenVersions.isCurrent(sub, version);
+    } catch {
+      current = false;
+    }
+    if (!current) {
+      if (isOptional) return true;
+      throw new HttpException(
+        {
+          code: 'INVALID_CREDENTIALS',
+          message: 'Invalid access token.',
+        },
+        HttpStatus.UNAUTHORIZED,
+      );
+    }
     const user: AuthUser = {
       id: sub,
       email,

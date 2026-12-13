@@ -5,6 +5,7 @@ import {
   GetObjectCommand,
   HeadBucketCommand,
   HeadObjectCommand,
+  DeleteObjectCommand,
 } from '@aws-sdk/client-s3';
 import { getSignedUrl } from '@aws-sdk/s3-request-presigner';
 import {
@@ -17,6 +18,7 @@ import {
   PresignedDownloadUrl,
   PresignedUploadUrl,
   StorageHealth,
+  StoredObjectHead,
 } from './object-storage.port';
 
 /**
@@ -54,12 +56,21 @@ export class SeaweedFsS3Adapter implements ObjectStoragePort {
     return this.client;
   }
 
+  private get bucket(): string {
+    if (!this.s3) {
+      throw new Error(
+        'Object storage is not configured: set S3_ENDPOINT, S3_ACCESS_KEY, S3_SECRET_KEY.',
+      );
+    }
+    return this.s3.bucket;
+  }
+
   async presignUpload(
     key: string,
     contentType: string,
   ): Promise<PresignedUploadUrl> {
     const command = new PutObjectCommand({
-      Bucket: 'ruby-veterinary',
+      Bucket: this.bucket,
       Key: key,
       ContentType: contentType,
     });
@@ -71,13 +82,68 @@ export class SeaweedFsS3Adapter implements ObjectStoragePort {
 
   async presignDownload(key: string): Promise<PresignedDownloadUrl> {
     const command = new GetObjectCommand({
-      Bucket: 'ruby-veterinary',
+      Bucket: this.bucket,
       Key: key,
     });
     const url = await getSignedUrl(this.requireClient(), command, {
       expiresIn: 300,
     });
     return { url, expiresIn: 300 };
+  }
+
+  async headObject(key: string): Promise<StoredObjectHead> {
+    const result = await this.requireClient()
+      .send(new HeadObjectCommand({ Bucket: this.bucket, Key: key }))
+      .catch((error: unknown) => {
+        const status = httpStatusOf(error);
+        if (status === 404 || status === 403) {
+          throw new Error(`Object not found: ${key}`);
+        }
+        throw error;
+      });
+    return {
+      sizeBytes: result.ContentLength ?? 0,
+      contentType: result.ContentType ?? 'application/octet-stream',
+    };
+  }
+
+  async getObject(key: string): Promise<Buffer> {
+    const result = await this.requireClient()
+      .send(new GetObjectCommand({ Bucket: this.bucket, Key: key }))
+      .catch((error: unknown) => {
+        const status = httpStatusOf(error);
+        if (status === 404 || status === 403) {
+          throw new Error(`Object not found: ${key}`);
+        }
+        throw error;
+      });
+    const bytes = await result.Body?.transformToByteArray();
+    return Buffer.from(bytes ?? new Uint8Array());
+  }
+
+  async putObject(
+    key: string,
+    body: Buffer,
+    contentType: string,
+  ): Promise<void> {
+    await this.requireClient().send(
+      new PutObjectCommand({
+        Bucket: this.bucket,
+        Key: key,
+        Body: body,
+        ContentType: contentType,
+      }),
+    );
+  }
+
+  async deleteObject(key: string): Promise<void> {
+    await this.requireClient()
+      .send(new DeleteObjectCommand({ Bucket: this.bucket, Key: key }))
+      .catch((error: unknown) => {
+        const status = httpStatusOf(error);
+        if (status === 404 || status === 403) return;
+        throw error;
+      });
   }
 
   async health(): Promise<StorageHealth> {
@@ -90,7 +156,7 @@ export class SeaweedFsS3Adapter implements ObjectStoragePort {
     }
     try {
       await this.requireClient().send(
-        new HeadBucketCommand({ Bucket: 'ruby-veterinary' }),
+        new HeadBucketCommand({ Bucket: this.bucket }),
       );
       return { status: 'up', configured: true };
     } catch (error) {
@@ -105,7 +171,7 @@ export class SeaweedFsS3Adapter implements ObjectStoragePort {
   async exists(key: string): Promise<boolean> {
     try {
       await this.requireClient().send(
-        new HeadObjectCommand({ Bucket: 'ruby-veterinary', Key: key }),
+        new HeadObjectCommand({ Bucket: this.bucket, Key: key }),
       );
       return true;
     } catch (error) {

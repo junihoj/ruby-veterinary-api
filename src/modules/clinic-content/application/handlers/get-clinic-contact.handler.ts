@@ -4,6 +4,26 @@ import { GetClinicContactQuery } from '../queries/get-clinic-contact.query';
 import { ClinicRepository } from '../../infrastructure/repositories/clinic.repository';
 import { ClinicContactDto } from '../dto/clinic-content.dto';
 
+interface SocialLinks {
+  facebook?: string;
+  instagram?: string;
+  x?: string;
+  linkedin?: string;
+}
+
+function parseSocialLinks(value: unknown): SocialLinks | null {
+  if (!value || typeof value !== 'object' || Array.isArray(value)) return null;
+  const source = value as Record<string, unknown>;
+  const links: SocialLinks = {};
+  for (const key of ['facebook', 'instagram', 'x', 'linkedin'] as const) {
+    const entry = source[key];
+    if (typeof entry === 'string' && entry.trim().length > 0) {
+      links[key] = entry.trim();
+    }
+  }
+  return Object.keys(links).length > 0 ? links : null;
+}
+
 @QueryHandler(GetClinicContactQuery)
 export class GetClinicContactHandler implements IQueryHandler<GetClinicContactQuery> {
   constructor(private readonly clinics: ClinicRepository) {}
@@ -30,7 +50,10 @@ export class GetClinicContactHandler implements IQueryHandler<GetClinicContactQu
       },
       mainPhone: clinic.mainPhone,
       emergencyPhone: clinic.emergencyPhone,
+      email: clinic.email ?? null,
       whatsappDisplay: clinic.whatsappDisplay,
+      mapUrl: clinic.mapUrl ?? null,
+      socialLinks: parseSocialLinks(clinic.socialLinksJson),
     };
   }
 }

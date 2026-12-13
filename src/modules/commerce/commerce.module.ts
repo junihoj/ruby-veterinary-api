@@ -39,10 +39,12 @@ import {
   UpdateVariantHandler,
 } from './application/handlers/catalog-variant.handlers';
 import {
+  ConfirmProductMediaHandler,
   GetMediaUrlHandler,
   PresignMediaUploadHandler,
   RegisterProductMediaHandler,
   RemoveProductMediaHandler,
+  RequestProductMediaUploadHandler,
   UpdateProductMediaHandler,
 } from './application/handlers/catalog-media.handlers';
 import {
@@ -91,6 +93,7 @@ import { UpdateSubscriptionHandler } from './application/handlers/update-subscri
 import { OrderPaymentExpiryJob } from './application/jobs/order-payment-expiry.job';
 import { PaymentReconciliationJob } from './application/jobs/payment-reconciliation.job';
 import { RxDecisionExpiryJob } from './application/jobs/rx-decision-expiry.job';
+import { ProductMediaCleanupJob } from './application/jobs/product-media-cleanup.job';
 import { SubscriptionRenewalJob } from './application/jobs/subscription-renewal.job';
 import { CommerceFacade } from './application/facades/commerce-facade';
 import { CommerceFacadePort } from './application/facades/commerce-facade-port';
@@ -194,6 +197,7 @@ import { SubscriptionsController } from './presentation/subscriptions.controller
     PaymentSessionService,
     SubscriptionRenewalJob,
     RxDecisionExpiryJob,
+    ProductMediaCleanupJob,
     OrderPaymentExpiryJob,
     PaymentReconciliationJob,
     IdempotencyStore,
@@ -251,6 +255,8 @@ import { SubscriptionsController } from './presentation/subscriptions.controller
     ReplaceProductOptionsHandler,
     PresignMediaUploadHandler,
     RegisterProductMediaHandler,
+    RequestProductMediaUploadHandler,
+    ConfirmProductMediaHandler,
     UpdateProductMediaHandler,
     RemoveProductMediaHandler,
     GetMediaUrlHandler,

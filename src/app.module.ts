@@ -12,6 +12,7 @@ import { ObservabilityModule } from './shared/observability/observability.module
 import { StorageModule } from './shared/storage/storage.module';
 import { HealthModule } from './modules/health/health.module';
 import { IdentityModule } from './modules/identity/identity.module';
+import { IdentityAccessModule } from './modules/identity/identity-access.module';
 import { ClinicContentModule } from './modules/clinic-content/clinic-content.module';
 import { PublishingModule } from './modules/publishing/publishing.module';
 import { CareCoordinationModule } from './modules/care-coordination/care-coordination.module';
@@ -32,6 +33,7 @@ import { OperationsModule } from './modules/operations/operations.module';
   imports: [
     ConfigModule,
     PrismaModule,
+    IdentityAccessModule,
     AuthModule,
     CacheModule,
     ObservabilityModule,

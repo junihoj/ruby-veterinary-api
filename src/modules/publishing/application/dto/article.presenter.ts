@@ -7,6 +7,7 @@ import type {
   ArticleCardRow,
   ArticleDetailRow,
 } from '../../infrastructure/repositories/article.repository';
+import { ArticleMediaService } from '../services/article-media.service';
 import {
   toArticleAuthor,
   toArticleDetail,
@@ -29,6 +30,7 @@ export class ArticlePresenter {
   constructor(
     private readonly clinicContent: ClinicContentFacadePort,
     private readonly storage: ObjectStoragePort,
+    private readonly media: ArticleMediaService,
   ) {}
 
   private async coverUrl(key: string | null): Promise<string | null> {
@@ -65,15 +67,27 @@ export class ArticlePresenter {
   async presentSummaries(rows: ArticleCardRow[]): Promise<ArticleSummaryDto[]> {
     const [authors, covers] = await Promise.all([
       this.authorsFor(rows),
-      Promise.all(rows.map((row) => this.coverUrl(row.coverObjectKey))),
+      Promise.all(rows.map((row) => this.coverUrl(this.coverKey(row)))),
     ]);
     return rows.map((row, index) =>
       toArticleSummary(
-        row,
+        this.withCoverKey(row),
         row.authorProfileId ? (authors.get(row.authorProfileId) ?? null) : null,
         covers[index],
       ),
     );
+  }
+
+  /** Cover row wins over the legacy `articles.cover_object_key` column. */
+  private coverKey(row: ArticleCardRow): string | null {
+    const cover = (row.images ?? []).find(
+      (image) => image.role === 'cover' && image.status === 'ready',
+    );
+    return cover?.objectKey ?? row.coverObjectKey;
+  }
+
+  private withCoverKey<T extends ArticleCardRow>(row: T): T {
+    return { ...row, coverObjectKey: this.coverKey(row) };
   }
 
   async presentDetail(
@@ -81,14 +95,15 @@ export class ArticlePresenter {
     relatedRows: ArticleCardRow[],
   ): Promise<ArticleDetailDto> {
     const allRows: ArticleCardRow[] = [row, ...relatedRows];
-    const [authors, covers] = await Promise.all([
+    const [authors, covers, images] = await Promise.all([
       this.authorsFor(allRows),
-      Promise.all(allRows.map((item) => this.coverUrl(item.coverObjectKey))),
+      Promise.all(allRows.map((item) => this.coverUrl(this.coverKey(item)))),
+      Promise.all((row.images ?? []).map((image) => this.media.toDto(image))),
     ]);
 
     const related = relatedRows.map((item, index) =>
       toArticleSummary(
-        item,
+        this.withCoverKey(item),
         item.authorProfileId
           ? (authors.get(item.authorProfileId) ?? null)
           : null,
@@ -97,10 +112,11 @@ export class ArticlePresenter {
     );
 
     return toArticleDetail(
-      row,
+      this.withCoverKey(row),
       row.authorProfileId ? (authors.get(row.authorProfileId) ?? null) : null,
       covers[0],
       related,
+      images,
     );
   }
 

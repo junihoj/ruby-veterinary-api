@@ -19,6 +19,8 @@ import {
   PresignMediaUploadCommand,
   PublishProductCommand,
   RegisterProductMediaCommand,
+  ConfirmProductMediaCommand,
+  RequestProductMediaUploadCommand,
   RemoveProductMediaCommand,
   ReplaceProductOptionsCommand,
   RestoreProductCommand,
@@ -247,6 +249,17 @@ export abstract class CommerceFacadePort {
   ): Promise<{ objectKey: string; uploadUrl: string; expiresIn: number }>;
   abstract registerProductMedia(
     command: RegisterProductMediaCommand,
+  ): Promise<ProductMediaDto>;
+  abstract requestProductMediaUpload(
+    command: RequestProductMediaUploadCommand,
+  ): Promise<{
+    id: string;
+    objectKey: string;
+    uploadUrl: string;
+    expiresIn: number;
+  }>;
+  abstract confirmProductMedia(
+    command: ConfirmProductMediaCommand,
   ): Promise<ProductMediaDto>;
   abstract updateProductMedia(
     command: UpdateProductMediaCommand,

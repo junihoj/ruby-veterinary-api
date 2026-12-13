@@ -32,6 +32,7 @@ import type { AuthUser } from '../../../shared/cross-cutting/decorators';
 import { CreateArticleCommand } from '../application/commands/create-article.command';
 import { UpdateArticleCommand } from '../application/commands/update-article.command';
 import { PublishArticleCommand } from '../application/commands/publish-article.command';
+import { UnpublishArticleCommand } from '../application/commands/unpublish-article.command';
 import {
   CreateArticleDto,
   UpdateArticleDto,
@@ -167,7 +168,7 @@ export class ArticlesController {
   @HttpCode(HttpStatus.OK)
   @Header('Cache-Control', 'no-store')
   @ApiBearerAuth()
-  @Requires({ permissions: ['content:write'] })
+  @Requires({ permissions: ['content:publish'] })
   @ApiOperation({
     operationId: 'publishArticle',
     summary: 'Publish article; raises ArticlePublished',
@@ -176,9 +177,32 @@ export class ArticlesController {
   @ApiUnauthorizedResponse({
     description: 'INVALID_CREDENTIALS or TOKEN_EXPIRED.',
   })
-  @ApiForbiddenResponse({ description: 'STAFF_ONLY — missing content:write.' })
+  @ApiForbiddenResponse({
+    description: 'STAFF_ONLY — missing content:publish.',
+  })
   @ApiNotFoundResponse({ description: 'RESOURCE_NOT_FOUND — unknown article.' })
   publish(@Param('id') id: string): Promise<ArticleDetailDto> {
     return this.publishing.publishArticle(new PublishArticleCommand(id));
+  }
+
+  @Post(':id/unpublish')
+  @HttpCode(HttpStatus.OK)
+  @Header('Cache-Control', 'no-store')
+  @ApiBearerAuth()
+  @Requires({ permissions: ['content:publish'] })
+  @ApiOperation({
+    operationId: 'unpublishArticle',
+    summary: 'Move a published article back to draft',
+  })
+  @ApiOkResponse({ description: 'Unpublished (idempotent).' })
+  @ApiUnauthorizedResponse({
+    description: 'INVALID_CREDENTIALS or TOKEN_EXPIRED.',
+  })
+  @ApiForbiddenResponse({
+    description: 'STAFF_ONLY — missing content:publish.',
+  })
+  @ApiNotFoundResponse({ description: 'RESOURCE_NOT_FOUND — unknown article.' })
+  unpublish(@Param('id') id: string): Promise<ArticleDetailDto> {
+    return this.publishing.unpublishArticle(new UnpublishArticleCommand(id));
   }
 }

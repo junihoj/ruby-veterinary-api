@@ -27,8 +27,10 @@ export class ListDocumentsHandler implements IQueryHandler<ListDocumentsQuery> {
         title: row.title,
         slug: row.slug,
         description: row.description,
+        category: row.category ?? null,
         mimeType: row.mimeType,
         byteSize: row.byteSize,
+        updatedAt: (row.updatedAt ?? new Date(0)).toISOString(),
       })),
       nextCursor: hasMore
         ? PrefixedId.format('document', page[page.length - 1].id)

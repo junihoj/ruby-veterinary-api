@@ -87,8 +87,18 @@ function httpContext(req: unknown): ExecutionContext {
   } as unknown as ExecutionContext;
 }
 
+const tokenVersions = {
+  isCurrent: () => Promise.resolve(true),
+  invalidate: () => undefined,
+};
+
 function makeGuard(): AuthGuard {
-  return new AuthGuard(new JwtService(), new Reflector(), config);
+  return new AuthGuard(
+    new JwtService(),
+    new Reflector(),
+    tokenVersions,
+    config,
+  );
 }
 
 function errCode(err: unknown): { status: number; code: string } {
@@ -128,6 +138,7 @@ describe('AuthGuard', () => {
           kind: 'staff',
           roles: ['veterinarian'],
           permissions: ['rx:review'],
+          ver: 0,
         })}`,
       },
     };

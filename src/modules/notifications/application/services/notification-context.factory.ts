@@ -605,6 +605,63 @@ export class NotificationContextFactory {
     };
   }
 
+  // ---- M13 staff account notifications ----
+
+  staffInvitation(payload: {
+    email: string;
+    displayName: string | null;
+    invitationUrl: string;
+    expiresAt: string;
+  }): TemplateContext {
+    return {
+      subjectLine: 'You are invited to the Ruby Veterinary staff portal',
+      preheader: 'Set your password to activate your staff account.',
+      recipientName:
+        payload.displayName?.trim() || payload.email.split('@')[0] || 'there',
+      headline: 'Your staff account is ready',
+      intro:
+        'A practice manager has created a staff account for you. Set a password to activate it and sign in to the back office.',
+      details: [
+        { label: 'Email', value: payload.email },
+        {
+          label: 'Expires',
+          value: new Intl.DateTimeFormat('en-GB', {
+            dateStyle: 'medium',
+            timeStyle: 'short',
+            timeZone: this.config.clinic.timezone,
+          }).format(new Date(payload.expiresAt)),
+        },
+      ],
+      closing:
+        'If you were not expecting this invitation, please contact the clinic.',
+      actionUrl: payload.invitationUrl,
+      actionLabel: 'Set your password',
+    };
+  }
+
+  staffRoleChanged(
+    recipientName: string,
+    role: string,
+    granted: boolean,
+  ): TemplateContext {
+    const label = role.replace(/_/g, ' ');
+    return {
+      subjectLine: granted
+        ? `Your staff role was updated: ${label}`
+        : `A staff role was removed: ${label}`,
+      preheader: 'Your access to the back office has changed.',
+      recipientName,
+      headline: granted ? 'Role granted' : 'Role removed',
+      intro: granted
+        ? `A practice manager granted you the ${label} role. Sign in again to use the new permissions.`
+        : `A practice manager removed the ${label} role from your account. Your remaining access is unchanged.`,
+      details: [{ label: 'Role', value: label }],
+      closing: 'Contact a practice manager if you have questions.',
+      actionUrl: `${this.config.email.appPublicUrl}/admin`,
+      actionLabel: 'Open the back office',
+    };
+  }
+
   private fulfilmentCopy(to: string): {
     subjectLine: string;
     preheader: string;

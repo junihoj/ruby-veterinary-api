@@ -32,6 +32,7 @@ export const ROLE_PERMISSIONS: Record<string, readonly string[]> = {
     'orders:write',
   ],
   // Catalog maintenance (commerce.yaml admin products; shop-manager parity).
+  // M13: content publish/delete and staff administration are separate grants.
   practice_manager: [
     'ops:read',
     'ops:alerts',
@@ -40,9 +41,12 @@ export const ROLE_PERMISSIONS: Record<string, readonly string[]> = {
     'catalog:write',
     'catalog:publish',
     'catalog:restore',
+    'content:write',
+    'content:publish',
+    'content:delete',
+    'staff:admin',
     'care:write',
     'ai:admin',
-    'content:write',
     'audit:read',
     'orders:read',
     'orders:write',
