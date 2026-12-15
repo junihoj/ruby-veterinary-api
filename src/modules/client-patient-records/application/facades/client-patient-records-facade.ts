@@ -23,10 +23,13 @@ import { ListMedicalHistoryQuery } from '../queries/list-medical-history.query';
 import { ListMyPetsQuery } from '../queries/list-my-pets.query';
 import { ListPrimaryVeterinariansQuery } from '../queries/list-primary-veterinarians.query';
 import {
+  ClientExportData,
   ClientRecordsFacadePort,
   FileIntakeResult,
   PagedResult,
 } from './client-records-facade-port';
+import { ClientAccountDataRepository } from '../../infrastructure/repositories/account-data.repository';
+import { ObjectStoragePort } from '../../../../shared/storage/object-storage.port';
 
 /**
  * Concrete facade for the ClientPatientRecords context (§3). Body is bus
@@ -37,6 +40,8 @@ export class ClientPatientRecordsFacade extends ClientRecordsFacadePort {
   constructor(
     private readonly commands: CommandBus,
     private readonly queries: QueryBus,
+    private readonly accountData: ClientAccountDataRepository,
+    private readonly storage: ObjectStoragePort,
   ) {
     super();
   }
@@ -90,5 +95,25 @@ export class ClientPatientRecordsFacade extends ClientRecordsFacadePort {
     command: SetPrimaryVeterinarianCommand,
   ): Promise<PrimaryVeterinarianLinkDto> {
     return this.commands.execute(command);
+  }
+
+  async exportClientData(userId: string): Promise<ClientExportData> {
+    return (
+      (await this.accountData.exportByUserId(userId)) ?? {
+        client: null,
+        pets: [],
+      }
+    );
+  }
+
+  async applyAccountDeletion(userId: string): Promise<void> {
+    const result = await this.accountData.anonymizeForUser(userId);
+    for (const key of result.objectKeys) {
+      try {
+        await this.storage.deleteObject(key);
+      } catch {
+        // Best effort: metadata is still pseudonymised below/retained.
+      }
+    }
   }
 }

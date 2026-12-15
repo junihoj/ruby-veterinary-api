@@ -10,6 +10,7 @@ function productionEnv(): EnvVariables {
   env.SMTP_PASS = 'secret';
   env.EMAIL_FROM_ADDRESS = 'no-reply@example.com';
   env.NEWSLETTER_TOKEN_SECRET = 'a-production-secret';
+  env.AUTH_TOKEN_SECRET = 'a-production-auth-token-secret';
   // M11: production refuses the mock gateway and requires Paystack + NGN.
   env.PAYMENT_PROVIDER = 'paystack';
   env.PAYSTACK_SECRET_KEY = 'sk_test_production';
@@ -43,6 +44,28 @@ describe('M9 email/newsletter config', () => {
     expect(() => buildAppConfig(env)).toThrow(
       /NEWSLETTER_TOKEN_SECRET must be changed/,
     );
+  });
+
+  it('requires the development auth token secret to change in production', () => {
+    const env = productionEnv();
+    env.AUTH_TOKEN_SECRET = 'dev-auth-token-secret-change-me';
+    expect(() => buildAppConfig(env)).toThrow(
+      /AUTH_TOKEN_SECRET must be changed/,
+    );
+  });
+
+  it('validates M14 verification gates and export TTL bounds', () => {
+    const invalidGate = new EnvVariables();
+    invalidGate.REQUIRE_VERIFIED_EMAIL_FOR = 'rx,bogus';
+    expect(() => buildAppConfig(invalidGate)).toThrow(/unknown value: bogus/);
+    const disabled = new EnvVariables();
+    disabled.REQUIRE_VERIFIED_EMAIL_FOR = '';
+    expect(buildAppConfig(disabled).identity.requireVerifiedEmailFor).toEqual(
+      [],
+    );
+    const tooLong = new EnvVariables();
+    tooLong.DATA_EXPORT_URL_TTL_HOURS = '169';
+    expect(() => buildAppConfig(tooLong)).toThrow(/DATA_EXPORT_URL_TTL_HOURS/);
   });
 
   it('treats DKIM settings as all-or-nothing', () => {

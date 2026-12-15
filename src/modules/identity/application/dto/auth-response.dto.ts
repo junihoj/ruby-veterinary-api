@@ -8,6 +8,8 @@ export interface AuthUserDto {
   displayName: string | null;
   kind: 'client' | 'staff';
   roles: string[];
+  /** M14: true when identity.users.email_verified_at is set. */
+  emailVerified: boolean;
 }
 
 export interface AuthTokensDto {

@@ -25,6 +25,8 @@ import {
   PharmacySlaBreach,
 } from './pharmacy-facade-port';
 import { PharmacyDashboardRepository } from '../../infrastructure/repositories/pharmacy-dashboard.repository';
+import { PharmacyAccountDataRepository } from '../../infrastructure/repositories/account-data.repository';
+import { PharmacyExportData } from './pharmacy-facade-port';
 
 /**
  * Concrete facade for the PharmacyAuthorisation context (§3). Body is bus
@@ -36,6 +38,7 @@ export class PharmacyAuthorisationFacade extends PharmacyFacadePort {
     private readonly commands: CommandBus,
     private readonly queries: QueryBus,
     private readonly dashboard: PharmacyDashboardRepository,
+    private readonly accountData: PharmacyAccountDataRepository,
   ) {
     super();
   }
@@ -87,5 +90,14 @@ export class PharmacyAuthorisationFacade extends PharmacyFacadePort {
     command: ExpirePrescriptionDecisionsCommand,
   ): Promise<Array<{ orderId: string; userId: string }>> {
     return this.commands.execute(command);
+  }
+
+  exportPharmacyData(userId: string): Promise<PharmacyExportData> {
+    return this.accountData.exportByUserId(userId);
+  }
+
+  async applyAccountDeletion(userId: string): Promise<void> {
+    await this.accountData.applyDeletion();
+    void userId;
   }
 }

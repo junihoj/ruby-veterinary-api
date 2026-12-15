@@ -13,7 +13,10 @@ import {
   REQUIRES_KEY,
   type RequiresOptions,
 } from '../shared/cross-cutting/decorators';
-import { OPERATION_CONTRACTS } from './operation-contracts';
+import {
+  OPERATION_CONTRACTS,
+  type OperationContract,
+} from './operation-contracts';
 import {
   ErrorBodyResponse,
   ErrorDetailResponse,
@@ -150,7 +153,7 @@ export function buildOpenApiDocument(app: INestApplication): OpenAPIObject {
   const models = Array.from(
     new Map(
       contracts
-        .map((contract) => contract.model)
+        .flatMap((contract) => [contract.model, contract.metaModel])
         .filter((model): model is Type<unknown> => Boolean(model))
         .map((model) => [model.name, model]),
     ).values(),
@@ -207,7 +210,7 @@ export function buildOpenApiDocument(app: INestApplication): OpenAPIObject {
         );
       }
 
-      applySuccessSchema(operation, contract.shape, contract.model);
+      applySuccessSchema(operation, contract);
       applyErrorSchemas(operation);
       applySecurity(operation, operationId, routeMetadata);
     }
@@ -226,12 +229,13 @@ export function buildOpenApiDocument(app: INestApplication): OpenAPIObject {
 
 function applySuccessSchema(
   operation: OperationLike,
-  shape: string,
-  model?: Type<unknown>,
+  contract: OperationContract,
 ): void {
+  const { shape, model, metaModel, raw } = contract;
   const responses = (operation.responses ??= {});
   // Redirect endpoints (newsletter confirmation/unsubscribe) are successful
-  // 3xx responses that intentionally carry no JSON envelope.
+  // 3xx responses that intentionally carry no JSON envelope. M14 article
+  // redirects document a raw canonicalSlug body separately.
   const successStatuses = Object.keys(responses).filter((status) =>
     /^[23]\d\d$/.test(status),
   );
@@ -243,8 +247,45 @@ function applySuccessSchema(
     }) as {
       description?: string;
       content?: Record<string, unknown>;
+      headers?: Record<string, unknown>;
     };
     response.description ??= 'Successful response';
+
+    if (raw === 'csv') {
+      if (status === '200') {
+        response.description = 'CSV attachment';
+        response.content = {
+          'text/csv': {
+            schema: { type: 'string' },
+          },
+        };
+      }
+      continue;
+    }
+
+    if (raw === 'redirect' && status === '301') {
+      response.description ??=
+        'Historical published slug redirects to the canonical slug.';
+      response.headers = {
+        ...(response.headers ?? {}),
+        Location: {
+          description: 'Canonical article API path',
+          schema: { type: 'string' },
+        },
+      };
+      response.content = {
+        'application/json': {
+          schema: {
+            type: 'object',
+            required: ['canonicalSlug'],
+            properties: {
+              canonicalSlug: { type: 'string' },
+            },
+          },
+        },
+      };
+      continue;
+    }
 
     if (shape === 'none' || !model) {
       delete response.content;
@@ -263,7 +304,9 @@ function applySuccessSchema(
           required: ['data', 'meta'],
           properties: {
             data: dataSchema,
-            meta: { $ref: getSchemaPath(ResponseMetaResponse) },
+            meta: {
+              $ref: getSchemaPath(metaModel ?? ResponseMetaResponse),
+            },
           },
         },
       },

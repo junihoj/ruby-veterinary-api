@@ -107,8 +107,10 @@ import { CommerceFacadePort, PagedResult } from './commerce-facade-port';
 import {
   CommerceDashboardCounts,
   LowStockVariant,
+  CommerceExportData,
 } from './commerce-facade-port';
 import { CommerceDashboardRepository } from '../../infrastructure/repositories/commerce-dashboard.repository';
+import { CommerceAccountDataRepository } from '../../infrastructure/repositories/account-data.repository';
 
 /**
  * Concrete facade for the Commerce context (§3). Body is bus delegation only —
@@ -120,6 +122,7 @@ export class CommerceFacade implements CommerceFacadePort {
     private readonly commands: CommandBus,
     private readonly queries: QueryBus,
     private readonly dashboard: CommerceDashboardRepository,
+    private readonly accountData: CommerceAccountDataRepository,
   ) {}
 
   listProducts(
@@ -427,5 +430,13 @@ export class CommerceFacade implements CommerceFacadePort {
   }
   listLowStockVariants(defaultThreshold: number): Promise<LowStockVariant[]> {
     return this.dashboard.listLowStock(defaultThreshold);
+  }
+
+  exportCommerceData(userId: string): Promise<CommerceExportData> {
+    return this.accountData.exportByUserId(userId);
+  }
+
+  async applyAccountDeletion(userId: string): Promise<void> {
+    await this.accountData.applyDeletion(userId);
   }
 }

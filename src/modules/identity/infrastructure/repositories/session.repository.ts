@@ -1,4 +1,5 @@
-﻿import { Injectable } from '@nestjs/common';
+import { Injectable } from '@nestjs/common';
+import type { Prisma } from '../../../../generated/prisma/client';
 import { PrismaService } from '../../../../prisma/prisma.service';
 
 export interface SessionRow {
@@ -13,7 +14,7 @@ export interface SessionRow {
 }
 
 /**
- * Session repository (identity) â€” refresh-token rotation state (ADR-0011).
+ * Session repository (identity) — refresh-token rotation state (ADR-0011).
  * The only place outside this class that may import prisma.* for sessions.
  */
 @Injectable()
@@ -32,7 +33,7 @@ export class SessionRepository {
     return session ?? null;
   }
 
-  /** Any session for a hash â€” used to detect reuse of a revoked token. */
+  /** Any session for a hash — used to detect reuse of a revoked token. */
   async findByTokenHash(hash: string): Promise<SessionRow | null> {
     const session = await this.prisma.session.findFirst({
       where: { refreshTokenHash: hash },
@@ -59,10 +60,21 @@ export class SessionRepository {
   }
 
   /** Compromise response: revoke every session of the user. */
-  async revokeAllForUser(userId: string): Promise<void> {
-    await this.prisma.session.updateMany({
+  async revokeAllForUser(
+    userId: string,
+    tx?: Prisma.TransactionClient,
+  ): Promise<void> {
+    await (tx ?? this.prisma).session.updateMany({
       where: { userId, revokedAt: null },
       data: { revokedAt: new Date() },
     });
+  }
+
+  /** Housekeeping: remove sessions whose expiry has passed. */
+  async deleteExpired(now = new Date()): Promise<number> {
+    const result = await this.prisma.session.deleteMany({
+      where: { expiresAt: { lt: now } },
+    });
+    return result.count;
   }
 }

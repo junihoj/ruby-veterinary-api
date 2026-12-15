@@ -179,6 +179,154 @@ export class ArticleRepository {
     return row !== null;
   }
 
+  async findBySlug(
+    slug: string,
+    tx?: Prisma.TransactionClient,
+  ): Promise<{ id: string; slug: string } | null> {
+    const db = tx ?? this.prisma;
+    return db.article.findUnique({
+      where: { slug },
+      select: { id: true, slug: true },
+    });
+  }
+
+  async findSlugHistoryBySlug(
+    slug: string,
+    tx?: Prisma.TransactionClient,
+  ): Promise<{ id: string; articleId: string; slug: string } | null> {
+    const db = tx ?? this.prisma;
+    return db.articleSlugHistory.findUnique({
+      where: { slug },
+      select: { id: true, articleId: true, slug: true },
+    });
+  }
+
+  async slugTakenAnywhere(
+    slug: string,
+    exceptArticleId?: string,
+  ): Promise<boolean> {
+    const [current, history] = await Promise.all([
+      this.prisma.article.findFirst({
+        where: {
+          slug,
+          ...(exceptArticleId ? { id: { not: exceptArticleId } } : {}),
+        },
+        select: { id: true },
+      }),
+      this.prisma.articleSlugHistory.findUnique({
+        where: { slug },
+        select: { articleId: true },
+      }),
+    ]);
+    return (
+      current !== null ||
+      (history !== null && history.articleId !== exceptArticleId)
+    );
+  }
+
+  async deleteSlugHistoryBySlug(
+    slug: string,
+    tx?: Prisma.TransactionClient,
+  ): Promise<void> {
+    const db = tx ?? this.prisma;
+    await db.articleSlugHistory.deleteMany({ where: { slug } });
+  }
+
+  async recordSlugHistory(
+    articleId: string,
+    slug: string,
+    tx?: Prisma.TransactionClient,
+  ): Promise<void> {
+    const db = tx ?? this.prisma;
+    await db.articleSlugHistory.deleteMany({ where: { slug } });
+    await db.articleSlugHistory.create({ data: { articleId, slug } });
+  }
+
+  async findPublishedSlugRedirect(
+    slug: string,
+  ): Promise<{ canonicalSlug: string } | null> {
+    const row = await this.prisma.articleSlugHistory.findUnique({
+      where: { slug },
+      select: { article: { select: { slug: true, status: true } } },
+    });
+    if (
+      !row ||
+      row.article.status !== 'published' ||
+      row.article.slug === slug
+    ) {
+      return null;
+    }
+    return { canonicalSlug: row.article.slug };
+  }
+
+  async listPublishedSlugRedirects(): Promise<
+    Array<{ oldSlug: string; canonicalSlug: string }>
+  > {
+    const rows = await this.prisma.articleSlugHistory.findMany({
+      where: { article: { status: 'published' } },
+      orderBy: { slug: 'asc' },
+      select: { slug: true, article: { select: { slug: true, status: true } } },
+    });
+    return rows
+      .filter((row) => row.article.slug !== row.slug)
+      .map((row) => ({
+        oldSlug: row.slug,
+        canonicalSlug: row.article.slug,
+      }));
+  }
+
+  async findImagesForDelete(articleId: string) {
+    return this.prisma.articleImage.findMany({
+      where: { articleId },
+      select: { objectKey: true, renditions: true },
+    });
+  }
+
+  async deleteNeverPublishedArticle(
+    id: string,
+    seoMetadataId: string | null,
+    tx: Prisma.TransactionClient,
+  ): Promise<void> {
+    await tx.articleTag.deleteMany({ where: { articleId: id } });
+    await tx.articleRelation.deleteMany({
+      where: { OR: [{ articleId: id }, { relatedArticleId: id }] },
+    });
+    await tx.articleImage.deleteMany({ where: { articleId: id } });
+    await tx.articleSlugHistory.deleteMany({ where: { articleId: id } });
+    await tx.article.delete({ where: { id } });
+    if (seoMetadataId) {
+      await tx.seoMetadata.deleteMany({
+        where: { id: seoMetadataId, articles: { none: {} } },
+      });
+    }
+  }
+
+  async categoryUsage(id: string): Promise<{
+    total: number;
+    published: number;
+    draft: number;
+    archived: number;
+  }> {
+    const rows = await this.prisma.article.groupBy({
+      by: ['status'],
+      where: { categoryId: id },
+      _count: { _all: true },
+    });
+    const result = { total: 0, published: 0, draft: 0, archived: 0 };
+    for (const row of rows) {
+      const count = row._count._all;
+      result.total += count;
+      if (
+        row.status === 'published' ||
+        row.status === 'draft' ||
+        row.status === 'archived'
+      ) {
+        result[row.status] = count;
+      }
+    }
+    return result;
+  }
+
   async createArticle(data: ArticleCreateData): Promise<ArticleDetailRow> {
     return this.prisma.article.create({
       data: {
@@ -230,5 +378,68 @@ export class ArticleRepository {
       data,
       include: detailInclude,
     });
+  }
+
+  async updateSlug(
+    articleId: string,
+    oldSlug: string,
+    newSlug: string,
+    tx: Prisma.TransactionClient,
+  ): Promise<void> {
+    const current = await tx.article.findUnique({
+      where: { slug: newSlug },
+      select: { id: true },
+    });
+    if (current && current.id !== articleId) {
+      throw badRequest('Slug already in use.');
+    }
+    const history = await tx.articleSlugHistory.findUnique({
+      where: { slug: newSlug },
+      select: { articleId: true },
+    });
+    if (history) {
+      if (history.articleId !== articleId) {
+        throw badRequest('Slug already in use.');
+      }
+      await tx.articleSlugHistory.delete({ where: { slug: newSlug } });
+    }
+    if (oldSlug !== newSlug) {
+      await tx.articleSlugHistory.deleteMany({ where: { slug: oldSlug } });
+      await tx.articleSlugHistory.create({
+        data: { articleId, slug: oldSlug },
+      });
+    }
+  }
+
+  async tagUsage(id: string): Promise<{
+    total: number;
+    published: number;
+    draft: number;
+    archived: number;
+  }> {
+    const rows = await this.prisma.articleTag.findMany({
+      where: { tagId: id },
+      select: { article: { select: { status: true } } },
+    });
+    const result = { total: rows.length, published: 0, draft: 0, archived: 0 };
+    for (const row of rows) {
+      const status = row.article.status;
+      if (
+        status === 'published' ||
+        status === 'draft' ||
+        status === 'archived'
+      ) {
+        result[status] += 1;
+      }
+    }
+    return result;
+  }
+
+  async deleteArticle(
+    id: string,
+    tx?: Prisma.TransactionClient,
+  ): Promise<void> {
+    const db = tx ?? this.prisma;
+    await db.article.delete({ where: { id } });
   }
 }

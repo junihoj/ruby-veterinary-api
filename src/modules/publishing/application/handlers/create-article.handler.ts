@@ -43,7 +43,7 @@ export class CreateArticleHandler implements ICommandHandler<CreateArticleComman
       : await resolveDefaultAuthor(this.clinicContent, command.userId);
 
     const slug = input.slug ?? slugify(input.title);
-    if (await this.articles.slugExists(slug)) {
+    if (await this.articles.slugTakenAnywhere(slug)) {
       throw badRequest('Slug already in use.');
     }
 

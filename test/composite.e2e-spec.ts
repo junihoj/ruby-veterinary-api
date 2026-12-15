@@ -203,6 +203,11 @@ describe('Commerce composite, downloads & subscriptions (e2e)', () => {
       await post('/auth/register')
         .send({ email, password: shopperPassword })
         .expect(201);
+      // M14: subscription creation is gated on verified email.
+      await prisma.user.update({
+        where: { email },
+        data: { emailVerifiedAt: new Date() },
+      });
       const login = await post('/auth/login')
         .send({ email, password: shopperPassword })
         .expect(200);

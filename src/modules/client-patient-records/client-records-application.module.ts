@@ -3,6 +3,7 @@ import { CqrsModule } from '@nestjs/cqrs';
 import { IdentityModule } from '../identity/identity.module';
 import { ClientPatientRecordsFacade } from './application/facades/client-patient-records-facade';
 import { ClientRecordsFacadePort } from './application/facades/client-records-facade-port';
+import { ClientRecordsAccountDeletionHandler } from './application/handlers/account-deletion.handler';
 import { CreateClientHandler } from './application/handlers/create-client.handler';
 import { CreateMedicalHistoryRecordHandler } from './application/handlers/create-medical-history-record.handler';
 import { CreatePetHandler } from './application/handlers/create-pet.handler';
@@ -19,8 +20,10 @@ import { UpdateClientHandler } from './application/handlers/update-client.handle
 import { UpdatePetHandler } from './application/handlers/update-pet.handler';
 import { ClientRepository } from './infrastructure/repositories/client.repository';
 import { PetRepository } from './infrastructure/repositories/pet.repository';
+import { ClientAccountDataRepository } from './infrastructure/repositories/account-data.repository';
 
 const HANDLERS = [
+  ClientRecordsAccountDeletionHandler,
   CreateClientHandler,
   CreateMedicalHistoryRecordHandler,
   CreatePetHandler,
@@ -49,6 +52,7 @@ const HANDLERS = [
   providers: [
     ClientRepository,
     PetRepository,
+    ClientAccountDataRepository,
     ...HANDLERS,
     ClientPatientRecordsFacade,
     {

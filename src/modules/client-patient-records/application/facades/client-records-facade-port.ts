@@ -58,6 +58,49 @@ export interface PagedResult<T> {
  * prefill/claim read commerce consumes from M5 on (Rx enforcement itself is
  * deferred to M5).
  */
+export interface ClientExportData {
+  client: {
+    id: string;
+    displayName: string;
+    email: string | null;
+    phone: string;
+    addressLine1: string | null;
+    addressLine2: string | null;
+    city: string | null;
+    postalCode: string | null;
+    country: string | null;
+    preferredContact: string;
+    source: string;
+    status: string;
+    createdAt: string;
+    updatedAt: string;
+  } | null;
+  pets: Array<{
+    id: string;
+    name: string;
+    species: string;
+    breed: string | null;
+    sex: string | null;
+    neutered: boolean | null;
+    dateOfBirth: string | null;
+    weightKg: number | null;
+    microchipId: string | null;
+    notes: string | null;
+    status: string;
+    createdAt: string;
+    updatedAt: string;
+    medicalHistory: Array<{
+      id: string;
+      title: string;
+      mimeType: string;
+      byteSize: number;
+      source: string;
+      visitDate: string | null;
+      summary: string | null;
+      createdAt: string;
+    }>;
+  }>;
+}
 export abstract class ClientRecordsFacadePort {
   /** Owner pet-claim surface (GET /pets equivalent). */
   abstract listMyPets(query: ListMyPetsQuery): Promise<PetSummaryDto[]>;
@@ -89,4 +132,8 @@ export abstract class ClientRecordsFacadePort {
   abstract setPrimaryVeterinarian(
     command: SetPrimaryVeterinarianCommand,
   ): Promise<PrimaryVeterinarianLinkDto>;
+
+  /** M14 privacy: data-export section and retention-aware deletion handling. */
+  abstract exportClientData(userId: string): Promise<ClientExportData>;
+  abstract applyAccountDeletion(userId: string): Promise<void>;
 }

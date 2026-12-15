@@ -27,7 +27,12 @@ import {
 import { CheckoutCommand } from '../commands/checkout.command';
 import { toOrderDto } from '../dto/commerce.mapper';
 import { OrderDto } from '../dto/commerce.responses.dto';
-import { badRequest, dependencyUnavailable, stockChanged } from '../errors';
+import {
+  badRequest,
+  dependencyUnavailable,
+  emailVerificationRequired,
+  stockChanged,
+} from '../errors';
 import {
   DuplicateOrderKeyError,
   StockConflictError,
@@ -69,6 +74,17 @@ export class CheckoutHandler implements ICommandHandler<CheckoutCommand> {
     assertCartCurrency(items, policy.currency);
 
     const hasRxLines = items.some(cartLineRequiresPrescription);
+    if (
+      hasRxLines &&
+      this.config.identity.requireVerifiedEmailFor.includes('rx')
+    ) {
+      const account = await this.identity.getUserById(command.userId);
+      if (!account || !account.emailVerified) {
+        throw emailVerificationRequired(
+          'Verify your email address before checking out with prescription items.',
+        );
+      }
+    }
     const method = command.input.fulfilmentMethod;
     const totals = computeTotals(
       items.map((item) => lineUnitPence(item) * item.quantity),

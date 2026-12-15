@@ -2,8 +2,16 @@ import { Module } from '@nestjs/common';
 import { CqrsModule } from '@nestjs/cqrs';
 import { StorageModule } from '../../shared/storage/storage.module';
 import { ClinicContentModule } from '../clinic-content/clinic-content.module';
+import { IdentityModule } from '../identity/identity.module';
 import { NotificationsModule } from '../notifications/notifications.module';
 import { ArticlePresenter } from './application/dto/article.presenter';
+import { PublishingAccountDeletionHandler } from './application/handlers/account-deletion.handler';
+import { DeleteArticleHandler } from './application/handlers/delete-article.handler';
+import { DeleteCategoryHandler } from './application/handlers/delete-category.handler';
+import { DeleteTagHandler } from './application/handlers/delete-tag.handler';
+import { ExportNewsletterSubscribersHandler } from './application/handlers/export-newsletter-subscribers.handler';
+import { ListArticleRedirectsHandler } from './application/handlers/list-article-redirects.handler';
+import { ListNewsletterSubscribersHandler } from './application/handlers/list-newsletter-subscribers.handler';
 import { ConfirmNewsletterHandler } from './application/handlers/confirm-newsletter.handler';
 import { CreateArticleHandler } from './application/handlers/create-article.handler';
 import { CreateCategoryHandler } from './application/handlers/create-category.handler';
@@ -33,6 +41,9 @@ import { NewsletterTokenService } from './infrastructure/services/newsletter-tok
 import { TagRepository } from './infrastructure/repositories/tag.repository';
 import { AdminArticlesController } from './presentation/admin-articles.controller';
 import { AdminArticleImagesController } from './presentation/admin-article-images.controller';
+import { AdminCategoriesController } from './presentation/admin-categories.controller';
+import { AdminNewsletterController } from './presentation/admin-newsletter.controller';
+import { AdminTagsController } from './presentation/admin-tags.controller';
 import { ArticlesController } from './presentation/articles.controller';
 import { CategoriesController } from './presentation/categories.controller';
 import { NewsletterController } from './presentation/newsletter.controller';
@@ -53,9 +64,16 @@ const HANDLERS = [
   CreateTagHandler,
   UpdateTagHandler,
   ListTagsHandler,
+  ListArticleRedirectsHandler,
+  DeleteArticleHandler,
+  DeleteCategoryHandler,
+  DeleteTagHandler,
+  ListNewsletterSubscribersHandler,
+  ExportNewsletterSubscribersHandler,
   SubscribeNewsletterHandler,
   ConfirmNewsletterHandler,
   UnsubscribeNewsletterHandler,
+  PublishingAccountDeletionHandler,
 ];
 
 /**
@@ -70,11 +88,15 @@ const HANDLERS = [
     ClinicContentModule,
     StorageModule,
     NotificationsModule,
+    IdentityModule,
   ],
   controllers: [
     ArticlesController,
     AdminArticlesController,
     AdminArticleImagesController,
+    AdminCategoriesController,
+    AdminNewsletterController,
+    AdminTagsController,
     CategoriesController,
     TagsController,
     NewsletterController,

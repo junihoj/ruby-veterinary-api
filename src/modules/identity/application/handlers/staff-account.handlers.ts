@@ -49,7 +49,7 @@ export class ListStaffAccountsHandler implements IQueryHandler<ListStaffAccounts
     hasMore: boolean;
   }> {
     const cursor = query.cursor
-      ? PrefixedId.tryAnyToUuid(query.cursor) ?? undefined
+      ? (PrefixedId.tryAnyToUuid(query.cursor) ?? undefined)
       : undefined;
     const rows = await this.staff.list(query.filters, query.limit, cursor);
     const hasMore = rows.length > query.limit;
@@ -391,6 +391,7 @@ export class AcceptStaffInvitationHandler implements ICommandHandler<AcceptStaff
         displayName: activated.displayName,
         kind: 'staff',
         roles: activated.roles,
+        emailVerifiedAt: activated.emailVerifiedAt,
         tokenVersion: activated.tokenVersion,
       },
       {},

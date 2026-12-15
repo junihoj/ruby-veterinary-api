@@ -17,7 +17,7 @@ import { ArticlePresenter } from '../dto/article.presenter';
 import { ArticleDetailDto } from '../dto/publishing.responses.dto';
 import { ArticlePublished } from '../events/article-published.event';
 import { ArticleUnpublished } from '../events/article-unpublished.event';
-import { badRequest, notFound } from '../errors';
+import { notFound } from '../errors';
 import { ArticleRepository } from '../../infrastructure/repositories/article.repository';
 import { CategoryRepository } from '../../infrastructure/repositories/category.repository';
 import { TagRepository } from '../../infrastructure/repositories/tag.repository';
@@ -44,12 +44,7 @@ export class UpdateArticleHandler implements ICommandHandler<UpdateArticleComman
     const data: Prisma.ArticleUpdateInput = {};
 
     if (input.title !== undefined) data.title = input.title;
-    if (input.slug !== undefined) {
-      if (await this.articles.slugExists(input.slug, id)) {
-        throw badRequest('Slug already in use.');
-      }
-      data.slug = input.slug;
-    }
+    if (input.slug !== undefined) data.slug = input.slug;
     if (input.excerpt !== undefined) data.excerpt = input.excerpt;
     if (input.bodyMd !== undefined) data.bodyMd = input.bodyMd;
     if (input.coverObjectKey !== undefined) {
@@ -124,6 +119,9 @@ export class UpdateArticleHandler implements ICommandHandler<UpdateArticleComman
     }
 
     const row = await this.uow.run(async (tx) => {
+      if (input.slug !== undefined && input.slug !== article.slug) {
+        await this.articles.updateSlug(id, article.slug, input.slug, tx);
+      }
       const updated = await this.articles.updateArticle(id, data, tx);
       if (publish) {
         await this.events.publish(

@@ -29,7 +29,14 @@ const config = {
     rxPaymentWindowHours: 72,
     rxDecisionWindowDays: 14,
   },
-} as AppConfig;
+  identity: {
+    tokenSecret: 'test-token-secret',
+    passwordResetTtlMinutes: 30,
+    emailVerificationTtlHours: 24,
+    requireVerifiedEmailFor: [],
+    dataExportUrlTtlHours: 24,
+  },
+} as unknown as AppConfig;
 
 /** Minimal order row toOrderDto can serialise (success-path fixture). */
 function orderRowFixture(orderId: string, status: string) {

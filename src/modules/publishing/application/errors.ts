@@ -33,6 +33,13 @@ export function unprocessable(code: string, message: string): HttpException {
   return new HttpException({ code, message }, HttpStatus.UNPROCESSABLE_ENTITY);
 }
 
-export function conflict(code: string, message: string): HttpException {
-  return new HttpException({ code, message }, HttpStatus.CONFLICT);
+export function conflict(
+  code: string,
+  message: string,
+  details?: Array<{ code?: string; field?: string; issue: string }>,
+): HttpException {
+  return new HttpException(
+    { code, message, ...(details ? { details } : {}) },
+    HttpStatus.CONFLICT,
+  );
 }

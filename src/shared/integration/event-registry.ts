@@ -29,6 +29,15 @@ import {
   StaffRoleGranted,
   StaffRoleRevoked,
 } from '../../modules/identity/application/events/staff.events';
+import {
+  AccountDeletionRequested,
+  ClientEmailVerified,
+  ClientRegistered,
+  DataExportReady,
+  EmailVerificationRequested,
+  PasswordChanged,
+  PasswordResetRequested,
+} from '../../modules/identity/application/events/account.events';
 import { AlertRaised } from '../../modules/notifications/application/events/alert-raised.event';
 import { NotificationDelivered } from '../../modules/notifications/application/events/notification-delivered.event';
 import {
@@ -83,6 +92,13 @@ export const INTEGRATION_EVENT_TYPES: Readonly<
   StaffRoleRevoked: StaffRoleRevoked,
   StaffDeactivated: StaffDeactivated,
   StaffReactivated: StaffReactivated,
+  ClientRegistered: ClientRegistered,
+  ClientEmailVerified: ClientEmailVerified,
+  EmailVerificationRequested: EmailVerificationRequested,
+  PasswordResetRequested: PasswordResetRequested,
+  PasswordChanged: PasswordChanged,
+  DataExportReady: DataExportReady,
+  AccountDeletionRequested: AccountDeletionRequested,
   OutboxEventDead: OutboxEventDead,
 };
 

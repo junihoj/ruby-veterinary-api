@@ -21,6 +21,8 @@ import {
   StoredObjectHead,
 } from './object-storage.port';
 
+const MAX_PRESIGN_DOWNLOAD_SECONDS = 7 * 24 * 60 * 60;
+
 /**
  * SeaweedFS S3 adapter (ADR-0016). Speaks the S3 API to the configured
  * endpoint (dev compose: http://localhost:8333) with path-style addressing,
@@ -80,15 +82,22 @@ export class SeaweedFsS3Adapter implements ObjectStoragePort {
     return { url, key, expiresIn: 900 };
   }
 
-  async presignDownload(key: string): Promise<PresignedDownloadUrl> {
+  async presignDownload(
+    key: string,
+    ttlSeconds = 300,
+  ): Promise<PresignedDownloadUrl> {
+    const expiresIn = Math.max(
+      1,
+      Math.min(Math.floor(ttlSeconds), MAX_PRESIGN_DOWNLOAD_SECONDS),
+    );
     const command = new GetObjectCommand({
       Bucket: this.bucket,
       Key: key,
     });
     const url = await getSignedUrl(this.requireClient(), command, {
-      expiresIn: 300,
+      expiresIn,
     });
-    return { url, expiresIn: 300 };
+    return { url, expiresIn };
   }
 
   async headObject(key: string): Promise<StoredObjectHead> {

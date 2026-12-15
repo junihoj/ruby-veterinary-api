@@ -24,11 +24,14 @@ import { ListAppointmentRequestsQuery } from '../queries/list-appointment-reques
 import { ListHistoryUploadsQuery } from '../queries/list-history-uploads.query';
 import { ListIntakeSubmissionsQuery } from '../queries/list-intake-submissions.query';
 import {
+  CareCoordinationExportData,
   CareCoordinationFacadePort,
   CareDashboardCounts,
   PagedResult,
 } from './care-coordination-facade-port';
 import { CareDashboardRepository } from '../../infrastructure/repositories/care-dashboard.repository';
+import { CareCoordinationAccountDataRepository } from '../../infrastructure/repositories/account-data.repository';
+import { ObjectStoragePort } from '../../../../shared/storage/object-storage.port';
 
 /**
  * Concrete facade for the CareCoordination context (§3). Body is bus
@@ -40,6 +43,8 @@ export class CareCoordinationFacade extends CareCoordinationFacadePort {
     private readonly commands: CommandBus,
     private readonly queries: QueryBus,
     private readonly dashboard: CareDashboardRepository,
+    private readonly accountData: CareCoordinationAccountDataRepository,
+    private readonly storage: ObjectStoragePort,
   ) {
     super();
   }
@@ -100,5 +105,22 @@ export class CareCoordinationFacade extends CareCoordinationFacadePort {
   }
   getDashboardCounts(): Promise<CareDashboardCounts> {
     return this.dashboard.getCounts();
+  }
+
+  exportCareCoordinationData(
+    userId: string,
+  ): Promise<CareCoordinationExportData> {
+    return this.accountData.exportByUserId(userId);
+  }
+
+  async applyAccountDeletion(userId: string): Promise<void> {
+    const result = await this.accountData.redactForUser(userId);
+    for (const key of result.objectKeys) {
+      try {
+        await this.storage.deleteObject(key);
+      } catch {
+        // Best effort; metadata already marks the upload as removed.
+      }
+    }
   }
 }

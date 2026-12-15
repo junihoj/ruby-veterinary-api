@@ -240,6 +240,39 @@ export class EnvVariables {
   @IsString()
   STAFF_INVITATION_SECRET: string = 'dev-staff-invitation-secret-change-me';
 
+  // M14 — account tokens, verification gating, export retention, chat cleanup
+  @IsOptional()
+  @IsString()
+  AUTH_TOKEN_SECRET: string = 'dev-auth-token-secret-change-me';
+
+  @IsOptional()
+  @Matches(/^\d+$/, {
+    message: 'PASSWORD_RESET_TTL_MINUTES must be a positive integer.',
+  })
+  PASSWORD_RESET_TTL_MINUTES: string = '30';
+
+  @IsOptional()
+  @Matches(/^\d+$/, {
+    message: 'EMAIL_VERIFICATION_TTL_HOURS must be a positive integer.',
+  })
+  EMAIL_VERIFICATION_TTL_HOURS: string = '24';
+
+  @IsOptional()
+  @IsString()
+  REQUIRE_VERIFIED_EMAIL_FOR: string = 'rx,subscription';
+
+  @IsOptional()
+  @Matches(/^\d+$/, {
+    message: 'DATA_EXPORT_URL_TTL_HOURS must be a positive integer.',
+  })
+  DATA_EXPORT_URL_TTL_HOURS: string = '24';
+
+  @IsOptional()
+  @Matches(/^\d+$/, {
+    message: 'CHAT_RETENTION_DAYS must be a positive integer.',
+  })
+  CHAT_RETENTION_DAYS: string = '30';
+
   // -------------------------------------------------------------------------
   // M6a — hybrid messaging + RAG AI assistant (ADR-0017)
   // -------------------------------------------------------------------------
@@ -619,6 +652,7 @@ export interface AiConfig {
 export interface ChatConfig {
   sessionTtlMinutes: number;
   handoffRetentionHours: number;
+  retentionDays: number;
   maxMessageChars: number;
   maxMessagesPerSession: number;
   ratePerIpPerMin: number;
@@ -766,6 +800,16 @@ export interface StaffConfig {
   invitationSecret: string;
 }
 
+export type EmailVerificationGate = 'rx' | 'subscription';
+
+export interface IdentityConfig {
+  tokenSecret: string;
+  passwordResetTtlMinutes: number;
+  emailVerificationTtlHours: number;
+  requireVerifiedEmailFor: EmailVerificationGate[];
+  dataExportUrlTtlHours: number;
+}
+
 export interface AppConfig {
   databaseUrl: string;
   nodeEnv: 'development' | 'test' | 'production';
@@ -800,10 +844,55 @@ export interface AppConfig {
   catalog: CatalogConfig;
   media: MediaConfig;
   staff: StaffConfig;
+  identity: IdentityConfig;
 }
 
 const DEV_NEWSLETTER_TOKEN_SECRET = 'dev-newsletter-token-secret-change-me';
+const DEV_AUTH_TOKEN_SECRET = 'dev-auth-token-secret-change-me';
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+const VERIFICATION_GATES = new Set(['rx', 'subscription']);
+
+function parseVerificationGates(raw: string): EmailVerificationGate[] {
+  const gates = raw
+    .split(',')
+    .map((value) => value.trim())
+    .filter((value) => value.length > 0);
+  const invalid = gates.find((gate) => !VERIFICATION_GATES.has(gate));
+  if (invalid) {
+    throw new Error(
+      `REQUIRE_VERIFIED_EMAIL_FOR contains an unknown value: ${invalid}`,
+    );
+  }
+  return [...new Set(gates)] as EmailVerificationGate[];
+}
+
+/** M14 identity token/gating/export boot checks. */
+function assertIdentityConfig(env: EnvVariables): void {
+  if (
+    env.NODE_ENV === 'production' &&
+    env.AUTH_TOKEN_SECRET === DEV_AUTH_TOKEN_SECRET
+  ) {
+    throw new Error(
+      'AUTH_TOKEN_SECRET must be changed from its development default in production.',
+    );
+  }
+  requirePositiveInt(
+    'PASSWORD_RESET_TTL_MINUTES',
+    env.PASSWORD_RESET_TTL_MINUTES,
+    24 * 60,
+  );
+  requirePositiveInt(
+    'EMAIL_VERIFICATION_TTL_HOURS',
+    env.EMAIL_VERIFICATION_TTL_HOURS,
+    24 * 30,
+  );
+  requirePositiveInt(
+    'DATA_EXPORT_URL_TTL_HOURS',
+    env.DATA_EXPORT_URL_TTL_HOURS,
+    24 * 7,
+  );
+  parseVerificationGates(env.REQUIRE_VERIFIED_EMAIL_FOR);
+}
 
 function requireAbsoluteUrl(name: string, value: string): void {
   let parsed: URL;
@@ -988,6 +1077,8 @@ function assertCommerceConfig(env: EnvVariables): void {
 export function buildAppConfig(env: EnvVariables): AppConfig {
   assertEmailConfig(env);
   assertCommerceConfig(env);
+  assertIdentityConfig(env);
+  requirePositiveInt('CHAT_RETENTION_DAYS', env.CHAT_RETENTION_DAYS, 3650);
   const s3 =
     env.S3_ENDPOINT && env.S3_ACCESS_KEY && env.S3_SECRET_KEY
       ? {
@@ -1080,6 +1171,7 @@ export function buildAppConfig(env: EnvVariables): AppConfig {
     chat: {
       sessionTtlMinutes: Number(env.CHAT_SESSION_TTL_MINUTES),
       handoffRetentionHours: Number(env.CHAT_HANDOFF_RETENTION_HOURS),
+      retentionDays: Number(env.CHAT_RETENTION_DAYS),
       maxMessageChars: Number(env.CHAT_MAX_MESSAGE_CHARS),
       maxMessagesPerSession: Number(env.CHAT_MAX_MESSAGES_PER_SESSION),
       ratePerIpPerMin: Number(env.CHAT_RATE_PER_IP_PER_MIN),
@@ -1194,6 +1286,15 @@ export function buildAppConfig(env: EnvVariables): AppConfig {
     staff: {
       invitationTtlHours: Number(env.STAFF_INVITATION_TTL_HOURS),
       invitationSecret: env.STAFF_INVITATION_SECRET,
+    },
+    identity: {
+      tokenSecret: env.AUTH_TOKEN_SECRET,
+      passwordResetTtlMinutes: Number(env.PASSWORD_RESET_TTL_MINUTES),
+      emailVerificationTtlHours: Number(env.EMAIL_VERIFICATION_TTL_HOURS),
+      requireVerifiedEmailFor: parseVerificationGates(
+        env.REQUIRE_VERIFIED_EMAIL_FOR,
+      ),
+      dataExportUrlTtlHours: Number(env.DATA_EXPORT_URL_TTL_HOURS),
     },
   });
 }

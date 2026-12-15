@@ -3,8 +3,8 @@ import { componentUnitPence, lineUnitPence } from './line-pricing';
 
 /**
  * Both composite pricing modes (commerce.md composite pricing, M3b):
- * fixed = parent default variant price; sum = Σ (price_override when the
- * slot option sets one, else the pinned component variant's price) ×
+ * fixed = parent default variant price; sum = Î£ (price_override when the
+ * slot option sets one, else the pinned component variant's price) Ã—
  * component quantity.
  */
 
@@ -20,6 +20,7 @@ function component(
       name: 'Default',
       price: { toString: () => '5.00' },
       currency: 'GBP',
+      active: true,
     },
     product: {
       name: 'Care Video Pack',
@@ -27,6 +28,7 @@ function component(
       requiresPrescription: false,
       isVirtual: true,
       isDownloadable: true,
+      published: true,
     },
     slot: { options: [] },
     ...overrides,
@@ -45,6 +47,7 @@ function item(overrides: Partial<CartItemRow> = {}): CartItemRow {
       name: 'Single pack',
       price: { toString: () => '12.50' },
       currency: 'GBP',
+      active: true,
     },
     product: {
       name: 'Flea & Tick Spot-On',
@@ -54,6 +57,7 @@ function item(overrides: Partial<CartItemRow> = {}): CartItemRow {
       requiresPrescription: false,
       isVirtual: false,
       isDownloadable: false,
+      published: true,
     },
     components: [],
     ...overrides,
@@ -72,6 +76,7 @@ describe('commerce/line-pricing (M3b composite modes)', () => {
         name: 'Monthly box',
         price: { toString: () => '27.00' },
         currency: 'GBP',
+        active: true,
       },
       product: {
         name: 'Monthly Wellness Box',
@@ -81,6 +86,7 @@ describe('commerce/line-pricing (M3b composite modes)', () => {
         requiresPrescription: false,
         isVirtual: false,
         isDownloadable: false,
+        published: true,
       },
       components: [
         component({
@@ -89,6 +95,7 @@ describe('commerce/line-pricing (M3b composite modes)', () => {
             name: '30 chews',
             price: { toString: () => '9.00' },
             currency: 'GBP',
+            active: true,
           },
         }),
       ],
@@ -96,7 +103,7 @@ describe('commerce/line-pricing (M3b composite modes)', () => {
     expect(lineUnitPence(fixedComposite)).toBe(2700);
   });
 
-  it('prices a sum composite as Σ override/variant price × component quantity', () => {
+  it('prices a sum composite as Î£ override/variant price Ã— component quantity', () => {
     const guide = component({
       productId: 'prd_00000000-0000-4000-8000-000000000002',
       variantId: 'var_00000000-0000-4000-8000-000000000002',
@@ -105,6 +112,7 @@ describe('commerce/line-pricing (M3b composite modes)', () => {
         name: 'Guide',
         price: { toString: () => '8.00' },
         currency: 'GBP',
+        active: true,
       },
       slot: {
         options: [
@@ -133,10 +141,11 @@ describe('commerce/line-pricing (M3b composite modes)', () => {
         requiresPrescription: false,
         isVirtual: false,
         isDownloadable: false,
+        published: true,
       },
       components: [guide, videos],
     });
-    // 3.00 (override) + 5.00 (variant) × 2 = 13.00
+    // 3.00 (override) + 5.00 (variant) Ã— 2 = 13.00
     expect(lineUnitPence(sumComposite)).toBe(1300);
   });
 

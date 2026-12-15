@@ -18,6 +18,7 @@ import {
   ApiTags,
   ApiTooManyRequestsResponse,
   ApiUnauthorizedResponse,
+  ApiAcceptedResponse,
 } from '@nestjs/swagger';
 import { Throttle } from '@nestjs/throttler';
 import type { Request } from 'express';
@@ -35,6 +36,21 @@ import { GetCurrentUserQuery } from '../application/queries/get-current-user.que
 import { RegisterRequestDto } from '../application/dto/register-request.dto';
 import { LoginRequestDto } from '../application/dto/login-request.dto';
 import { RefreshRequestDto } from '../application/dto/refresh-request.dto';
+import {
+  ForgotPasswordRequestDto,
+  ResetPasswordRequestDto,
+  VerifyEmailRequestDto,
+} from '../application/dto/account.dto';
+import {
+  ForgotPasswordCommand,
+  ResendEmailVerificationCommand,
+  ResetPasswordCommand,
+  VerifyEmailCommand,
+} from '../application/handlers/account.handlers';
+import {
+  RequestAccountDeletionCommand,
+  RequestDataExportCommand,
+} from '../application/handlers/account-lifecycle.handlers';
 import {
   AuthTokensDto,
   AuthUserDto,
@@ -161,5 +177,116 @@ export class AuthController {
   })
   async me(@CurrentUser() user: AuthUser): Promise<AuthUserDto> {
     return this.identity.getCurrentUser(new GetCurrentUserQuery(user.id));
+  }
+
+  @Public()
+  @Throttle(AUTH_THROTTLE)
+  @Post('password/forgot')
+  @HttpCode(HttpStatus.ACCEPTED)
+  @Header('Cache-Control', 'no-store')
+  @ApiOperation({
+    operationId: 'forgotPassword',
+    summary: 'Request a password reset link (neutral response)',
+  })
+  @ApiAcceptedResponse({ description: 'Reset request accepted if eligible' })
+  @ApiBadRequestResponse({ description: 'VALIDATION_FAILED' })
+  @ApiTooManyRequestsResponse({ description: 'RATE_LIMITED' })
+  async forgotPassword(
+    @Body() dto: ForgotPasswordRequestDto,
+  ): Promise<{ status: 'accepted' }> {
+    await this.identity.forgotPassword(new ForgotPasswordCommand(dto.email));
+    return { status: 'accepted' };
+  }
+
+  @Public()
+  @Throttle(AUTH_THROTTLE)
+  @Post('password/reset')
+  @HttpCode(HttpStatus.NO_CONTENT)
+  @Header('Cache-Control', 'no-store')
+  @ApiOperation({
+    operationId: 'resetPassword',
+    summary: 'Reset password with a signed single-use token',
+  })
+  @ApiNoContentResponse({ description: 'Password changed' })
+  @ApiBadRequestResponse({ description: 'VALIDATION_FAILED or INVALID_TOKEN' })
+  @ApiTooManyRequestsResponse({ description: 'RATE_LIMITED' })
+  async resetPassword(@Body() dto: ResetPasswordRequestDto): Promise<void> {
+    await this.identity.resetPassword(
+      new ResetPasswordCommand(dto.token, dto.newPassword),
+    );
+  }
+
+  @Public()
+  @Throttle(AUTH_THROTTLE)
+  @Post('email/verify')
+  @HttpCode(HttpStatus.OK)
+  @Header('Cache-Control', 'no-store')
+  @ApiOperation({
+    operationId: 'verifyEmail',
+    summary: 'Verify account email with a signed single-use token',
+  })
+  @ApiOkResponse({ description: 'Email verified' })
+  @ApiBadRequestResponse({ description: 'VALIDATION_FAILED or INVALID_TOKEN' })
+  @ApiTooManyRequestsResponse({ description: 'RATE_LIMITED' })
+  async verifyEmail(
+    @Body() dto: VerifyEmailRequestDto,
+  ): Promise<{ status: 'verified' }> {
+    return this.identity.verifyEmail(new VerifyEmailCommand(dto.token));
+  }
+
+  @Throttle(AUTH_THROTTLE)
+  @Post('email/resend')
+  @HttpCode(HttpStatus.ACCEPTED)
+  @Header('Cache-Control', 'no-store')
+  @ApiOperation({
+    operationId: 'resendEmailVerification',
+    summary: 'Resend email verification link (neutral response)',
+  })
+  @ApiAcceptedResponse({ description: 'Verification resend accepted' })
+  @ApiUnauthorizedResponse({ description: 'Authentication required' })
+  @ApiTooManyRequestsResponse({ description: 'RATE_LIMITED' })
+  async resendEmailVerification(
+    @CurrentUser() user: AuthUser,
+  ): Promise<{ status: 'accepted' }> {
+    await this.identity.resendEmailVerification(
+      new ResendEmailVerificationCommand(user.id),
+    );
+    return { status: 'accepted' };
+  }
+
+  @Throttle(AUTH_THROTTLE)
+  @Get('me/data-export')
+  @HttpCode(HttpStatus.ACCEPTED)
+  @Header('Cache-Control', 'no-store')
+  @ApiOperation({
+    operationId: 'requestDataExport',
+    summary: 'Queue an async account data export',
+  })
+  @ApiAcceptedResponse({ description: 'Export queued' })
+  @ApiUnauthorizedResponse({ description: 'Authentication required' })
+  async requestDataExport(
+    @CurrentUser() user: AuthUser,
+  ): Promise<{ status: 'queued' }> {
+    return this.identity.requestDataExport(
+      new RequestDataExportCommand(user.id),
+    );
+  }
+
+  @Throttle(AUTH_THROTTLE)
+  @Post('me/deletion-request')
+  @HttpCode(HttpStatus.ACCEPTED)
+  @Header('Cache-Control', 'no-store')
+  @ApiOperation({
+    operationId: 'requestAccountDeletion',
+    summary: 'Request account deletion (idempotent)',
+  })
+  @ApiAcceptedResponse({ description: 'Deletion request accepted' })
+  @ApiUnauthorizedResponse({ description: 'Authentication required' })
+  async requestAccountDeletion(
+    @CurrentUser() user: AuthUser,
+  ): Promise<{ status: 'requested' }> {
+    return this.identity.requestAccountDeletion(
+      new RequestAccountDeletionCommand(user.id),
+    );
   }
 }

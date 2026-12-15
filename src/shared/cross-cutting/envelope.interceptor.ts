@@ -26,10 +26,15 @@ export class EnvelopeInterceptor implements NestInterceptor {
     if (context.getType() !== 'http') return next.handle();
 
     const req = context.switchToHttp().getRequest<RequestWithId>();
+    const res = context
+      .switchToHttp()
+      .getResponse<{ locals?: Record<string, unknown> }>();
     const requestId = req.requestId ?? '';
 
     return next.handle().pipe(
       map((body: unknown) => {
+        // Explicit raw responses (e.g. M14 CSV export) bypass the envelope.
+        if (res?.locals?.raw === true) return body;
         // Controller already set pagination (collections): merge the request
         // correlation fields so `meta` always carries requestId + timestamp.
         if (

@@ -46,6 +46,7 @@ function vetUser(overrides: Record<string, unknown> = {}) {
     displayName: 'Dr. Ada Lovelace',
     kind: 'staff' as const,
     roles: ['veterinarian'],
+    emailVerified: true,
     ...overrides,
   };
 }

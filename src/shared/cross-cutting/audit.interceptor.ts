@@ -8,8 +8,8 @@ import {
   NestInterceptor,
 } from '@nestjs/common';
 import { Reflector } from '@nestjs/core';
-import { createHash } from 'node:crypto';
-import type { Request } from 'express';
+import { createHash, randomUUID } from 'node:crypto';
+import type { Request, Response } from 'express';
 import { Observable, catchError, from, mergeMap, throwError } from 'rxjs';
 import { APP_CONFIG, type AppConfig } from '../../config/config.types';
 import { AuditLogService } from '../../modules/operations/application/audit-log.service';
@@ -46,28 +46,50 @@ export class AuditInterceptor implements NestInterceptor {
     if (context.getType() !== 'http') return next.handle();
 
     const req = context.switchToHttp().getRequest<AuditedRequest>();
+    const res = context
+      .switchToHttp()
+      .getResponse<Response & { locals?: Record<string, unknown> }>();
     const user = req.user;
-    if (!user || user.kind !== 'staff' || !WRITE_METHODS.has(req.method)) {
+    if (!user || user.kind !== 'staff') {
       return next.handle();
     }
-
-    const actorUserId = PrefixedId.tryAnyToUuid(user.id);
-    if (!actorUserId) return next.handle();
 
     const metadata = this.reflector.getAllAndOverride<AuditedMetadata>(
       AUDITED_KEY,
       [context.getHandler(), context.getClass()],
     );
+    if (!WRITE_METHODS.has(req.method) && !metadata) {
+      return next.handle();
+    }
+
+    const actorUserId = PrefixedId.tryAnyToUuid(user.id);
+    if (!actorUserId) return next.handle();
     const descriptor = this.describe(req, metadata);
 
     return next.handle().pipe(
       mergeMap(async (body: unknown) => {
-        await this.recordSafely(req, user, actorUserId, descriptor, body, null);
+        await this.recordSafely(
+          req,
+          res,
+          user,
+          actorUserId,
+          descriptor,
+          body,
+          null,
+        );
         return body;
       }),
       catchError((error: unknown) =>
         from(
-          this.recordSafely(req, user, actorUserId, descriptor, null, error),
+          this.recordSafely(
+            req,
+            res,
+            user,
+            actorUserId,
+            descriptor,
+            null,
+            error,
+          ),
         ).pipe(mergeMap(() => throwError(() => error))),
       ),
     );
@@ -75,6 +97,7 @@ export class AuditInterceptor implements NestInterceptor {
 
   private async recordSafely(
     req: AuditedRequest,
+    res: Response & { locals?: Record<string, unknown> },
     user: AuthUser,
     actorUserId: string,
     descriptor: {
@@ -86,7 +109,12 @@ export class AuditInterceptor implements NestInterceptor {
     error: unknown,
   ): Promise<void> {
     try {
-      const entityId = this.findEntityId(req, body, descriptor.entityIdParam);
+      const locals = res.locals as Record<string, unknown> | undefined;
+      const auditLocals: unknown = locals?.audit;
+      const payload: unknown = auditLocals !== undefined ? auditLocals : body;
+      const entityId =
+        this.findEntityId(req, body, descriptor.entityIdParam) ??
+        (auditLocals !== undefined ? randomUUID() : null);
       if (!entityId) return;
 
       await this.audit.record({
@@ -98,7 +126,7 @@ export class AuditInterceptor implements NestInterceptor {
         before: null,
         after:
           error === null
-            ? body
+            ? payload
             : {
                 outcome: 'failure',
                 error: this.describeError(error),

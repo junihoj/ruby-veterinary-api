@@ -18,11 +18,23 @@ import {
   UpdateStaffAccountCommand,
   UpdateStaffRolesCommand,
 } from '../commands/staff-account.commands';
+import {
+  ForgotPasswordCommand,
+  ResendEmailVerificationCommand,
+  ResetPasswordCommand,
+  VerifyEmailCommand,
+} from '../handlers/account.handlers';
+import {
+  RequestAccountDeletionCommand,
+  RequestDataExportCommand,
+} from '../handlers/account-lifecycle.handlers';
+import type { IdentityExportData } from './identity-facade-port';
 import type {
   StaffAccountDto,
   StaffInvitationIssuedDto,
 } from '../dto/staff-account.dto';
 import { UserRepository } from '../../infrastructure/repositories/user.repository';
+import { PrefixedId } from '../../../../shared/kernel/domain/prefixed-id';
 import { toAuthUserDto } from '../dto/user.mapper';
 
 /**
@@ -107,6 +119,54 @@ export class IdentityFacade implements IdentityFacadePort {
     command: AcceptStaffInvitationCommand,
   ): Promise<AuthTokensDto> {
     return this.commands.execute(command);
+  }
+
+  forgotPassword(command: ForgotPasswordCommand): Promise<void> {
+    return this.commands.execute(command);
+  }
+
+  resetPassword(command: ResetPasswordCommand): Promise<void> {
+    return this.commands.execute(command);
+  }
+
+  verifyEmail(command: VerifyEmailCommand): Promise<{ status: 'verified' }> {
+    return this.commands.execute(command);
+  }
+
+  resendEmailVerification(
+    command: ResendEmailVerificationCommand,
+  ): Promise<void> {
+    return this.commands.execute(command);
+  }
+
+  requestDataExport(
+    command: RequestDataExportCommand,
+  ): Promise<{ status: 'queued' }> {
+    return this.commands.execute(command);
+  }
+
+  requestAccountDeletion(
+    command: RequestAccountDeletionCommand,
+  ): Promise<{ status: 'requested' }> {
+    return this.commands.execute(command);
+  }
+
+  async exportIdentityData(userId: string): Promise<IdentityExportData | null> {
+    const user = await this.users.findById(userId);
+    if (!user) return null;
+    return {
+      id: PrefixedId.format('user', user.id),
+      email: user.email,
+      displayName: user.displayName,
+      phone: user.phone,
+      kind: user.kind,
+      status: user.status,
+      roles: user.roles,
+      emailVerified: user.emailVerifiedAt !== null,
+      emailVerifiedAt: user.emailVerifiedAt?.toISOString() ?? null,
+      createdAt: user.createdAt.toISOString(),
+      lastLoginAt: user.lastLoginAt?.toISOString() ?? null,
+    };
   }
 
   async getUserById(userId: string): Promise<AuthUserDto | null> {

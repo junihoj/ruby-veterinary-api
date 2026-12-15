@@ -9,6 +9,8 @@ import {
   Patch,
   Post,
   Query,
+  Req,
+  Res,
 } from '@nestjs/common';
 import {
   ApiBadRequestResponse,
@@ -19,10 +21,13 @@ import {
   ApiOkResponse,
   ApiOperation,
   ApiQuery,
+  ApiResponse,
   ApiTags,
   ApiUnauthorizedResponse,
 } from '@nestjs/swagger';
 import { toLimit } from '../../../shared/cross-cutting/pagination';
+import { envelope } from '../../../shared/cross-cutting/envelope';
+import type { Request, Response } from 'express';
 import {
   CurrentUser,
   Public,
@@ -39,10 +44,13 @@ import {
 } from '../application/dto/publishing.requests.dto';
 import {
   ArticleDetailDto,
+  ArticleSlugRedirectDto,
   ArticleSummaryDto,
 } from '../application/dto/publishing.responses.dto';
 import { PublishingFacadePort } from '../application/facades/publishing-facade-port';
+import { isArticleRedirect } from '../application/handlers/get-article.handler';
 import { GetArticleQuery } from '../application/queries/get-article.query';
+import { ListArticleRedirectsQuery } from '../application/queries/list-article-redirects.query';
 import { ListArticlesQuery } from '../application/queries/list-articles.query';
 
 /** Public blog reads + staff article authoring (publishing.yaml M7). */
@@ -101,17 +109,58 @@ export class ArticlesController {
     };
   }
 
+  @Get('redirects')
+  @Public()
+  @Header('Cache-Control', 'public, max-age=60')
+  @ApiOperation({
+    operationId: 'listArticleRedirects',
+    summary: 'Published historical→canonical article slug mappings',
+  })
+  @ApiOkResponse({ description: 'Deterministic redirect mappings.' })
+  listRedirects(): Promise<ArticleSlugRedirectDto[]> {
+    return this.publishing.listArticleRedirects(
+      new ListArticleRedirectsQuery(),
+    );
+  }
+
   @Get(':slug')
   @Public()
   @Header('Cache-Control', 'public, max-age=60')
   @ApiOperation({
     operationId: 'getArticle',
-    summary: 'Article detail with author, related feed, SEO metadata',
+    summary:
+      'Article detail; 301 with canonical slug for a historical published slug',
   })
   @ApiOkResponse({ description: 'Published article.' })
+  @ApiResponse({
+    status: 301,
+    description:
+      'Historical published slug redirects to the canonical article slug.',
+    headers: {
+      Location: {
+        description: 'Canonical article API path',
+        schema: { type: 'string' },
+      },
+    },
+  })
   @ApiNotFoundResponse({ description: 'RESOURCE_NOT_FOUND — unknown slug.' })
-  get(@Param('slug') slug: string): Promise<ArticleDetailDto> {
-    return this.publishing.getArticle(new GetArticleQuery(slug));
+  async get(
+    @Param('slug') slug: string,
+    @Req() req: Request & { requestId?: string },
+    @Res() res: Response,
+  ): Promise<void> {
+    const result = await this.publishing.getArticle(new GetArticleQuery(slug));
+    res.setHeader('Cache-Control', 'public, max-age=60');
+    if (isArticleRedirect(result)) {
+      res
+        .status(301)
+        .location(
+          `/api/v1/articles/${encodeURIComponent(result.canonicalSlug)}`,
+        )
+        .json({ canonicalSlug: result.canonicalSlug });
+      return;
+    }
+    res.status(200).json(envelope(result, req.requestId ?? ''));
   }
 
   @Post()

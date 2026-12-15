@@ -24,7 +24,14 @@ import {
   AlertResponse,
   AppointmentRequestResponse,
   ArticleDetailResponse,
+  ArticleSlugRedirectResponse,
   ArticleSummaryResponse,
+  AuthActionAcceptedResponse,
+  AccountDeletionRequestedResponse,
+  DataExportQueuedResponse,
+  EmailVerifiedResponse,
+  NewsletterAdminSubscriberResponse,
+  NewsletterAdminMetaResponse,
   AuditLogEntryResponse,
   AuthTokensResponse,
   AuthUserResponse,
@@ -109,6 +116,10 @@ export type ResponseShape = 'single' | 'array' | 'paginated' | 'page' | 'none';
 export interface OperationContract {
   readonly model?: Type<unknown>;
   readonly shape: ResponseShape;
+  /** Custom envelope meta schema (e.g. newsletter counts). */
+  readonly metaModel?: Type<unknown>;
+  /** Non-envelope success shapes documented specially (M14). */
+  readonly raw?: 'redirect' | 'csv';
 }
 
 /**
@@ -130,6 +141,18 @@ export const OPERATION_CONTRACTS: Readonly<Record<string, OperationContract>> =
     refreshToken: { model: AuthTokensResponse, shape: 'single' },
     logout: { shape: 'none' },
     getCurrentUser: { model: AuthUserResponse, shape: 'single' },
+    forgotPassword: { model: AuthActionAcceptedResponse, shape: 'single' },
+    resetPassword: { shape: 'none' },
+    verifyEmail: { model: EmailVerifiedResponse, shape: 'single' },
+    resendEmailVerification: {
+      model: AuthActionAcceptedResponse,
+      shape: 'single',
+    },
+    requestDataExport: { model: DataExportQueuedResponse, shape: 'single' },
+    requestAccountDeletion: {
+      model: AccountDeletionRequestedResponse,
+      shape: 'single',
+    },
 
     // Clinic content
     getClinicHours: { model: ClinicHoursResponse, shape: 'single' },
@@ -428,7 +451,24 @@ export const OPERATION_CONTRACTS: Readonly<Record<string, OperationContract>> =
 
     // Publishing
     listArticles: { model: ArticleSummaryResponse, shape: 'paginated' },
-    getArticle: { model: ArticleDetailResponse, shape: 'single' },
+    getArticle: {
+      model: ArticleDetailResponse,
+      shape: 'single',
+      raw: 'redirect',
+    },
+    listArticleRedirects: {
+      model: ArticleSlugRedirectResponse,
+      shape: 'array',
+    },
+    deleteArticle: { shape: 'none' },
+    deleteCategory: { shape: 'none' },
+    deleteTag: { shape: 'none' },
+    listAdminNewsletterSubscribers: {
+      model: NewsletterAdminSubscriberResponse,
+      metaModel: NewsletterAdminMetaResponse,
+      shape: 'paginated',
+    },
+    exportAdminNewsletterSubscribers: { shape: 'none', raw: 'csv' },
     createArticle: { model: ArticleDetailResponse, shape: 'single' },
     updateArticle: { model: ArticleDetailResponse, shape: 'single' },
     publishArticle: { model: ArticleDetailResponse, shape: 'single' },

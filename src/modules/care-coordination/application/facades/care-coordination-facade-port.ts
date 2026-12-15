@@ -40,6 +40,10 @@ export interface CareDashboardCounts {
  * only on this abstract port, bound to the concrete facade with
  * `useExisting` (§3). Schema: intake.
  */
+export interface CareCoordinationExportData {
+  appointmentRequests: Array<Record<string, unknown>>;
+  intakeSubmissions: Array<Record<string, unknown>>;
+}
 export abstract class CareCoordinationFacadePort {
   abstract createAppointmentRequest(
     command: CreateAppointmentRequestCommand,
@@ -79,4 +83,10 @@ export abstract class CareCoordinationFacadePort {
 
   /** Live operational counts (M10 dashboard). */
   abstract getDashboardCounts(): Promise<CareDashboardCounts>;
+
+  /** M14 privacy: data-export section and retention-aware deletion handling. */
+  abstract exportCareCoordinationData(
+    userId: string,
+  ): Promise<CareCoordinationExportData>;
+  abstract applyAccountDeletion(userId: string): Promise<void>;
 }

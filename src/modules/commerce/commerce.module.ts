@@ -7,6 +7,7 @@ import { ClinicContentModule } from '../clinic-content/clinic-content.module';
 import { ClientPatientRecordsModule } from '../client-patient-records/client-patient-records.module';
 import { IdentityModule } from '../identity/identity.module';
 import { PharmacyAuthorisationModule } from '../pharmacy-authorisation/pharmacy-authorisation.module';
+import { CommerceAccountDeletionHandler } from './application/handlers/account-deletion.handler';
 import { AdminCreateProductHandler } from './application/handlers/admin-create-product.handler';
 import { AdminUpdateProductHandler } from './application/handlers/admin-update-product.handler';
 import { AdminCreateDownloadFileHandler } from './application/handlers/admin-create-download-file.handler';
@@ -104,6 +105,7 @@ import { SellabilityService } from './application/sellability.service';
 import { CartRepository } from './infrastructure/repositories/cart.repository';
 import { CatalogFacetRepository } from './infrastructure/repositories/catalog-facet.repository';
 import { CategoryRepository } from './infrastructure/repositories/category.repository';
+import { CommerceAccountDataRepository } from './infrastructure/repositories/account-data.repository';
 import { CommerceDashboardRepository } from './infrastructure/repositories/commerce-dashboard.repository';
 import { DownloadRepository } from './infrastructure/repositories/download.repository';
 import { FulfilmentRepository } from './infrastructure/repositories/fulfilment.repository';
@@ -187,6 +189,8 @@ import { SubscriptionsController } from './presentation/subscriptions.controller
     DownloadRepository,
     SubscriptionRepository,
     CommerceDashboardRepository,
+    CommerceAccountDataRepository,
+    CommerceAccountDeletionHandler,
     CategoryRepository,
     StockRepository,
     ProductMediaRepository,

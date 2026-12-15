@@ -89,6 +89,31 @@ export class AuthUserResponse {
 
   @ApiProperty({ type: [String] })
   roles: string[];
+
+  @ApiProperty({
+    description: 'True when identity.users.email_verified_at is set (M14).',
+  })
+  emailVerified: boolean;
+}
+
+export class AuthActionAcceptedResponse {
+  @ApiProperty({ enum: ['accepted'] })
+  status: 'accepted';
+}
+
+export class EmailVerifiedResponse {
+  @ApiProperty({ enum: ['verified'] })
+  status: 'verified';
+}
+
+export class DataExportQueuedResponse {
+  @ApiProperty({ enum: ['queued'] })
+  status: 'queued';
+}
+
+export class AccountDeletionRequestedResponse {
+  @ApiProperty({ enum: ['requested'] })
+  status: 'requested';
 }
 
 export class TokenPairResponse {
@@ -2532,6 +2557,56 @@ export class NewsletterSubscriptionResponse {
 export class NewsletterActionResponse {
   @ApiProperty({ enum: ['unsubscribed'] })
   status: 'unsubscribed';
+}
+
+export class ArticleSlugRedirectResponse {
+  @ApiProperty()
+  oldSlug: string;
+
+  @ApiProperty()
+  canonicalSlug: string;
+}
+
+export class NewsletterAdminSubscriberResponse {
+  @ApiProperty()
+  id: string;
+
+  @ApiProperty()
+  email: string;
+
+  @ApiProperty()
+  status: string;
+
+  @ApiProperty({ nullable: true })
+  source: string | null;
+
+  @ApiProperty()
+  consentedAt: string;
+
+  @ApiProperty({ nullable: true })
+  confirmedAt: string | null;
+
+  @ApiProperty()
+  createdAt: string;
+}
+
+export class NewsletterAdminCountsResponse {
+  @ApiProperty()
+  pending: number;
+
+  @ApiProperty()
+  confirmed: number;
+
+  @ApiProperty()
+  unsubscribed: number;
+
+  @ApiProperty()
+  total: number;
+}
+
+export class NewsletterAdminMetaResponse extends ResponseMetaResponse {
+  @ApiProperty({ type: () => NewsletterAdminCountsResponse })
+  counts: NewsletterAdminCountsResponse;
 }
 
 // ---------------------------------------------------------------------------

@@ -35,4 +35,60 @@ export class TagRepository {
   update(id: string, data: Prisma.TagUpdateInput) {
     return this.prisma.tag.update({ where: { id }, data });
   }
+
+  async usage(id: string) {
+    const rows = await this.prisma.articleTag.findMany({
+      where: { tagId: id },
+      select: { article: { select: { status: true } } },
+    });
+    const result = { total: rows.length, published: 0, draft: 0, archived: 0 };
+    for (const row of rows) {
+      const status = row.article.status;
+      if (
+        status === 'published' ||
+        status === 'draft' ||
+        status === 'archived'
+      ) {
+        result[status] += 1;
+      }
+    }
+    return result;
+  }
+
+  async delete(id: string): Promise<void> {
+    await this.prisma.$transaction(async (tx) => {
+      await tx.articleTag.deleteMany({ where: { tagId: id } });
+      await tx.tag.delete({ where: { id } });
+    });
+  }
+
+  async reassignAndDelete(id: string, targetId: string): Promise<void> {
+    await this.prisma.$transaction(async (tx) => {
+      const [sourceLinks, targetLinks] = await Promise.all([
+        tx.articleTag.findMany({
+          where: { tagId: id },
+          select: { articleId: true },
+        }),
+        tx.articleTag.findMany({
+          where: { tagId: targetId },
+          select: { articleId: true },
+        }),
+      ]);
+      const existing = new Set(targetLinks.map((link) => link.articleId));
+      const toCreate = sourceLinks
+        .map((link) => link.articleId)
+        .filter((articleId) => !existing.has(articleId));
+      await tx.articleTag.deleteMany({ where: { tagId: id } });
+      if (toCreate.length > 0) {
+        await tx.articleTag.createMany({
+          data: toCreate.map((articleId) => ({
+            articleId,
+            tagId: targetId,
+          })),
+          skipDuplicates: true,
+        });
+      }
+      await tx.tag.delete({ where: { id } });
+    });
+  }
 }

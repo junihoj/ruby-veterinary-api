@@ -482,6 +482,39 @@ const fixtures: Record<TemplateId, TemplateContext> = {
     actionUrl: 'https://ruby-veterinary.com/contact',
     actionLabel: 'Contact the clinic',
   },
+  'email-verification': {
+    subjectLine: 'Verify your email address',
+    preheader: 'One click confirms your email address.',
+    recipientName: 'Mabel',
+    headline: 'Verify your email',
+    intro:
+      'Please confirm your email address so we can keep your account secure and send you important clinic updates.',
+    details: [
+      { label: 'Email', value: 'mabel@example.com' },
+      { label: 'Expires', value: '24 hours' },
+    ],
+    closing: 'If you did not create an account, you can ignore this email.',
+    actionUrl:
+      'https://ruby-veterinary.com/verify-email?token=fixture-verify-token',
+    actionLabel: 'Verify email address',
+  },
+  'data-export-ready': {
+    subjectLine: 'Your data export is ready',
+    preheader: 'Download your Ruby Veterinary account archive.',
+    recipientName: 'Mabel',
+    headline: 'Your data export is ready',
+    intro:
+      'We have prepared the export of your Ruby Veterinary account data. Use the secure link below to download your archive.',
+    details: [
+      { label: 'Email', value: 'mabel@example.com' },
+      { label: 'Expires', value: '24 hours' },
+    ],
+    closing:
+      'If you did not request this export, please contact the clinic immediately.',
+    actionUrl:
+      'https://storage.example.com/exports/fixture/archive.json.gz?X-Amz-Signature=fixture',
+    actionLabel: 'Download your archive',
+  },
   'staff-invitation': {
     subjectLine: 'You are invited to the Ruby Veterinary staff portal',
     preheader: 'Set your password to activate your staff account.',

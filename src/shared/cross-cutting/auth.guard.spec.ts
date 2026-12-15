@@ -4,6 +4,7 @@ import { Reflector } from '@nestjs/core';
 import { JwtService } from '@nestjs/jwt';
 import { AuthGuard } from './auth.guard';
 import { IS_PUBLIC_KEY, Public, REQUIRES_KEY, Requires } from './decorators';
+import type { AppConfig } from '../../config/config.types';
 
 const ACCESS_SECRET = 'unit-test-access-secret';
 const REFRESH_SECRET = 'unit-test-refresh-secret';
@@ -75,7 +76,7 @@ const config = {
   cache: { ttlSeconds: 60, maxEntries: 100 },
   auditMaxDiffBytes: 8192,
   idempotencyRetentionHours: 24,
-};
+} as unknown as AppConfig;
 
 function httpContext(req: unknown): ExecutionContext {
   const handler = function routeHandler() {};

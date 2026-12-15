@@ -24,6 +24,11 @@ import type {
 } from '../../../commerce/application/events/commerce.events';
 import type { PaymentFailedPayload } from '../../../commerce/application/events/payment-failed.event';
 import type { SubscriptionRenewalFailedPayload } from '../../../commerce/application/events/subscription-renewal-failed.event';
+import type {
+  DataExportReadyPayload,
+  EmailVerificationRequestedPayload,
+  PasswordResetRequestedPayload,
+} from '../../../identity/application/events/account.events';
 
 @Injectable()
 export class NotificationContextFactory {
@@ -662,6 +667,125 @@ export class NotificationContextFactory {
     };
   }
 
+  // ---- M14 identity lifecycle notifications ----
+
+  accountWelcome(recipientName: string, email: string): TemplateContext {
+    return {
+      subjectLine: 'Welcome to Ruby Veterinary Clinic',
+      preheader: 'Your client account is ready.',
+      recipientName,
+      headline: 'Welcome to Ruby Veterinary Clinic',
+      intro:
+        'Your client account has been created. You can use it to manage appointments, pet records, and orders.',
+      details: [
+        { label: 'Email', value: email },
+        {
+          label: 'Next step',
+          value: 'Verify your email and add your pet details',
+        },
+      ],
+      closing: 'We are here if you need anything.',
+      actionUrl: `${this.config.email.appPublicUrl}/account`,
+      actionLabel: 'Open your account',
+    };
+  }
+
+  passwordReset(
+    payload: PasswordResetRequestedPayload,
+    recipientName: string,
+  ): TemplateContext {
+    return {
+      subjectLine: 'Reset your Ruby Veterinary password',
+      preheader: 'Use the secure link to choose a new password.',
+      recipientName,
+      headline: 'Reset your password',
+      intro:
+        'We received a request to reset the password for your Ruby Veterinary account. Use the secure link below to choose a new password.',
+      details: [
+        { label: 'Requested', value: 'Just now' },
+        {
+          label: 'Expires',
+          value: this.formatExpiry(payload.expiresAt),
+        },
+      ],
+      closing:
+        'If you did not request a reset, you can ignore this email and your password will stay the same.',
+      actionUrl: payload.resetUrl,
+      actionLabel: 'Choose a new password',
+    };
+  }
+
+  passwordChanged(recipientName: string, email: string): TemplateContext {
+    return {
+      subjectLine: 'Your Ruby Veterinary password was changed',
+      preheader: 'This is a security notification.',
+      recipientName,
+      headline: 'Password changed',
+      intro:
+        'The password for your Ruby Veterinary account was changed. If this was you, no action is needed.',
+      details: [
+        { label: 'Account', value: email },
+        { label: 'Changed', value: 'Just now' },
+      ],
+      closing:
+        'If you did not make this change, contact the clinic immediately.',
+      actionUrl: `${this.config.email.appPublicUrl}/contact`,
+      actionLabel: 'Contact the clinic',
+    };
+  }
+
+  emailVerification(
+    payload: EmailVerificationRequestedPayload,
+    recipientName: string,
+  ): TemplateContext {
+    return {
+      subjectLine: 'Verify your email address',
+      preheader: 'One click confirms your email address.',
+      recipientName,
+      headline: 'Verify your email',
+      intro:
+        'Please confirm your email address so we can keep your account secure and send you important clinic updates.',
+      details: [
+        { label: 'Expires', value: this.formatExpiry(payload.expiresAt) },
+      ],
+      closing: 'If you did not create an account, you can ignore this email.',
+      actionUrl: payload.verificationUrl,
+      actionLabel: 'Verify email address',
+    };
+  }
+
+  dataExportReady(
+    payload: DataExportReadyPayload,
+    recipientName: string,
+    email: string,
+  ): TemplateContext {
+    return {
+      subjectLine: 'Your data export is ready',
+      preheader: 'Download your Ruby Veterinary account archive.',
+      recipientName,
+      headline: 'Your data export is ready',
+      intro:
+        'We have prepared the export of your Ruby Veterinary account data. Use the secure link below to download your archive.',
+      details: [
+        { label: 'Email', value: email },
+        { label: 'Expires', value: this.formatExpiry(payload.expiresAt) },
+      ],
+      closing:
+        'If you did not request this export, please contact the clinic immediately.',
+      actionUrl: payload.downloadUrl,
+      actionLabel: 'Download your archive',
+    };
+  }
+
+  private formatExpiry(value: string): string {
+    const date = new Date(value);
+    if (Number.isNaN(date.getTime())) return value;
+    return new Intl.DateTimeFormat('en-GB', {
+      dateStyle: 'medium',
+      timeStyle: 'short',
+      timeZone: this.config.clinic.timezone,
+    }).format(date);
+  }
   private fulfilmentCopy(to: string): {
     subjectLine: string;
     preheader: string;

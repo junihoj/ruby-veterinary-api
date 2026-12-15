@@ -3,11 +3,12 @@ import { CommandHandler, ICommandHandler } from '@nestjs/cqrs';
 import { APP_CONFIG, type AppConfig } from '../../../../config/config.types';
 import { IntegrationEventPublisher } from '../../../../shared/integration/integration-event-publisher';
 import { PrefixedId } from '../../../../shared/kernel/domain/prefixed-id';
+import { IdentityFacadePort } from '../../../identity/application/facades/identity-facade-port';
 import { CreateSubscriptionCommand } from '../commands/create-subscription.command';
 import { SubscriptionActivated } from '../events/commerce.events';
 import { toSubscriptionDto } from '../dto/commerce.mapper';
 import { SubscriptionDto } from '../dto/commerce.responses.dto';
-import { unprocessable } from '../errors';
+import { emailVerificationRequired, unprocessable } from '../errors';
 import { firstDueDate } from '../subscription-schedule';
 import { OrderRepository } from '../../infrastructure/repositories/order.repository';
 import { PaymentRepository } from '../../infrastructure/repositories/payment.repository';
@@ -34,6 +35,7 @@ export class CreateSubscriptionHandler implements ICommandHandler<CreateSubscrip
     private readonly orders: OrderRepository,
     private readonly payments: PaymentRepository,
     private readonly events: IntegrationEventPublisher,
+    private readonly identity: IdentityFacadePort,
   ) {}
 
   async execute(command: CreateSubscriptionCommand): Promise<SubscriptionDto> {
@@ -67,6 +69,15 @@ export class CreateSubscriptionHandler implements ICommandHandler<CreateSubscrip
         'SUBSCRIPTION_NOT_AVAILABLE',
         'Only physical, in-stock-style simple or variable products can be subscribed to.',
       );
+    }
+
+    if (this.config.identity.requireVerifiedEmailFor.includes('subscription')) {
+      const account = await this.identity.getUserById(command.userId);
+      if (!account || !account.emailVerified) {
+        throw emailVerificationRequired(
+          'Verify your email address before creating an auto-refill subscription.',
+        );
+      }
     }
 
     const { authorizationRef, authorizationProvider } =

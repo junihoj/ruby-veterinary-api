@@ -9,6 +9,7 @@ export interface StaffAccountRow {
   phone: string | null;
   status: string;
   tokenVersion: number;
+  emailVerifiedAt: Date | null;
   lastLoginAt: Date | null;
   createdAt: Date;
   roles: string[];
@@ -240,6 +241,7 @@ function toRow(
     phone: row.phone,
     status: row.status,
     tokenVersion: row.tokenVersion,
+    emailVerifiedAt: row.emailVerifiedAt,
     lastLoginAt: row.lastLoginAt,
     createdAt: row.createdAt,
     roles: row.roles.map((link) => link.role.code),

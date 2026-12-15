@@ -37,6 +37,9 @@ export interface PharmacySlaBreach {
  *   fills `OrderDto.prescriptionStatus`, `isApproved` gates the capture
  *   release to `paid` (Flow 4: commerce never reads the pharmacy schema).
  */
+export interface PharmacyExportData {
+  prescriptionRequests: Array<Record<string, unknown>>;
+}
 export abstract class PharmacyFacadePort {
   /** Checkout places the hold synchronously (Flow 4); idempotent per order. */
   abstract submitHold(
@@ -74,4 +77,8 @@ export abstract class PharmacyFacadePort {
   abstract expireDecisions(
     command: ExpirePrescriptionDecisionsCommand,
   ): Promise<Array<{ orderId: string; userId: string }>>;
+
+  /** M14 privacy: data-export section and retention-aware deletion handling. */
+  abstract exportPharmacyData(userId: string): Promise<PharmacyExportData>;
+  abstract applyAccountDeletion(userId: string): Promise<void>;
 }

@@ -223,13 +223,18 @@ async function main(): Promise<void> {
     for (const su of staffUsers) {
       await prisma.user.upsert({
         where: { email: su.email },
-        update: { kind: 'staff', status: 'active' },
+        update: {
+          kind: 'staff',
+          status: 'active',
+          emailVerifiedAt: new Date('2026-01-01T00:00:00.000Z'),
+        },
         create: {
           email: su.email,
           passwordHash: '$argon2id$v=19$m=19456,t=2,p=1$seed$seed',
           displayName: su.displayName,
           kind: 'staff',
           status: 'active',
+          emailVerifiedAt: new Date('2026-01-01T00:00:00.000Z'),
           roles: {
             create: su.roles.map((code) => ({
               role: { connect: { code } },
@@ -595,13 +600,18 @@ async function main(): Promise<void> {
     // Other seeded staff keep their placeholder hashes untouched.
     await prisma.user.upsert({
       where: { email: CATALOG_MANAGER_EMAIL },
-      update: { kind: 'staff', status: 'active' },
+      update: {
+        kind: 'staff',
+        status: 'active',
+        emailVerifiedAt: new Date('2026-01-01T00:00:00.000Z'),
+      },
       create: {
         email: CATALOG_MANAGER_EMAIL,
         passwordHash: await argon2.hash(CATALOG_MANAGER_PASSWORD),
         displayName: 'Grace Okonjo',
         kind: 'staff',
         status: 'active',
+        emailVerifiedAt: new Date('2026-01-01T00:00:00.000Z'),
         roles: {
           create: [
             {
@@ -626,6 +636,7 @@ async function main(): Promise<void> {
         kind: 'staff',
         status: 'active',
         passwordHash: veterinarianHash,
+        emailVerifiedAt: new Date('2026-01-01T00:00:00.000Z'),
       },
       create: {
         email: VETERINARIAN_EMAIL,
@@ -633,6 +644,7 @@ async function main(): Promise<void> {
         displayName: 'Dr. Ada Lovelace',
         kind: 'staff',
         status: 'active',
+        emailVerifiedAt: new Date('2026-01-01T00:00:00.000Z'),
         roles: {
           create: [
             {

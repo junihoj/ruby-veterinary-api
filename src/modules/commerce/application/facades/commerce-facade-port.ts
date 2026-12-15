@@ -135,6 +135,11 @@ export interface LowStockVariant {
  * order downloads + signed URLs, subscriptions, and admin download-file
  * uploads. Consumers today: none (pharmacy authorisation arrives in Phase 5).
  */
+export interface CommerceExportData {
+  orders: Array<Record<string, unknown>>;
+  subscriptions: Array<Record<string, unknown>>;
+  downloadGrants: Array<Record<string, unknown>>;
+}
 export abstract class CommerceFacadePort {
   abstract listProducts(
     query: ListProductsQuery,
@@ -336,4 +341,8 @@ export abstract class CommerceFacadePort {
   abstract listLowStockVariants(
     defaultThreshold: number,
   ): Promise<LowStockVariant[]>;
+
+  /** M14 privacy: data-export section and retention-aware deletion handling. */
+  abstract exportCommerceData(userId: string): Promise<CommerceExportData>;
+  abstract applyAccountDeletion(userId: string): Promise<void>;
 }

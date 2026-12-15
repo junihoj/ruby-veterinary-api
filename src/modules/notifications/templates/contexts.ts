@@ -29,6 +29,8 @@ export const TEMPLATE_IDS = [
   'account-welcome',
   'password-reset',
   'password-changed',
+  'email-verification',
+  'data-export-ready',
   'staff-invitation',
   'staff-role-changed',
   'ops-alert-digest',
@@ -111,10 +113,13 @@ export function validateTemplateContext(
       );
     }
   }
-  if (id === 'newsletter-confirm' && !context.actionUrl) {
-    throw new TemplateRenderError(
-      'Template newsletter-confirm requires actionUrl.',
-    );
+  if (
+    (id === 'newsletter-confirm' ||
+      id === 'email-verification' ||
+      id === 'data-export-ready') &&
+    !context.actionUrl
+  ) {
+    throw new TemplateRenderError(`Template ${id} requires actionUrl.`);
   }
   if (id.startsWith('newsletter-') && !context.unsubscribeUrl) {
     throw new TemplateRenderError(`Template ${id} requires unsubscribeUrl.`);

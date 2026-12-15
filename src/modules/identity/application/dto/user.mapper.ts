@@ -8,6 +8,7 @@ export interface AuthUserProjection {
   displayName: string | null;
   kind: 'client' | 'staff';
   roles: string[];
+  emailVerifiedAt: Date | null;
 }
 
 /** Serialises a user projection to the API shape (prefixed id, role codes). */
@@ -18,5 +19,6 @@ export function toAuthUserDto(user: AuthUserProjection): AuthUserDto {
     displayName: user.displayName,
     kind: user.kind,
     roles: user.roles,
+    emailVerified: user.emailVerifiedAt !== null,
   };
 }

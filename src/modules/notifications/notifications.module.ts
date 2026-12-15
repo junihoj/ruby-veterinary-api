@@ -37,6 +37,14 @@ import {
   StaffRoleGrantedNotificationHandler,
   StaffRoleRevokedNotificationHandler,
 } from './application/handlers/staff-notification.handlers';
+import {
+  ClientEmailVerifiedNotificationHandler,
+  ClientRegisteredNotificationHandler,
+  DataExportReadyNotificationHandler,
+  EmailVerificationRequestedNotificationHandler,
+  PasswordChangedNotificationHandler,
+  PasswordResetRequestedNotificationHandler,
+} from './application/handlers/identity-notification.handlers';
 import { NotificationContextFactory } from './application/services/notification-context.factory';
 import { NotificationEventService } from './application/services/notification-event.service';
 import { NotificationsService } from './application/services/notifications.service';
@@ -75,6 +83,12 @@ const EVENT_HANDLERS = [
   StaffInvitedNotificationHandler,
   StaffRoleGrantedNotificationHandler,
   StaffRoleRevokedNotificationHandler,
+  ClientRegisteredNotificationHandler,
+  ClientEmailVerifiedNotificationHandler,
+  EmailVerificationRequestedNotificationHandler,
+  PasswordResetRequestedNotificationHandler,
+  PasswordChangedNotificationHandler,
+  DataExportReadyNotificationHandler,
 ];
 
 /**

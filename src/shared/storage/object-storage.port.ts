@@ -31,8 +31,14 @@ export abstract class ObjectStoragePort {
     contentType: string,
   ): Promise<PresignedUploadUrl>;
 
-  /** Short-lived signed URL for a client (or browser) to GET an object. */
-  abstract presignDownload(key: string): Promise<PresignedDownloadUrl>;
+  /**
+   * Signed URL for a client (or browser) to GET an object. Defaults to 300s;
+   * callers may request a longer TTL (capped at S3's 7-day maximum).
+   */
+  abstract presignDownload(
+    key: string,
+    ttlSeconds?: number,
+  ): Promise<PresignedDownloadUrl>;
 
   /** Object metadata (HEAD); throws not-found when the key is missing. */
   abstract headObject(key: string): Promise<StoredObjectHead>;

@@ -53,6 +53,8 @@ function makeService(cacheSeed: unknown = undefined) {
   };
   const messaging = {
     getHandoffCounts: jest.fn().mockResolvedValue({ active: 1, unclaimed: 1 }),
+    exportCareMessagingData: jest.fn(),
+    applyAccountDeletion: jest.fn(),
   };
   const config = {
     operations: {

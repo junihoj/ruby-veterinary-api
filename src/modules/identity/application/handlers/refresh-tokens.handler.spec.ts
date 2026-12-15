@@ -37,6 +37,9 @@ describe('RefreshTokensHandler', () => {
     phone: null,
     kind: 'client',
     status: 'active',
+    tokenVersion: 0,
+    emailVerifiedAt: null,
+    createdAt: new Date('2026-01-01T00:00:00.000Z'),
     lastLoginAt: null,
     roles: ['client'],
   };

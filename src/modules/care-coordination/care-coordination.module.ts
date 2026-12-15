@@ -6,7 +6,9 @@ import { ClientRecordsApplicationModule } from '../client-patient-records/client
 import { NotificationsModule } from '../notifications/notifications.module';
 import { CareCoordinationFacade } from './application/facades/care-coordination-facade';
 import { CareCoordinationFacadePort } from './application/facades/care-coordination-facade-port';
+import { CareCoordinationAccountDataRepository } from './infrastructure/repositories/account-data.repository';
 import { FormAlertService } from './application/form-alert.service';
+import { CareCoordinationAccountDeletionHandler } from './application/handlers/account-deletion.handler';
 import { AcceptIntakeSubmissionHandler } from './application/handlers/accept-intake-submission.handler';
 import { CreateAppointmentRequestHandler } from './application/handlers/create-appointment-request.handler';
 import { CreateIntakeSubmissionHandler } from './application/handlers/create-intake-submission.handler';
@@ -34,6 +36,7 @@ import { ClientsIntakeController } from './presentation/clients-intake.controlle
 import { UploadsController } from './presentation/uploads.controller';
 
 const HANDLERS = [
+  CareCoordinationAccountDeletionHandler,
   AcceptIntakeSubmissionHandler,
   CreateAppointmentRequestHandler,
   CreateIntakeSubmissionHandler,
@@ -78,6 +81,7 @@ const HANDLERS = [
     FormSubmissionAlertRepository,
     CareDashboardRepository,
     FormAlertService,
+    CareCoordinationAccountDataRepository,
     FormAlertDeliveryHandler,
     FormAlertLinkHandler,
     IdempotencyStore,

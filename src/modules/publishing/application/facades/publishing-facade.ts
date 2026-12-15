@@ -1,6 +1,13 @@
 import { Injectable } from '@nestjs/common';
 import { CommandBus, QueryBus } from '@nestjs/cqrs';
-import { PublishingFacadePort, PagedResult } from './publishing-facade-port';
+import {
+  NewsletterExportState,
+  PagedResult,
+  PublishingFacadePort,
+} from './publishing-facade-port';
+import { DeleteArticleCommand } from '../commands/delete-article.command';
+import { DeleteCategoryCommand } from '../commands/delete-category.command';
+import { DeleteTagCommand } from '../commands/delete-tag.command';
 import { ConfirmNewsletterCommand } from '../commands/confirm-newsletter.command';
 import { CreateArticleCommand } from '../commands/create-article.command';
 import { CreateCategoryCommand } from '../commands/create-category.command';
@@ -14,12 +21,21 @@ import { UpdateCategoryCommand } from '../commands/update-category.command';
 import { UpdateTagCommand } from '../commands/update-tag.command';
 import {
   ArticleDetailDto,
+  ArticleSlugRedirectDto,
   ArticleSummaryDto,
   CategoryDto,
+  GetArticleResult,
   NewsletterActionDto,
   NewsletterSubscriptionDto,
   TagDto,
 } from '../dto/publishing.responses.dto';
+import {
+  ExportNewsletterSubscribersQuery,
+  ListNewsletterSubscribersQuery,
+} from '../queries/newsletter-admin.queries';
+import type { NewsletterCsvResult } from '../handlers/export-newsletter-subscribers.handler';
+import type { NewsletterAdminListResult } from '../handlers/list-newsletter-subscribers.handler';
+import { ListArticleRedirectsQuery } from '../queries/list-article-redirects.query';
 import { GetAdminArticleQuery } from '../queries/get-admin-article.query';
 import { GetArticleQuery } from '../queries/get-article.query';
 import { ListAdminArticlesQuery } from '../queries/list-admin-articles.query';
@@ -66,8 +82,18 @@ export class PublishingFacade extends PublishingFacadePort {
     return this.queries.execute(query);
   }
 
-  getArticle(query: GetArticleQuery): Promise<ArticleDetailDto> {
+  getArticle(query: GetArticleQuery): Promise<GetArticleResult> {
     return this.queries.execute(query);
+  }
+
+  listArticleRedirects(
+    query: ListArticleRedirectsQuery,
+  ): Promise<ArticleSlugRedirectDto[]> {
+    return this.queries.execute(query);
+  }
+
+  deleteArticle(command: DeleteArticleCommand): Promise<void> {
+    return this.commands.execute(command);
   }
 
   listAdminArticles(
@@ -88,6 +114,10 @@ export class PublishingFacade extends PublishingFacadePort {
     return this.commands.execute(command);
   }
 
+  deleteCategory(command: DeleteCategoryCommand): Promise<void> {
+    return this.commands.execute(command);
+  }
+
   listCategories(query: ListCategoriesQuery): Promise<CategoryDto[]> {
     return this.queries.execute(query);
   }
@@ -97,6 +127,10 @@ export class PublishingFacade extends PublishingFacadePort {
   }
 
   updateTag(command: UpdateTagCommand): Promise<TagDto> {
+    return this.commands.execute(command);
+  }
+
+  deleteTag(command: DeleteTagCommand): Promise<void> {
     return this.commands.execute(command);
   }
 
@@ -122,7 +156,29 @@ export class PublishingFacade extends PublishingFacadePort {
     return this.commands.execute(command);
   }
 
+  listNewsletterSubscribers(
+    query: ListNewsletterSubscribersQuery,
+  ): Promise<NewsletterAdminListResult> {
+    return this.queries.execute(query);
+  }
+
+  exportNewsletterSubscribers(
+    query: ExportNewsletterSubscribersQuery,
+  ): Promise<NewsletterCsvResult> {
+    return this.queries.execute(query);
+  }
+
   getNewsletterCounts(): Promise<{ pending: number; confirmed: number }> {
     return this.newsletter.getCounts();
+  }
+
+  getNewsletterSubscription(
+    email: string,
+  ): Promise<NewsletterExportState | null> {
+    return this.newsletter.exportByEmail(email);
+  }
+
+  async suppressNewsletterForEmail(email: string): Promise<void> {
+    await this.newsletter.suppressByEmail(email);
   }
 }

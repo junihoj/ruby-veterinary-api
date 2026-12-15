@@ -2,6 +2,7 @@ import { Module } from '@nestjs/common';
 import { AiAssistantModule } from '../ai-assistant/ai-assistant.module';
 import { CareMessagingFacade } from './application/facades/care-messaging-facade';
 import { CareMessagingFacadePort } from './application/facades/care-messaging-facade-port';
+import { CareMessagingAccountDeletionHandler } from './application/handlers/account-deletion.handler';
 import { StartChatSessionHandler } from './application/handlers/start-chat-session.handler';
 import { RefreshChatTokenHandler } from './application/handlers/refresh-chat-token.handler';
 import { ReplayChatHandler } from './application/handlers/replay-chat.handler';
@@ -16,6 +17,7 @@ import { SendStaffMessageHandler } from './application/handlers/send-staff-messa
 import { AddInboxNoteHandler } from './application/handlers/add-inbox-note.handler';
 import { InboxQueryService } from './application/queries/inbox.query';
 import { MessagingProviderPort } from './application/ports/messaging-provider-port';
+import { ChatRetentionJob } from './application/jobs/chat-retention.job';
 import { ChatSessionSweeper } from './application/jobs/chat-session-sweeper.service';
 import { ChatSessionAuthService } from './application/services/chat-session-auth.service';
 import { ChatRateLimiter } from './application/services/rate-limiter.service';
@@ -24,6 +26,7 @@ import { ChatGateway } from './infrastructure/gateway/chat.gateway';
 import { BotRuleRepository } from './infrastructure/repositories/bot-rule.repository';
 import { ChatSessionRepository } from './infrastructure/repositories/chat-session.repository';
 import { ChatUsageRepository } from './infrastructure/repositories/chat-usage.repository';
+import { CareMessagingAccountDataRepository } from './infrastructure/repositories/account-data.repository';
 import { ConversationRepository } from './infrastructure/repositories/conversation.repository';
 import { HandoffRepository } from './infrastructure/repositories/handoff.repository';
 import { MessageRepository } from './infrastructure/repositories/message.repository';
@@ -49,7 +52,9 @@ import { TelegramWebhookController } from './presentation/webhooks/telegram.webh
     AdminInboxController,
   ],
   providers: [
+    CareMessagingAccountDataRepository,
     ConversationRepository,
+    CareMessagingAccountDeletionHandler,
     ChatSessionRepository,
     MessageRepository,
     ChatUsageRepository,
@@ -79,11 +84,12 @@ import { TelegramWebhookController } from './presentation/webhooks/telegram.webh
       useExisting: TelegramProviderAdapter,
     },
     ChatSessionSweeper,
+    ChatRetentionJob,
     ChatSessionGuard,
     ChatGateway,
     CareMessagingFacade,
     { provide: CareMessagingFacadePort, useExisting: CareMessagingFacade },
   ],
-  exports: [CareMessagingFacadePort],
+  exports: [CareMessagingFacadePort, ChatRetentionJob],
 })
 export class CareMessagingModule {}

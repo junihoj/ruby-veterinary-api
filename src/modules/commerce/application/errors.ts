@@ -104,6 +104,14 @@ export function dependencyUnavailable(message: string): HttpException {
   );
 }
 
+/** 422 EMAIL_VERIFICATION_REQUIRED - unverified account hit a gated flow (M14). */
+export function emailVerificationRequired(message: string): HttpException {
+  return new HttpException(
+    { code: 'EMAIL_VERIFICATION_REQUIRED', message },
+    HttpStatus.UNPROCESSABLE_ENTITY,
+  );
+}
+
 /** 403 DOWNLOAD_NOT_AVAILABLE — grant revoked, expired, or exhausted. */
 export function downloadNotAvailable(message: string): HttpException {
   return new HttpException(

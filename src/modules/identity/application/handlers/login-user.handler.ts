@@ -1,4 +1,4 @@
-﻿import { CommandHandler, ICommandHandler } from '@nestjs/cqrs';
+import { CommandHandler, ICommandHandler } from '@nestjs/cqrs';
 import { HttpException, HttpStatus, Inject } from '@nestjs/common';
 import { LoginUserCommand } from '../commands/login-user.command';
 import { UserRepository } from '../../infrastructure/repositories/user.repository';
@@ -60,6 +60,7 @@ export class LoginUserHandler implements ICommandHandler<LoginUserCommand> {
       displayName: string | null;
       kind: 'client' | 'staff';
       roles: string[];
+      emailVerifiedAt: Date | null;
       tokenVersion: number;
     },
     context: { ip?: string; userAgent?: string; deviceLabel?: string },

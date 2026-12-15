@@ -1,4 +1,14 @@
 import { AuthTokensDto, AuthUserDto } from '../dto/auth-response.dto';
+import {
+  ForgotPasswordCommand,
+  ResendEmailVerificationCommand,
+  ResetPasswordCommand,
+  VerifyEmailCommand,
+} from '../handlers/account.handlers';
+import {
+  RequestAccountDeletionCommand,
+  RequestDataExportCommand,
+} from '../handlers/account-lifecycle.handlers';
 import { LoginUserCommand } from '../commands/login-user.command';
 import { LogoutUserCommand } from '../commands/logout-user.command';
 import { RefreshTokensCommand } from '../commands/refresh-tokens.command';
@@ -65,7 +75,42 @@ export abstract class IdentityFacadePort {
     command: AcceptStaffInvitationCommand,
   ): Promise<AuthTokensDto>;
 
+  /** M14 account lifecycle: password reset and email verification. */
+  abstract forgotPassword(command: ForgotPasswordCommand): Promise<void>;
+  abstract resetPassword(command: ResetPasswordCommand): Promise<void>;
+  abstract verifyEmail(
+    command: VerifyEmailCommand,
+  ): Promise<{ status: 'verified' }>;
+  abstract resendEmailVerification(
+    command: ResendEmailVerificationCommand,
+  ): Promise<void>;
+  abstract requestDataExport(
+    command: RequestDataExportCommand,
+  ): Promise<{ status: 'queued' }>;
+  abstract requestAccountDeletion(
+    command: RequestAccountDeletionCommand,
+  ): Promise<{ status: 'requested' }>;
+
+  /** M14 data export: safe identity profile snapshot (no secrets). */
+  abstract exportIdentityData(
+    userId: string,
+  ): Promise<IdentityExportData | null>;
+
   /** Cross-context reads (care-coordination, care-messaging, operations). */
   abstract getUserById(userId: string): Promise<AuthUserDto | null>;
   abstract resolveRoles(userId: string): Promise<string[]>;
+}
+
+export interface IdentityExportData {
+  id: string;
+  email: string;
+  displayName: string | null;
+  phone: string | null;
+  kind: 'client' | 'staff';
+  status: string;
+  roles: string[];
+  emailVerified: boolean;
+  emailVerifiedAt: string | null;
+  createdAt: string;
+  lastLoginAt: string | null;
 }

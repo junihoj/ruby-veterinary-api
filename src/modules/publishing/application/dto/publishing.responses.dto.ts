@@ -90,6 +90,34 @@ export interface NewsletterSubscriptionDto {
   status: string;
 }
 
+export interface ArticleSlugRedirectDto {
+  oldSlug: string;
+  canonicalSlug: string;
+}
+
+export interface ArticleRedirectDto {
+  canonicalSlug: string;
+}
+
+export type GetArticleResult = ArticleDetailDto | ArticleRedirectDto;
+
+export interface NewsletterAdminSubscriberDto {
+  id: string;
+  email: string;
+  status: string;
+  source: string | null;
+  consentedAt: string;
+  confirmedAt: string | null;
+  createdAt: string;
+}
+
+export interface NewsletterAdminCountsDto {
+  pending: number;
+  confirmed: number;
+  unsubscribed: number;
+  total: number;
+}
+
 export interface NewsletterActionDto {
   status: string;
 }

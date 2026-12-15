@@ -1,8 +1,18 @@
-import { Controller, Get, Header, Param, Query } from '@nestjs/common';
+import {
+  Controller,
+  Delete,
+  Get,
+  Header,
+  HttpCode,
+  HttpStatus,
+  Param,
+  Query,
+} from '@nestjs/common';
 import {
   ApiBadRequestResponse,
   ApiBearerAuth,
   ApiForbiddenResponse,
+  ApiNoContentResponse,
   ApiNotFoundResponse,
   ApiOkResponse,
   ApiOperation,
@@ -11,7 +21,9 @@ import {
   ApiUnauthorizedResponse,
 } from '@nestjs/swagger';
 import { toLimit } from '../../../shared/cross-cutting/pagination';
+import { Audited } from '../../../shared/cross-cutting/audited.decorator';
 import { Requires } from '../../../shared/cross-cutting/decorators';
+import { DeleteArticleCommand } from '../application/commands/delete-article.command';
 import {
   ArticleDetailDto,
   ArticleSummaryDto,
@@ -108,5 +120,25 @@ export class AdminArticlesController {
   @ApiNotFoundResponse({ description: 'RESOURCE_NOT_FOUND — unknown article.' })
   get(@Param('id') id: string): Promise<ArticleDetailDto> {
     return this.publishing.getAdminArticle(new GetAdminArticleQuery(id));
+  }
+
+  @Delete(':id')
+  @HttpCode(HttpStatus.NO_CONTENT)
+  @Header('Cache-Control', 'no-store')
+  @Requires({ permissions: ['content:delete'] })
+  @Audited('article.delete', 'Article')
+  @ApiOperation({
+    operationId: 'deleteArticle',
+    summary: 'Hard-delete a never-published article',
+  })
+  @ApiNoContentResponse({ description: 'Deleted.' })
+  @ApiBadRequestResponse({ description: 'VALIDATION_FAILED.' })
+  @ApiUnauthorizedResponse({
+    description: 'INVALID_CREDENTIALS or TOKEN_EXPIRED.',
+  })
+  @ApiForbiddenResponse({ description: 'STAFF_ONLY — missing content:delete.' })
+  @ApiNotFoundResponse({ description: 'RESOURCE_NOT_FOUND — unknown article.' })
+  delete(@Param('id') id: string): Promise<void> {
+    return this.publishing.deleteArticle(new DeleteArticleCommand(id));
   }
 }

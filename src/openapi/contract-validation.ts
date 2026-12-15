@@ -78,6 +78,9 @@ export function checkResponseShapes(document: OpenAPIObject): void {
         if (status === '204') {
           if (response.content) fail(`${label}: 204 must not declare content`);
         } else {
+          const csv = response.content?.['text/csv'] as
+            { schema?: unknown } | undefined;
+          if (csv?.schema) continue;
           const media = response.content?.['application/json'] as
             { schema?: { required?: string[] } } | undefined;
           if (!media?.schema) {
@@ -93,10 +96,23 @@ export function checkResponseShapes(document: OpenAPIObject): void {
       }
       if (/^3\d\d$/.test(status)) {
         // Redirects are intentional successes (newsletter confirm/unsubscribe)
-        // and must not pretend to return the JSON envelope.
+        // and must not pretend to return the JSON envelope. The M14 article
+        // redirect documents a raw { canonicalSlug } body.
         hasSuccess = true;
         if (response.content) {
-          fail(`${label}: ${status} redirect must not declare content`);
+          const media = response.content['application/json'] as
+            | {
+                schema?: {
+                  properties?: Record<string, unknown>;
+                  required?: string[];
+                };
+              }
+            | undefined;
+          if (!media?.schema?.properties?.canonicalSlug) {
+            fail(
+              `${label}: ${status} redirect content must be the raw canonicalSlug body`,
+            );
+          }
         }
       }
       if (/^[45]\d\d$/.test(status)) {

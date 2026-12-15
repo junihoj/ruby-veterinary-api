@@ -36,4 +36,45 @@ export class CategoryRepository {
   update(id: string, data: Prisma.CategoryUpdateInput) {
     return this.prisma.category.update({ where: { id }, data });
   }
+
+  async usage(id: string) {
+    const rows = await this.prisma.article.groupBy({
+      by: ['status'],
+      where: { categoryId: id },
+      _count: { _all: true },
+    });
+    const result = { total: 0, published: 0, draft: 0, archived: 0 };
+    for (const row of rows) {
+      const count = row._count._all;
+      result.total += count;
+      if (
+        row.status === 'published' ||
+        row.status === 'draft' ||
+        row.status === 'archived'
+      ) {
+        result[row.status] = count;
+      }
+    }
+    return result;
+  }
+
+  async delete(id: string): Promise<void> {
+    await this.prisma.$transaction(async (tx) => {
+      await tx.article.updateMany({
+        where: { categoryId: id },
+        data: { categoryId: null },
+      });
+      await tx.category.delete({ where: { id } });
+    });
+  }
+
+  async reassignAndDelete(id: string, targetId: string): Promise<void> {
+    await this.prisma.$transaction(async (tx) => {
+      await tx.article.updateMany({
+        where: { categoryId: id },
+        data: { categoryId: targetId },
+      });
+      await tx.category.delete({ where: { id } });
+    });
+  }
 }

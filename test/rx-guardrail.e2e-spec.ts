@@ -126,6 +126,12 @@ describe('Pharmacy guardrail — prescription flow (e2e, M5 critical path)', () 
     await post('/auth/register')
       .send({ email, password: ownerPassword })
       .expect(201);
+    // M14: Rx checkout is gated on verified email; these fixtures exercise
+    // the prescription flow, not the verification gate itself.
+    await prisma.user.update({
+      where: { email },
+      data: { emailVerifiedAt: new Date() },
+    });
     const login = await post('/auth/login')
       .send({ email, password: ownerPassword })
       .expect(200);

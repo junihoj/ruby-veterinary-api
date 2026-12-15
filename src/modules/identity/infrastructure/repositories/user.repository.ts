@@ -1,4 +1,5 @@
 import { Injectable } from '@nestjs/common';
+import type { Prisma } from '../../../../generated/prisma/client';
 import { PrismaService } from '../../../../prisma/prisma.service';
 
 export interface UserWithRoles {
@@ -10,41 +11,54 @@ export interface UserWithRoles {
   kind: 'client' | 'staff';
   status: 'active' | 'invited' | 'suspended' | 'deleted';
   tokenVersion: number;
+  emailVerifiedAt: Date | null;
+  createdAt: Date;
   lastLoginAt: Date | null;
   roles: string[];
 }
 
+const includeRoles = { roles: { include: { role: true } } } as const;
+
 /**
  * User repository (identity). The only place outside this class that may
- * import prisma.* for identity users (ESLint boundary, §10).
+ * import prisma.* for identity users (ESLint boundary, A15).
  */
 @Injectable()
 export class UserRepository {
   constructor(private readonly prisma: PrismaService) {}
 
-  async findByEmail(email: string): Promise<UserWithRoles | null> {
-    const user = await this.prisma.user.findUnique({
+  async findByEmail(
+    email: string,
+    tx?: Prisma.TransactionClient,
+  ): Promise<UserWithRoles | null> {
+    const user = await (tx ?? this.prisma).user.findUnique({
       where: { email: email.toLowerCase() },
-      include: { roles: { include: { role: true } } },
+      include: includeRoles,
     });
     return user ? this.toWithRoles(user) : null;
   }
 
-  async findById(id: string): Promise<UserWithRoles | null> {
-    const user = await this.prisma.user.findUnique({
+  async findById(
+    id: string,
+    tx?: Prisma.TransactionClient,
+  ): Promise<UserWithRoles | null> {
+    const user = await (tx ?? this.prisma).user.findUnique({
       where: { id },
-      include: { roles: { include: { role: true } } },
+      include: includeRoles,
     });
     return user ? this.toWithRoles(user) : null;
   }
 
-  async create(data: {
-    email: string;
-    passwordHash: string;
-    displayName?: string;
-    phone?: string;
-  }): Promise<UserWithRoles> {
-    const user = await this.prisma.user.create({
+  async create(
+    data: {
+      email: string;
+      passwordHash: string;
+      displayName?: string;
+      phone?: string;
+    },
+    tx?: Prisma.TransactionClient,
+  ): Promise<UserWithRoles> {
+    const user = await (tx ?? this.prisma).user.create({
       data: {
         email: data.email.toLowerCase(),
         passwordHash: data.passwordHash,
@@ -59,7 +73,7 @@ export class UserRepository {
           },
         },
       },
-      include: { roles: { include: { role: true } } },
+      include: includeRoles,
     });
     return this.toWithRoles(user);
   }
@@ -71,18 +85,68 @@ export class UserRepository {
     });
   }
 
-  private toWithRoles(user: {
-    id: string;
-    email: string;
-    passwordHash: string | null;
-    displayName: string | null;
-    phone: string | null;
-    kind: string;
-    status: string;
-    tokenVersion: number;
-    lastLoginAt: Date | null;
-    roles?: Array<{ role: { code: string } }>;
-  }): UserWithRoles {
+  async markEmailVerified(
+    id: string,
+    tx?: Prisma.TransactionClient,
+    now = new Date(),
+  ): Promise<UserWithRoles> {
+    const user = await (tx ?? this.prisma).user.update({
+      where: { id },
+      data: { emailVerifiedAt: now },
+      include: includeRoles,
+    });
+    return this.toWithRoles(user);
+  }
+
+  async updatePassword(
+    id: string,
+    passwordHash: string,
+    tx?: Prisma.TransactionClient,
+  ): Promise<UserWithRoles> {
+    const user = await (tx ?? this.prisma).user.update({
+      where: { id },
+      data: { passwordHash, tokenVersion: { increment: 1 } },
+      include: includeRoles,
+    });
+    return this.toWithRoles(user);
+  }
+
+  async disableForDeletion(
+    id: string,
+    tx?: Prisma.TransactionClient,
+    now = new Date(),
+  ): Promise<UserWithRoles> {
+    const user = await (tx ?? this.prisma).user.update({
+      where: { id },
+      data: {
+        status: 'deleted',
+        deletedAt: now,
+        passwordHash: null,
+        displayName: null,
+        phone: null,
+        tokenVersion: { increment: 1 },
+      },
+      include: includeRoles,
+    });
+    return this.toWithRoles(user);
+  }
+
+  async update(
+    id: string,
+    data: Prisma.UserUpdateInput,
+    tx?: Prisma.TransactionClient,
+  ): Promise<UserWithRoles> {
+    const user = await (tx ?? this.prisma).user.update({
+      where: { id },
+      data,
+      include: includeRoles,
+    });
+    return this.toWithRoles(user);
+  }
+
+  private toWithRoles(
+    user: Prisma.UserGetPayload<{ include: typeof includeRoles }>,
+  ): UserWithRoles {
     return {
       id: user.id,
       email: user.email,
@@ -92,8 +156,10 @@ export class UserRepository {
       kind: user.kind as 'client' | 'staff',
       status: user.status as 'active' | 'invited' | 'suspended' | 'deleted',
       tokenVersion: user.tokenVersion,
+      emailVerifiedAt: user.emailVerifiedAt,
+      createdAt: user.createdAt,
       lastLoginAt: user.lastLoginAt,
-      roles: (user.roles ?? []).map((ur) => ur.role.code),
+      roles: user.roles.map((ur) => ur.role.code),
     };
   }
 }
