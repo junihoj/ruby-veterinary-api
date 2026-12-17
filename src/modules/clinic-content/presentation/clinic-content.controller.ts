@@ -6,6 +6,7 @@ import {
   HttpStatus,
   Param,
   Query,
+  Res,
 } from '@nestjs/common';
 import {
   ApiNotFoundResponse,
@@ -14,6 +15,8 @@ import {
   ApiQuery,
   ApiTags,
 } from '@nestjs/swagger';
+import type { Response } from 'express';
+import { PublicReadService } from '../../../shared/cache/stale-read.service';
 import { Public } from '../../../shared/cross-cutting/decorators';
 import { ClinicContentFacadePort } from '../application/facades/clinic-content-facade-port';
 import { GetClinicContactQuery } from '../application/queries/get-clinic-contact.query';
@@ -42,7 +45,10 @@ import {
 @Public()
 @Controller()
 export class ClinicContentController {
-  constructor(private readonly clinicContent: ClinicContentFacadePort) {}
+  constructor(
+    private readonly clinicContent: ClinicContentFacadePort,
+    private readonly publicRead: PublicReadService,
+  ) {}
 
   /**
    * Contract limit (clinic-content.yaml LimitParam): 1..100, default 20.
@@ -62,8 +68,16 @@ export class ClinicContentController {
     summary: 'Standard and holiday hours plus open-now state',
   })
   @ApiOkResponse({ description: 'Hours' })
-  async hours(): Promise<ClinicHoursDto> {
-    return this.clinicContent.getClinicHours(new GetClinicHoursQuery());
+  async hours(
+    @Res({ passthrough: true }) res: Response,
+  ): Promise<ClinicHoursDto> {
+    return this.publicRead.serve({
+      key: this.publicRead.key('clinic:hours'),
+      route: 'GET /clinic/hours',
+      response: res,
+      loader: () =>
+        this.clinicContent.getClinicHours(new GetClinicHoursQuery()),
+    });
   }
 
   @Get('clinic/contact')
@@ -74,8 +88,16 @@ export class ClinicContentController {
     summary: 'Phone, address, emergency numbers',
   })
   @ApiOkResponse({ description: 'Contact block' })
-  async contact(): Promise<ClinicContactDto> {
-    return this.clinicContent.getClinicContact(new GetClinicContactQuery());
+  async contact(
+    @Res({ passthrough: true }) res: Response,
+  ): Promise<ClinicContactDto> {
+    return this.publicRead.serve({
+      key: this.publicRead.key('clinic:contact'),
+      route: 'GET /clinic/contact',
+      response: res,
+      loader: () =>
+        this.clinicContent.getClinicContact(new GetClinicContactQuery()),
+    });
   }
 
   @Get('services')
@@ -92,6 +114,7 @@ export class ClinicContentController {
   async services(
     @Query('limit') limit?: string,
     @Query('cursor') cursor?: string,
+    @Res({ passthrough: true }) res?: Response,
   ): Promise<{
     data: ServiceSummaryDto[];
     meta: {
@@ -99,9 +122,18 @@ export class ClinicContentController {
     };
   }> {
     const pageLimit = this.toLimit(limit);
-    const result = await this.clinicContent.listServices(
-      new ListServicesQuery(pageLimit, cursor),
-    );
+    const result = await this.publicRead.serve({
+      key: this.publicRead.key('clinic:services', {
+        limit: pageLimit,
+        cursor: cursor ?? '',
+      }),
+      route: 'GET /services',
+      response: res as Response,
+      loader: () =>
+        this.clinicContent.listServices(
+          new ListServicesQuery(pageLimit, cursor),
+        ),
+    });
     return {
       data: result.data,
       meta: {
@@ -120,8 +152,16 @@ export class ClinicContentController {
   @ApiOperation({ operationId: 'getService', summary: 'Single service page' })
   @ApiOkResponse({ description: 'Service' })
   @ApiNotFoundResponse({ description: 'RESOURCE_NOT_FOUND' })
-  async service(@Param('slug') slug: string): Promise<ServiceDetailDto> {
-    return this.clinicContent.getService(new GetServiceQuery(slug));
+  async service(
+    @Param('slug') slug: string,
+    @Res({ passthrough: true }) res: Response,
+  ): Promise<ServiceDetailDto> {
+    return this.publicRead.serve({
+      key: this.publicRead.key('clinic:service', { slug }),
+      route: 'GET /services/:slug',
+      response: res,
+      loader: () => this.clinicContent.getService(new GetServiceQuery(slug)),
+    });
   }
 
   @Get('staff')
@@ -137,6 +177,7 @@ export class ClinicContentController {
   async staff(
     @Query('limit') limit?: string,
     @Query('cursor') cursor?: string,
+    @Res({ passthrough: true }) res?: Response,
   ): Promise<{
     data: StaffProfileDto[];
     meta: {
@@ -144,9 +185,16 @@ export class ClinicContentController {
     };
   }> {
     const pageLimit = this.toLimit(limit);
-    const result = await this.clinicContent.listStaff(
-      new ListStaffQuery(pageLimit, cursor),
-    );
+    const result = await this.publicRead.serve({
+      key: this.publicRead.key('clinic:staff', {
+        limit: pageLimit,
+        cursor: cursor ?? '',
+      }),
+      route: 'GET /staff',
+      response: res as Response,
+      loader: () =>
+        this.clinicContent.listStaff(new ListStaffQuery(pageLimit, cursor)),
+    });
     return {
       data: result.data,
       meta: {
@@ -172,6 +220,7 @@ export class ClinicContentController {
   async documents(
     @Query('limit') limit?: string,
     @Query('cursor') cursor?: string,
+    @Res({ passthrough: true }) res?: Response,
   ): Promise<{
     data: DocumentSummaryDto[];
     meta: {
@@ -179,9 +228,18 @@ export class ClinicContentController {
     };
   }> {
     const pageLimit = this.toLimit(limit);
-    const result = await this.clinicContent.listDocuments(
-      new ListDocumentsQuery(pageLimit, cursor),
-    );
+    const result = await this.publicRead.serve({
+      key: this.publicRead.key('clinic:documents', {
+        limit: pageLimit,
+        cursor: cursor ?? '',
+      }),
+      route: 'GET /documents',
+      response: res as Response,
+      loader: () =>
+        this.clinicContent.listDocuments(
+          new ListDocumentsQuery(pageLimit, cursor),
+        ),
+    });
     return {
       data: result.data,
       meta: {

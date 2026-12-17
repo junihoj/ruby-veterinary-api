@@ -13,6 +13,7 @@ import { DashboardService } from './application/dashboard.service';
 import { OperationsFacade } from './application/facades/operations-facade';
 import { OperationsFacadePort } from './application/facades/operations-facade-port';
 import {
+  AiProviderUnavailableAlertHandler,
   AlertRaisedAlertHandler,
   AppointmentRequestedAlertHandler,
   EmergencyDetectedAlertHandler,
@@ -34,6 +35,7 @@ import { AdminAuditLogController } from './presentation/admin-audit-log.controll
 import { AdminDashboardController } from './presentation/admin-dashboard.controller';
 
 const ALERT_PRODUCERS = [
+  AiProviderUnavailableAlertHandler,
   AppointmentRequestedAlertHandler,
   IntakeSubmittedAlertHandler,
   HistoryUploadReceivedAlertHandler,

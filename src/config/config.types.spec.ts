@@ -16,6 +16,7 @@ function productionEnv(): EnvVariables {
   env.PAYSTACK_SECRET_KEY = 'sk_test_production';
   env.PAYSTACK_PUBLIC_KEY = 'pk_test_production';
   env.CLINIC_CURRENCY = 'NGN';
+  env.OPENAI_API_KEY = 'sk-test-openai';
   return env;
 }
 
@@ -109,5 +110,47 @@ describe('M9 email/newsletter config', () => {
     expect(() => buildAppConfig(env)).toThrow(
       /STAFF_ALERT_RECIPIENTS contains an invalid email/,
     );
+  });
+});
+
+describe('M15 resilience/security config', () => {
+  it('requires OPENAI_API_KEY in production unless AI_REQUIRED=false', () => {
+    const env = productionEnv();
+    env.OPENAI_API_KEY = '';
+    expect(() => buildAppConfig(env)).toThrow(/OPENAI_API_KEY is required/);
+    env.AI_REQUIRED = 'false';
+    expect(buildAppConfig(env).ai.required).toBe(false);
+  });
+
+  it('rejects wildcard or empty CORS origins in production', () => {
+    const env = productionEnv();
+    env.CORS_ORIGINS = '*';
+    expect(() => buildAppConfig(env)).toThrow(/CORS_ORIGINS/);
+    env.CORS_ORIGINS = '';
+    expect(() => buildAppConfig(env)).toThrow(/CORS_ORIGINS/);
+  });
+
+  it('validates throttle store and REDIS_URL', () => {
+    const env = new EnvVariables();
+    env.THROTTLE_STORE = 'redis';
+    env.REDIS_URL = '';
+    expect(() => buildAppConfig(env)).toThrow(/REDIS_URL is required/);
+    env.REDIS_URL = 'http://localhost:6379';
+    expect(() => buildAppConfig(env)).toThrow(/redis:\/\//);
+    env.REDIS_URL = 'redis://localhost:6379';
+    expect(buildAppConfig(env).throttle).toEqual({
+      store: 'redis',
+      redisUrl: 'redis://localhost:6379',
+    });
+  });
+
+  it('builds stale window and body limit', () => {
+    const env = new EnvVariables();
+    env.STALE_IF_ERROR_SECONDS = '3600';
+    env.REQUEST_BODY_LIMIT_BYTES = '2048';
+    const config = buildAppConfig(env);
+    expect(config.cache.staleIfErrorSeconds).toBe(3600);
+    expect(config.requestBodyLimitBytes).toBe(2048);
+    expect(config.ai.required).toBe(true);
   });
 });

@@ -1,6 +1,7 @@
-import { Inject, Injectable, Logger } from '@nestjs/common';
+import { Inject, Injectable, Logger, Optional } from '@nestjs/common';
 import { APP_CONFIG, type AppConfig } from '../../../../config/config.types';
 import { PrefixedId } from '../../../../shared/kernel/domain/prefixed-id';
+import { MalwareScannerPort } from '../../../../shared/storage/malware-scanner.port';
 import { ObjectStoragePort } from '../../../../shared/storage/object-storage.port';
 import {
   confirmStoredMedia,
@@ -37,6 +38,7 @@ export class ArticleMediaService {
     private readonly articles: ArticleRepository,
     private readonly images: ArticleImageRepository,
     private readonly storage: ObjectStoragePort,
+    @Optional() private readonly scanner?: MalwareScannerPort,
   ) {}
 
   async requestUpload(
@@ -96,11 +98,16 @@ export class ArticleMediaService {
 
   async confirm(articleId: string, imageId: string): Promise<ArticleImageDto> {
     const row = await this.imageOrThrow(articleId, imageId);
-    const media = await confirmStoredMedia(this.storage, row.objectKey, {
-      maxBytes: this.config.media.maxBytes,
-      maxPixels: 40_000_000,
-      allowedMimeTypes: this.config.media.mimeTypes,
-    });
+    const media = await confirmStoredMedia(
+      this.storage,
+      row.objectKey,
+      {
+        maxBytes: this.config.media.maxBytes,
+        maxPixels: 40_000_000,
+        allowedMimeTypes: this.config.media.mimeTypes,
+      },
+      this.scanner,
+    );
     const renditions = await this.writeRenditions(row.objectKey);
     const updated = await this.images.update(row.id, {
       mimeType: media.mimeType,

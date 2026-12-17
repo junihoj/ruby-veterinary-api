@@ -1,3 +1,4 @@
+import { InvalidatePublicCache } from '../../../shared/cache/public-cache-invalidation';
 import {
   Body,
   Controller,
@@ -31,6 +32,7 @@ import {
 @ApiTags('Publishing')
 @ApiBearerAuth()
 @Requires({ permissions: ['content:write'] })
+@InvalidatePublicCache('public:publishing:')
 export class AdminArticleImagesController {
   constructor(private readonly media: ArticleMediaService) {}
 

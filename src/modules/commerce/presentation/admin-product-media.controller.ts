@@ -1,3 +1,4 @@
+import { InvalidatePublicCache } from '../../../shared/cache/public-cache-invalidation';
 import {
   Body,
   Controller,
@@ -42,6 +43,7 @@ import { GetMediaUrlQuery } from '../application/queries/catalog.queries';
 @ApiTags('Catalog')
 @ApiBearerAuth()
 @Requires({ permissions: ['catalog:write'] })
+@InvalidatePublicCache('public:catalog:')
 export class AdminProductMediaController {
   constructor(private readonly commerce: CommerceFacadePort) {}
 

@@ -1,5 +1,6 @@
 import { createHash, randomUUID } from 'node:crypto';
 import sharp from 'sharp';
+import type { MalwareScannerPort } from './malware-scanner.port';
 import type { ObjectStoragePort } from './object-storage.port';
 
 /**
@@ -166,6 +167,7 @@ export async function confirmStoredMedia(
   storage: ObjectStoragePort,
   key: string,
   options: Omit<InspectImageOptions, 'key'>,
+  scanner?: MalwareScannerPort,
 ): Promise<StoredMedia> {
   const head = await storage.headObject(key);
   if (head.sizeBytes > options.maxBytes) {
@@ -174,6 +176,9 @@ export async function confirmStoredMedia(
   }
   const buffer = await storage.getObject(key);
   try {
+    if (scanner) {
+      await scanner.scan({ key, buffer, mimeType: head.contentType });
+    }
     return await inspectImage(buffer, { ...options, key });
   } catch (error) {
     await storage.deleteObject(key).catch(() => undefined);

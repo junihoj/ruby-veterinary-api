@@ -1,3 +1,4 @@
+import { InvalidatePublicCache } from '../../../shared/cache/public-cache-invalidation';
 import {
   Body,
   Controller,
@@ -40,6 +41,7 @@ import { ListAdminCatalogFacetsQuery } from '../application/queries/catalog.quer
 @ApiTags('Catalog')
 @ApiBearerAuth()
 @Requires({ permissions: ['catalog:write'] })
+@InvalidatePublicCache('public:catalog:')
 export class AdminCatalogFacetsController {
   constructor(private readonly commerce: CommerceFacadePort) {}
 

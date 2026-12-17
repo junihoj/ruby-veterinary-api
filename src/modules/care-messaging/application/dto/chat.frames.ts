@@ -19,6 +19,7 @@ export interface DoneFrame {
   type: 'done';
   messageSeq: number;
   citations?: CitationDto[];
+  offerHandoff?: boolean;
 }
 
 export interface ErrorFrame {

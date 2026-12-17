@@ -8,6 +8,10 @@ import {
 } from '@nestjs/common';
 import { Request, Response } from 'express';
 import { ErrorEnvelope } from './envelope';
+import {
+  isDependencyError,
+  isPayloadTooLargeError,
+} from '../cache/dependency-error';
 
 /**
  * Maps thrown exceptions to the `{ error: { code, message, details, requestId } }`
@@ -82,9 +86,24 @@ export class ApiExceptionFilter implements ExceptionFilter {
           code = 'VALIDATION_FAILED';
         } else if (status === 404) {
           code = 'RESOURCE_NOT_FOUND';
+        } else if (status === 413) {
+          code = 'PAYLOAD_TOO_LARGE';
+          message = 'Request body is too large.';
         }
       }
       if (status >= 500) this.logger.error(message, exception.stack);
+    } else if (isPayloadTooLargeError(exception)) {
+      status = HttpStatus.PAYLOAD_TOO_LARGE;
+      code = 'PAYLOAD_TOO_LARGE';
+      message = 'Request body is too large.';
+    } else if (isDependencyError(exception)) {
+      status = HttpStatus.SERVICE_UNAVAILABLE;
+      code = 'DEPENDENCY_UNAVAILABLE';
+      message = 'Service temporarily unavailable. Please try again later.';
+      this.logger.error(
+        'Dependency unavailable',
+        exception instanceof Error ? exception.stack : String(exception),
+      );
     } else {
       this.logger.error(
         'Unhandled exception',

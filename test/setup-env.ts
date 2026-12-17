@@ -32,3 +32,10 @@ process.env.PAYMENT_WEBHOOK_SECRET ??= 'dev-payment-webhook-secret-change-me';
 process.env.PHARMACY_SLA_HOURS ??= '24';
 process.env.LOW_STOCK_DEFAULT_THRESHOLD ??= '5';
 process.env.OPS_DASHBOARD_CACHE_SECONDS ??= '30';
+
+// Never contact the real Telegram Bot API from tests; provider-specific e2e
+// suites set an explicit local mock endpoint before booting the app.
+process.env.TELEGRAM_BOT_TOKEN = '';
+process.env.TELEGRAM_FORUM_GROUP_ID = '';
+process.env.TELEGRAM_WEBHOOK_SECRET = '';
+process.env.TELEGRAM_API_BASE_URL = '';

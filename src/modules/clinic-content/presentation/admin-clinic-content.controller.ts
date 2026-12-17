@@ -1,3 +1,4 @@
+import { InvalidatePublicCache } from '../../../shared/cache/public-cache-invalidation';
 import {
   Body,
   Controller,
@@ -53,6 +54,7 @@ interface PageMeta {
 @Controller('admin')
 @ApiTags('Clinic')
 @ApiBearerAuth()
+@InvalidatePublicCache('public:clinic:')
 export class AdminClinicContentController {
   constructor(private readonly admin: ClinicAdminService) {}
 

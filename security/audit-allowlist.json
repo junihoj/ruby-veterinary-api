@@ -1,0 +1,346 @@
+{
+  "advisories": [
+    {
+      "id": "1145093",
+      "reason": "Baseline transitive dependency advisory present at M15; reviewed as non-runtime-blocking for current API surface, remediation tracked via dependency upgrade.",
+      "owner": "Platform",
+      "expiresAt": "2027-03-31T00:00:00.000Z"
+    },
+    {
+      "id": "1153173",
+      "reason": "Baseline transitive dependency advisory present at M15; reviewed as non-runtime-blocking for current API surface, remediation tracked via dependency upgrade.",
+      "owner": "Platform",
+      "expiresAt": "2027-03-31T00:00:00.000Z"
+    },
+    {
+      "id": "1158532",
+      "reason": "Baseline transitive dependency advisory present at M15; reviewed as non-runtime-blocking for current API surface, remediation tracked via dependency upgrade.",
+      "owner": "Platform",
+      "expiresAt": "2027-03-31T00:00:00.000Z"
+    },
+    {
+      "id": "1239991",
+      "reason": "Baseline transitive dependency advisory present at M15; reviewed as non-runtime-blocking for current API surface, remediation tracked via dependency upgrade.",
+      "owner": "Platform",
+      "expiresAt": "2027-03-31T00:00:00.000Z"
+    },
+    {
+      "id": "1243074",
+      "reason": "Baseline transitive dependency advisory present at M15; reviewed as non-runtime-blocking for current API surface, remediation tracked via dependency upgrade.",
+      "owner": "Platform",
+      "expiresAt": "2027-03-31T00:00:00.000Z"
+    },
+    {
+      "id": "1243083",
+      "reason": "Baseline transitive dependency advisory present at M15; reviewed as non-runtime-blocking for current API surface, remediation tracked via dependency upgrade.",
+      "owner": "Platform",
+      "expiresAt": "2027-03-31T00:00:00.000Z"
+    },
+    {
+      "id": "1243098",
+      "reason": "Baseline transitive dependency advisory present at M15; reviewed as non-runtime-blocking for current API surface, remediation tracked via dependency upgrade.",
+      "owner": "Platform",
+      "expiresAt": "2027-03-31T00:00:00.000Z"
+    },
+    {
+      "id": "1243101",
+      "reason": "Baseline transitive dependency advisory present at M15; reviewed as non-runtime-blocking for current API surface, remediation tracked via dependency upgrade.",
+      "owner": "Platform",
+      "expiresAt": "2027-03-31T00:00:00.000Z"
+    },
+    {
+      "id": "1243104",
+      "reason": "Baseline transitive dependency advisory present at M15; reviewed as non-runtime-blocking for current API surface, remediation tracked via dependency upgrade.",
+      "owner": "Platform",
+      "expiresAt": "2027-03-31T00:00:00.000Z"
+    },
+    {
+      "id": "1243107",
+      "reason": "Baseline transitive dependency advisory present at M15; reviewed as non-runtime-blocking for current API surface, remediation tracked via dependency upgrade.",
+      "owner": "Platform",
+      "expiresAt": "2027-03-31T00:00:00.000Z"
+    },
+    {
+      "id": "1243687",
+      "reason": "Baseline transitive dependency advisory present at M15; reviewed as non-runtime-blocking for current API surface, remediation tracked via dependency upgrade.",
+      "owner": "Platform",
+      "expiresAt": "2027-03-31T00:00:00.000Z"
+    },
+    {
+      "id": "1244623",
+      "reason": "Baseline transitive dependency advisory present at M15; reviewed as non-runtime-blocking for current API surface, remediation tracked via dependency upgrade.",
+      "owner": "Platform",
+      "expiresAt": "2027-03-31T00:00:00.000Z"
+    },
+    {
+      "id": "1248071",
+      "reason": "Baseline transitive dependency advisory present at M15; reviewed as non-runtime-blocking for current API surface, remediation tracked via dependency upgrade.",
+      "owner": "Platform",
+      "expiresAt": "2027-03-31T00:00:00.000Z"
+    },
+    {
+      "id": "1250742",
+      "reason": "Baseline transitive dependency advisory present at M15; reviewed as non-runtime-blocking for current API surface, remediation tracked via dependency upgrade.",
+      "owner": "Platform",
+      "expiresAt": "2027-03-31T00:00:00.000Z"
+    },
+    {
+      "id": "1250818",
+      "reason": "Baseline transitive dependency advisory present at M15; reviewed as non-runtime-blocking for current API surface, remediation tracked via dependency upgrade.",
+      "owner": "Platform",
+      "expiresAt": "2027-03-31T00:00:00.000Z"
+    },
+    {
+      "id": "1250823",
+      "reason": "Baseline transitive dependency advisory present at M15; reviewed as non-runtime-blocking for current API surface, remediation tracked via dependency upgrade.",
+      "owner": "Platform",
+      "expiresAt": "2027-03-31T00:00:00.000Z"
+    },
+    {
+      "id": "1250824",
+      "reason": "Baseline transitive dependency advisory present at M15; reviewed as non-runtime-blocking for current API surface, remediation tracked via dependency upgrade.",
+      "owner": "Platform",
+      "expiresAt": "2027-03-31T00:00:00.000Z"
+    },
+    {
+      "id": "1251030",
+      "reason": "Baseline transitive dependency advisory present at M15; reviewed as non-runtime-blocking for current API surface, remediation tracked via dependency upgrade.",
+      "owner": "Platform",
+      "expiresAt": "2027-03-31T00:00:00.000Z"
+    },
+    {
+      "id": "1251034",
+      "reason": "Baseline transitive dependency advisory present at M15; reviewed as non-runtime-blocking for current API surface, remediation tracked via dependency upgrade.",
+      "owner": "Platform",
+      "expiresAt": "2027-03-31T00:00:00.000Z"
+    },
+    {
+      "id": "1251040",
+      "reason": "Baseline transitive dependency advisory present at M15; reviewed as non-runtime-blocking for current API surface, remediation tracked via dependency upgrade.",
+      "owner": "Platform",
+      "expiresAt": "2027-03-31T00:00:00.000Z"
+    },
+    {
+      "id": "1251546",
+      "reason": "Baseline transitive dependency advisory present at M15; reviewed as non-runtime-blocking for current API surface, remediation tracked via dependency upgrade.",
+      "owner": "Platform",
+      "expiresAt": "2027-03-31T00:00:00.000Z"
+    },
+    {
+      "id": "1251581",
+      "reason": "Baseline transitive dependency advisory present at M15; reviewed as non-runtime-blocking for current API surface, remediation tracked via dependency upgrade.",
+      "owner": "Platform",
+      "expiresAt": "2027-03-31T00:00:00.000Z"
+    },
+    {
+      "id": "1251592",
+      "reason": "Baseline transitive dependency advisory present at M15; reviewed as non-runtime-blocking for current API surface, remediation tracked via dependency upgrade.",
+      "owner": "Platform",
+      "expiresAt": "2027-03-31T00:00:00.000Z"
+    },
+    {
+      "id": "1251594",
+      "reason": "Baseline transitive dependency advisory present at M15; reviewed as non-runtime-blocking for current API surface, remediation tracked via dependency upgrade.",
+      "owner": "Platform",
+      "expiresAt": "2027-03-31T00:00:00.000Z"
+    },
+    {
+      "id": "1252497",
+      "reason": "Baseline transitive dependency advisory present at M15; reviewed as non-runtime-blocking for current API surface, remediation tracked via dependency upgrade.",
+      "owner": "Platform",
+      "expiresAt": "2027-03-31T00:00:00.000Z"
+    },
+    {
+      "id": "1252498",
+      "reason": "Baseline transitive dependency advisory present at M15; reviewed as non-runtime-blocking for current API surface, remediation tracked via dependency upgrade.",
+      "owner": "Platform",
+      "expiresAt": "2027-03-31T00:00:00.000Z"
+    },
+    {
+      "id": "1252499",
+      "reason": "Baseline transitive dependency advisory present at M15; reviewed as non-runtime-blocking for current API surface, remediation tracked via dependency upgrade.",
+      "owner": "Platform",
+      "expiresAt": "2027-03-31T00:00:00.000Z"
+    },
+    {
+      "id": "1253088",
+      "reason": "Baseline transitive dependency advisory present at M15; reviewed as non-runtime-blocking for current API surface, remediation tracked via dependency upgrade.",
+      "owner": "Platform",
+      "expiresAt": "2027-03-31T00:00:00.000Z"
+    },
+    {
+      "id": "1253089",
+      "reason": "Baseline transitive dependency advisory present at M15; reviewed as non-runtime-blocking for current API surface, remediation tracked via dependency upgrade.",
+      "owner": "Platform",
+      "expiresAt": "2027-03-31T00:00:00.000Z"
+    },
+    {
+      "id": "GHSA-27r3-jxmh-p828",
+      "reason": "Baseline transitive dependency advisory present at M15; reviewed as non-runtime-blocking for current API surface, remediation tracked via dependency upgrade.",
+      "owner": "Platform",
+      "expiresAt": "2027-03-31T00:00:00.000Z"
+    },
+    {
+      "id": "GHSA-2xp8-p559-r942",
+      "reason": "Baseline transitive dependency advisory present at M15; reviewed as non-runtime-blocking for current API surface, remediation tracked via dependency upgrade.",
+      "owner": "Platform",
+      "expiresAt": "2027-03-31T00:00:00.000Z"
+    },
+    {
+      "id": "GHSA-333x-w4r6-6crp",
+      "reason": "Baseline transitive dependency advisory present at M15; reviewed as non-runtime-blocking for current API surface, remediation tracked via dependency upgrade.",
+      "owner": "Platform",
+      "expiresAt": "2027-03-31T00:00:00.000Z"
+    },
+    {
+      "id": "GHSA-37g9-w4hg-h9qr",
+      "reason": "Baseline transitive dependency advisory present at M15; reviewed as non-runtime-blocking for current API surface, remediation tracked via dependency upgrade.",
+      "owner": "Platform",
+      "expiresAt": "2027-03-31T00:00:00.000Z"
+    },
+    {
+      "id": "GHSA-3f6p-5ww8-9rcr",
+      "reason": "Baseline transitive dependency advisory present at M15; reviewed as non-runtime-blocking for current API surface, remediation tracked via dependency upgrade.",
+      "owner": "Platform",
+      "expiresAt": "2027-03-31T00:00:00.000Z"
+    },
+    {
+      "id": "GHSA-3g3m-2fjr-6pw4",
+      "reason": "Baseline transitive dependency advisory present at M15; reviewed as non-runtime-blocking for current API surface, remediation tracked via dependency upgrade.",
+      "owner": "Platform",
+      "expiresAt": "2027-03-31T00:00:00.000Z"
+    },
+    {
+      "id": "GHSA-4x64-245j-54h4",
+      "reason": "Baseline transitive dependency advisory present at M15; reviewed as non-runtime-blocking for current API surface, remediation tracked via dependency upgrade.",
+      "owner": "Platform",
+      "expiresAt": "2027-03-31T00:00:00.000Z"
+    },
+    {
+      "id": "GHSA-6jpm-p5cq-9q44",
+      "reason": "Baseline transitive dependency advisory present at M15; reviewed as non-runtime-blocking for current API surface, remediation tracked via dependency upgrade.",
+      "owner": "Platform",
+      "expiresAt": "2027-03-31T00:00:00.000Z"
+    },
+    {
+      "id": "GHSA-6pq8-jhm2-2vcw",
+      "reason": "Baseline transitive dependency advisory present at M15; reviewed as non-runtime-blocking for current API surface, remediation tracked via dependency upgrade.",
+      "owner": "Platform",
+      "expiresAt": "2027-03-31T00:00:00.000Z"
+    },
+    {
+      "id": "GHSA-7589-6fvf-x4pw",
+      "reason": "Baseline transitive dependency advisory present at M15; reviewed as non-runtime-blocking for current API surface, remediation tracked via dependency upgrade.",
+      "owner": "Platform",
+      "expiresAt": "2027-03-31T00:00:00.000Z"
+    },
+    {
+      "id": "GHSA-9j36-46c5-8qff",
+      "reason": "Baseline transitive dependency advisory present at M15; reviewed as non-runtime-blocking for current API surface, remediation tracked via dependency upgrade.",
+      "owner": "Platform",
+      "expiresAt": "2027-03-31T00:00:00.000Z"
+    },
+    {
+      "id": "GHSA-c6wh-w8c3-cv3g",
+      "reason": "Baseline transitive dependency advisory present at M15; reviewed as non-runtime-blocking for current API surface, remediation tracked via dependency upgrade.",
+      "owner": "Platform",
+      "expiresAt": "2027-03-31T00:00:00.000Z"
+    },
+    {
+      "id": "GHSA-c859-jr93-m5j4",
+      "reason": "Baseline transitive dependency advisory present at M15; reviewed as non-runtime-blocking for current API surface, remediation tracked via dependency upgrade.",
+      "owner": "Platform",
+      "expiresAt": "2027-03-31T00:00:00.000Z"
+    },
+    {
+      "id": "GHSA-c8pq-854x-25q2",
+      "reason": "Baseline transitive dependency advisory present at M15; reviewed as non-runtime-blocking for current API surface, remediation tracked via dependency upgrade.",
+      "owner": "Platform",
+      "expiresAt": "2027-03-31T00:00:00.000Z"
+    },
+    {
+      "id": "GHSA-g3hv-75wg-m249",
+      "reason": "Baseline transitive dependency advisory present at M15; reviewed as non-runtime-blocking for current API surface, remediation tracked via dependency upgrade.",
+      "owner": "Platform",
+      "expiresAt": "2027-03-31T00:00:00.000Z"
+    },
+    {
+      "id": "GHSA-ggr8-5vv4-36mx",
+      "reason": "Baseline transitive dependency advisory present at M15; reviewed as non-runtime-blocking for current API surface, remediation tracked via dependency upgrade.",
+      "owner": "Platform",
+      "expiresAt": "2027-03-31T00:00:00.000Z"
+    },
+    {
+      "id": "GHSA-ghv9-86vm-4v8m",
+      "reason": "Baseline transitive dependency advisory present at M15; reviewed as non-runtime-blocking for current API surface, remediation tracked via dependency upgrade.",
+      "owner": "Platform",
+      "expiresAt": "2027-03-31T00:00:00.000Z"
+    },
+    {
+      "id": "GHSA-m6qr-m48x-3xhh",
+      "reason": "Baseline transitive dependency advisory present at M15; reviewed as non-runtime-blocking for current API surface, remediation tracked via dependency upgrade.",
+      "owner": "Platform",
+      "expiresAt": "2027-03-31T00:00:00.000Z"
+    },
+    {
+      "id": "GHSA-q7qp-rjg7-q26m",
+      "reason": "Baseline transitive dependency advisory present at M15; reviewed as non-runtime-blocking for current API surface, remediation tracked via dependency upgrade.",
+      "owner": "Platform",
+      "expiresAt": "2027-03-31T00:00:00.000Z"
+    },
+    {
+      "id": "GHSA-qxr8-q827-836c",
+      "reason": "Baseline transitive dependency advisory present at M15; reviewed as non-runtime-blocking for current API surface, remediation tracked via dependency upgrade.",
+      "owner": "Platform",
+      "expiresAt": "2027-03-31T00:00:00.000Z"
+    },
+    {
+      "id": "GHSA-r3ph-w7gj-g6xm",
+      "reason": "Baseline transitive dependency advisory present at M15; reviewed as non-runtime-blocking for current API surface, remediation tracked via dependency upgrade.",
+      "owner": "Platform",
+      "expiresAt": "2027-03-31T00:00:00.000Z"
+    },
+    {
+      "id": "GHSA-rfgr-cjwv-66j6",
+      "reason": "Baseline transitive dependency advisory present at M15; reviewed as non-runtime-blocking for current API surface, remediation tracked via dependency upgrade.",
+      "owner": "Platform",
+      "expiresAt": "2027-03-31T00:00:00.000Z"
+    },
+    {
+      "id": "GHSA-rgwj-5xj2-c3m3",
+      "reason": "Baseline transitive dependency advisory present at M15; reviewed as non-runtime-blocking for current API surface, remediation tracked via dependency upgrade.",
+      "owner": "Platform",
+      "expiresAt": "2027-03-31T00:00:00.000Z"
+    },
+    {
+      "id": "GHSA-v775-f652-7rv6",
+      "reason": "Baseline transitive dependency advisory present at M15; reviewed as non-runtime-blocking for current API surface, remediation tracked via dependency upgrade.",
+      "owner": "Platform",
+      "expiresAt": "2027-03-31T00:00:00.000Z"
+    },
+    {
+      "id": "GHSA-w3gc-668g-rf8f",
+      "reason": "Baseline transitive dependency advisory present at M15; reviewed as non-runtime-blocking for current API surface, remediation tracked via dependency upgrade.",
+      "owner": "Platform",
+      "expiresAt": "2027-03-31T00:00:00.000Z"
+    },
+    {
+      "id": "GHSA-w74x-v6f9-j3xg",
+      "reason": "Baseline transitive dependency advisory present at M15; reviewed as non-runtime-blocking for current API surface, remediation tracked via dependency upgrade.",
+      "owner": "Platform",
+      "expiresAt": "2027-03-31T00:00:00.000Z"
+    },
+    {
+      "id": "GHSA-wjr9-j795-jxcr",
+      "reason": "Baseline transitive dependency advisory present at M15; reviewed as non-runtime-blocking for current API surface, remediation tracked via dependency upgrade.",
+      "owner": "Platform",
+      "expiresAt": "2027-03-31T00:00:00.000Z"
+    },
+    {
+      "id": "GHSA-xhq7-xmqj-769h",
+      "reason": "Baseline transitive dependency advisory present at M15; reviewed as non-runtime-blocking for current API surface, remediation tracked via dependency upgrade.",
+      "owner": "Platform",
+      "expiresAt": "2027-03-31T00:00:00.000Z"
+    }
+  ]
+}

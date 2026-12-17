@@ -1,4 +1,4 @@
-import { Controller, Get, Header, Param, Query } from '@nestjs/common';
+import { Controller, Get, Header, Param, Query, Res } from '@nestjs/common';
 import {
   ApiNotFoundResponse,
   ApiOkResponse,
@@ -6,6 +6,8 @@ import {
   ApiQuery,
   ApiTags,
 } from '@nestjs/swagger';
+import type { Response } from 'express';
+import { PublicReadService } from '../../../shared/cache/stale-read.service';
 import { toLimit } from '../../../shared/cross-cutting/pagination';
 import { Public } from '../../../shared/cross-cutting/decorators';
 import { CommerceFacadePort } from '../application/facades/commerce-facade-port';
@@ -28,7 +30,10 @@ import {
 @Public()
 @ApiTags('Catalog')
 export class CatalogController {
-  constructor(private readonly commerce: CommerceFacadePort) {}
+  constructor(
+    private readonly commerce: CommerceFacadePort,
+    private readonly publicRead: PublicReadService,
+  ) {}
 
   @Get()
   @Header('Cache-Control', 'public, max-age=60')
@@ -72,6 +77,7 @@ export class CatalogController {
     @Query('lifeStage') lifeStage?: string,
     @Query('condition') condition?: string,
     @Query('q') q?: string,
+    @Res({ passthrough: true }) res?: Response,
   ): Promise<{
     data: ProductSummaryDto[];
     meta: {
@@ -86,9 +92,19 @@ export class CatalogController {
       ...(condition ? { condition } : {}),
       ...(q ? { q } : {}),
     };
-    const result = await this.commerce.listProducts(
-      new ListProductsQuery(pageLimit, cursor, filters),
-    );
+    const result = await this.publicRead.serve({
+      key: this.publicRead.key('catalog:products', {
+        limit: pageLimit,
+        cursor: cursor ?? '',
+        ...filters,
+      }),
+      route: 'GET /products',
+      response: res as Response,
+      loader: () =>
+        this.commerce.listProducts(
+          new ListProductsQuery(pageLimit, cursor, filters),
+        ),
+    });
     return {
       data: result.data,
       meta: {
@@ -112,7 +128,15 @@ export class CatalogController {
       'PDP payload varying by product type (variants, members, slots, external link).',
   })
   @ApiNotFoundResponse({ description: 'RESOURCE_NOT_FOUND — unknown slug.' })
-  getProduct(@Param('slug') slug: string): Promise<ProductDetailDto> {
-    return this.commerce.getProduct(new GetProductQuery(slug));
+  getProduct(
+    @Param('slug') slug: string,
+    @Res({ passthrough: true }) res: Response,
+  ): Promise<ProductDetailDto> {
+    return this.publicRead.serve({
+      key: this.publicRead.key('catalog:product', { slug }),
+      route: 'GET /products/:slug',
+      response: res,
+      loader: () => this.commerce.getProduct(new GetProductQuery(slug)),
+    });
   }
 }

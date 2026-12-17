@@ -1,3 +1,4 @@
+import { InvalidatePublicCache } from '../../../shared/cache/public-cache-invalidation';
 import {
   Body,
   Controller,
@@ -43,6 +44,7 @@ import { ListVariantStockMovementsQuery } from '../application/queries/catalog.q
 @Controller('admin')
 @ApiTags('Catalog')
 @ApiBearerAuth()
+@InvalidatePublicCache('public:catalog:')
 export class AdminProductVariantsController {
   constructor(private readonly commerce: CommerceFacadePort) {}
 

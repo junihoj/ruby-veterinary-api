@@ -469,6 +469,31 @@ export class EnvVariables {
   })
   CACHE_MAX_ENTRIES: string = '1000';
 
+  // M15 resilience and hardening
+  @IsOptional()
+  @Matches(/^\d+$/, {
+    message: 'STALE_IF_ERROR_SECONDS must be a positive integer.',
+  })
+  STALE_IF_ERROR_SECONDS: string = '86400';
+
+  @IsOptional()
+  @IsIn(['memory', 'redis'])
+  THROTTLE_STORE: string = 'memory';
+
+  @IsOptional()
+  @IsString()
+  REDIS_URL?: string;
+
+  @IsOptional()
+  @IsIn(['true', 'false'])
+  AI_REQUIRED: string = 'true';
+
+  @IsOptional()
+  @Matches(/^\d+$/, {
+    message: 'REQUEST_BODY_LIMIT_BYTES must be a positive integer.',
+  })
+  REQUEST_BODY_LIMIT_BYTES: string = '1048576';
+
   @IsOptional()
   @Matches(/^\d+$/, {
     message: 'IDEMPOTENCY_RETENTION_HOURS must be a positive integer.',
@@ -647,6 +672,7 @@ export interface AiConfig {
   ragMinScore: number;
   ocrEnabled: boolean;
   ingestionTickMs: number;
+  required: boolean;
 }
 
 export interface ChatConfig {
@@ -736,6 +762,14 @@ export interface MetricsConfig {
 export interface CacheConfig {
   ttlSeconds: number;
   maxEntries: number;
+  staleIfErrorSeconds: number;
+}
+
+export type ThrottleStoreName = 'memory' | 'redis';
+
+export interface ThrottleConfig {
+  store: ThrottleStoreName;
+  redisUrl?: string;
 }
 
 export interface OperationsConfig {
@@ -834,6 +868,8 @@ export interface AppConfig {
   jobs: JobsConfig;
   metrics: MetricsConfig;
   cache: CacheConfig;
+  throttle: ThrottleConfig;
+  requestBodyLimitBytes: number;
   auditMaxDiffBytes: number;
   idempotencyRetentionHours: number;
   operations: OperationsConfig;
@@ -1074,10 +1110,55 @@ function assertCommerceConfig(env: EnvVariables): void {
   }
 }
 
-export function buildAppConfig(env: EnvVariables): AppConfig {
+/**
+ * Single production safety gate (M15). Development and test remain permissive
+ * enough for local tooling and suites; production fails closed on every
+ * missing or unsafe integration setting.
+ */
+export function assertProductionConfig(env: EnvVariables): void {
+  if (env.THROTTLE_STORE === 'redis') {
+    if (!env.REDIS_URL || env.REDIS_URL.trim().length === 0) {
+      throw new Error('REDIS_URL is required when THROTTLE_STORE=redis.');
+    }
+    let parsed: URL;
+    try {
+      parsed = new URL(env.REDIS_URL);
+    } catch {
+      throw new Error(
+        'REDIS_URL must be an absolute redis:// or rediss:// URL.',
+      );
+    }
+    if (parsed.protocol !== 'redis:' && parsed.protocol !== 'rediss:') {
+      throw new Error('REDIS_URL must use redis:// or rediss://.');
+    }
+  }
+  requirePositiveInt('STALE_IF_ERROR_SECONDS', env.STALE_IF_ERROR_SECONDS);
+  requirePositiveInt('REQUEST_BODY_LIMIT_BYTES', env.REQUEST_BODY_LIMIT_BYTES);
+  const origins = env.CORS_ORIGINS.split(',')
+    .map((origin) => origin.trim())
+    .filter((origin) => origin.length > 0);
+  if (env.NODE_ENV === 'production') {
+    if (origins.length === 0 || origins.includes('*')) {
+      throw new Error(
+        'CORS_ORIGINS must list explicit origins (no wildcard) in production.',
+      );
+    }
+    if (
+      env.AI_REQUIRED === 'true' &&
+      (!env.OPENAI_API_KEY || env.OPENAI_API_KEY.trim().length === 0)
+    ) {
+      throw new Error(
+        'OPENAI_API_KEY is required in production when AI_REQUIRED=true (set AI_REQUIRED=false to run degraded).',
+      );
+    }
+  }
   assertEmailConfig(env);
   assertCommerceConfig(env);
   assertIdentityConfig(env);
+}
+
+export function buildAppConfig(env: EnvVariables): AppConfig {
+  assertProductionConfig(env);
   requirePositiveInt('CHAT_RETENTION_DAYS', env.CHAT_RETENTION_DAYS, 3650);
   const s3 =
     env.S3_ENDPOINT && env.S3_ACCESS_KEY && env.S3_SECRET_KEY
@@ -1167,6 +1248,7 @@ export function buildAppConfig(env: EnvVariables): AppConfig {
       ragMinScore: Number(env.RAG_MIN_SCORE),
       ocrEnabled: env.OCR_ENABLED === 'true',
       ingestionTickMs: Number(env.AI_INGESTION_TICK_MS),
+      required: env.AI_REQUIRED === 'true',
     },
     chat: {
       sessionTtlMinutes: Number(env.CHAT_SESSION_TTL_MINUTES),
@@ -1231,7 +1313,13 @@ export function buildAppConfig(env: EnvVariables): AppConfig {
     cache: {
       ttlSeconds: Number(env.CACHE_TTL_SECONDS),
       maxEntries: Number(env.CACHE_MAX_ENTRIES),
+      staleIfErrorSeconds: Number(env.STALE_IF_ERROR_SECONDS),
     },
+    throttle: {
+      store: env.THROTTLE_STORE as ThrottleStoreName,
+      ...(env.REDIS_URL ? { redisUrl: env.REDIS_URL } : {}),
+    },
+    requestBodyLimitBytes: Number(env.REQUEST_BODY_LIMIT_BYTES),
     auditMaxDiffBytes: Number(env.AUDIT_MAX_DIFF_BYTES),
     idempotencyRetentionHours: Number(env.IDEMPOTENCY_RETENTION_HOURS),
     operations: {

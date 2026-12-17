@@ -1,3 +1,4 @@
+import { InvalidatePublicCache } from '../../../shared/cache/public-cache-invalidation';
 import {
   Body,
   Controller,
@@ -59,6 +60,7 @@ export class ProductCategoriesController {
 @ApiTags('Catalog')
 @ApiBearerAuth()
 @Requires({ permissions: ['catalog:write'] })
+@InvalidatePublicCache('public:catalog:')
 export class AdminProductCategoriesController {
   constructor(private readonly commerce: CommerceFacadePort) {}
 

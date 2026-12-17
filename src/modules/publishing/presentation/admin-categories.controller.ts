@@ -1,3 +1,4 @@
+import { InvalidatePublicCache } from '../../../shared/cache/public-cache-invalidation';
 import {
   Controller,
   Delete,
@@ -28,6 +29,7 @@ import { PublishingFacadePort } from '../application/facades/publishing-facade-p
 @ApiTags('Publishing')
 @ApiBearerAuth()
 @Requires({ permissions: ['content:delete'] })
+@InvalidatePublicCache('public:publishing:')
 export class AdminCategoriesController {
   constructor(private readonly publishing: PublishingFacadePort) {}
 

@@ -1,3 +1,4 @@
+import { InvalidatePublicCache } from '../../../shared/cache/public-cache-invalidation';
 import {
   Body,
   Controller,
@@ -8,6 +9,7 @@ import {
   Param,
   Patch,
   Post,
+  Res,
 } from '@nestjs/common';
 import {
   ApiBadRequestResponse,
@@ -20,6 +22,8 @@ import {
   ApiTags,
   ApiUnauthorizedResponse,
 } from '@nestjs/swagger';
+import type { Response } from 'express';
+import { PublicReadService } from '../../../shared/cache/stale-read.service';
 import { Public, Requires } from '../../../shared/cross-cutting/decorators';
 import { CreateTagCommand } from '../application/commands/create-tag.command';
 import { UpdateTagCommand } from '../application/commands/update-tag.command';
@@ -33,16 +37,25 @@ import { ListTagsQuery } from '../application/queries/list-tags.query';
 
 @Controller('tags')
 @ApiTags('Publishing')
+@InvalidatePublicCache('public:publishing:')
 export class TagsController {
-  constructor(private readonly publishing: PublishingFacadePort) {}
+  constructor(
+    private readonly publishing: PublishingFacadePort,
+    private readonly publicRead: PublicReadService,
+  ) {}
 
   @Get()
   @Public()
   @Header('Cache-Control', 'public, max-age=60')
   @ApiOperation({ operationId: 'listTags', summary: 'List tags' })
   @ApiOkResponse({ description: 'Tags in name order.' })
-  list(): Promise<TagDto[]> {
-    return this.publishing.listTags(new ListTagsQuery());
+  list(@Res({ passthrough: true }) res: Response): Promise<TagDto[]> {
+    return this.publicRead.serve({
+      key: this.publicRead.key('publishing:tags'),
+      route: 'GET /tags',
+      response: res,
+      loader: () => this.publishing.listTags(new ListTagsQuery()),
+    });
   }
 
   @Post()

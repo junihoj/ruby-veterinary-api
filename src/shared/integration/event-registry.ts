@@ -1,3 +1,4 @@
+import { AiProviderUnavailable } from '../../modules/ai-assistant/application/events/ai-provider-unavailable.event';
 import { ChatMessageReceived } from '../../modules/care-messaging/application/events/chat-message-received.event';
 import { ChatSessionExpired } from '../../modules/care-messaging/application/events/chat-session-expired.event';
 import { ChatSessionStarted } from '../../modules/care-messaging/application/events/chat-session-started.event';
@@ -100,6 +101,7 @@ export const INTEGRATION_EVENT_TYPES: Readonly<
   DataExportReady: DataExportReady,
   AccountDeletionRequested: AccountDeletionRequested,
   OutboxEventDead: OutboxEventDead,
+  AiProviderUnavailable: AiProviderUnavailable,
 };
 
 export function reconstructIntegrationEvent(

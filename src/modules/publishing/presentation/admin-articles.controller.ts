@@ -1,3 +1,4 @@
+import { InvalidatePublicCache } from '../../../shared/cache/public-cache-invalidation';
 import {
   Controller,
   Delete,
@@ -37,6 +38,7 @@ import { ListAdminArticlesQuery } from '../application/queries/list-admin-articl
 @ApiTags('Publishing')
 @ApiBearerAuth()
 @Requires({ permissions: ['content:write'] })
+@InvalidatePublicCache('public:publishing:')
 export class AdminArticlesController {
   constructor(private readonly publishing: PublishingFacadePort) {}
 

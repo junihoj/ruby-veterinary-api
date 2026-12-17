@@ -4,12 +4,14 @@ import {
   Inject,
   Injectable,
   Logger,
+  Optional,
 } from '@nestjs/common';
 import { randomUUID } from 'node:crypto';
 import { Prisma } from '../../../../generated/prisma/client';
 import { APP_CONFIG, type AppConfig } from '../../../../config/config.types';
 import { CachePort } from '../../../../shared/cache/cache.port';
 import { PrefixedId } from '../../../../shared/kernel/domain/prefixed-id';
+import { MalwareScannerPort } from '../../../../shared/storage/malware-scanner.port';
 import { ObjectStoragePort } from '../../../../shared/storage/object-storage.port';
 import {
   confirmStoredMedia,
@@ -76,6 +78,7 @@ export class ClinicAdminService {
     private readonly documents: DocumentRepository,
     private readonly storage: ObjectStoragePort,
     private readonly cache: CachePort,
+    @Optional() private readonly scanner?: MalwareScannerPort,
   ) {}
 
   // -------------------------------------------------------------------------
@@ -880,11 +883,16 @@ export class ClinicAdminService {
     height: number;
     checksum: string;
   }> {
-    return confirmStoredMedia(this.storage, objectKey, {
-      maxBytes: this.config.media.maxBytes,
-      maxPixels: 40_000_000,
-      allowedMimeTypes: this.config.media.mimeTypes,
-    });
+    return confirmStoredMedia(
+      this.storage,
+      objectKey,
+      {
+        maxBytes: this.config.media.maxBytes,
+        maxPixels: 40_000_000,
+        allowedMimeTypes: this.config.media.mimeTypes,
+      },
+      this.scanner,
+    );
   }
 
   private async writeRenditions(

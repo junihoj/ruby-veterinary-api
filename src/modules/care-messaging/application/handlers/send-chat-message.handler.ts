@@ -270,6 +270,7 @@ export class SendChatMessageHandler {
       type: 'done',
       messageSeq: seq,
       ...(result.citations.length > 0 ? { citations: result.citations } : {}),
+      ...(result.offerHandoff ? { offerHandoff: true } : {}),
     });
 
     if (result.promptTokens + result.completionTokens > 0) {

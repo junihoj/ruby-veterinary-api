@@ -1,4 +1,7 @@
-import { Inject, Injectable } from '@nestjs/common';
+import { Inject, Injectable, Logger } from '@nestjs/common';
+import { MetricsService } from '../../../../shared/observability/metrics.service';
+import { IntegrationEventPublisher } from '../../../../shared/integration/integration-event-publisher';
+import { AiProviderUnavailable } from '../events/ai-provider-unavailable.event';
 import { APP_CONFIG, type AppConfig } from '../../../../config/config.types';
 import { EmbeddingPort } from '../ports/embedding-port';
 import { LlmPort } from '../ports/llm-port';
@@ -16,11 +19,15 @@ const FALLBACK_MIN_SCORE = 0.5;
 
 @Injectable()
 export class AnswerHandler {
+  private readonly logger = new Logger(AnswerHandler.name);
+
   constructor(
     @Inject(EmbeddingPort) private readonly embeddings: EmbeddingPort,
     @Inject(LlmPort) private readonly llm: LlmPort,
     private readonly retriever: PgvectorRetriever,
     @Inject(APP_CONFIG) private readonly config: AppConfig,
+    private readonly metrics?: MetricsService,
+    private readonly events?: IntegrationEventPublisher,
   ) {}
 
   async execute(
@@ -91,10 +98,26 @@ export class AnswerHandler {
         promptTokens: completion.promptTokens,
         completionTokens: completion.completionTokens,
       };
-    } catch {
+    } catch (error) {
+      this.metrics?.increment('ai_provider_failures_total');
+      this.logger.warn(
+        `AI provider unavailable; returning fixed fallback: ${error instanceof Error ? error.message : String(error)}`,
+      );
+      void this.events
+        ?.publish(
+          new AiProviderUnavailable(
+            {
+              hourBucket: new Date().toISOString().slice(0, 13),
+              reason: 'provider_failure',
+            },
+            { aggregateType: 'AiAssistant' },
+          ),
+        )
+        .catch(() => undefined);
       return this.unsure(
-        `I'm not sure right now. Please call the clinic at ${phone} or contact us at ${contact}.`,
+        `The assistant is temporarily unavailable. A team member will follow up with you shortly. If this is urgent, please call the clinic at ${phone}.`,
         onToken,
+        true,
       );
     }
   }
@@ -102,6 +125,7 @@ export class AnswerHandler {
   private unsure(
     text: string,
     onToken?: (token: string) => void,
+    providerUnavailable = false,
   ): AnswerResult {
     onToken?.(text);
     return {
@@ -110,6 +134,9 @@ export class AnswerHandler {
       weakRetrieval: true,
       promptTokens: 0,
       completionTokens: 0,
+      ...(providerUnavailable
+        ? { offerHandoff: true, providerUnavailable: true }
+        : {}),
     };
   }
 }

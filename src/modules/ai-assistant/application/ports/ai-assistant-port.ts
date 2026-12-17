@@ -29,6 +29,9 @@ export interface AnswerResult {
   weakRetrieval: boolean;
   promptTokens: number;
   completionTokens: number;
+  /** M15: provider outage fixed reply; client should offer staff handoff. */
+  offerHandoff?: boolean;
+  providerUnavailable?: boolean;
 }
 
 export type DocumentCategory =

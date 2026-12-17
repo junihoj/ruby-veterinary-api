@@ -1,6 +1,9 @@
 import { Module, MiddlewareConsumer, NestModule } from '@nestjs/common';
 import { APP_GUARD } from '@nestjs/core';
 import { ThrottlerGuard, ThrottlerModule } from '@nestjs/throttler';
+import { APP_CONFIG, type AppConfig } from './config/config.types';
+import { MetricsService } from './shared/observability/metrics.service';
+import { createThrottlerOptions } from './shared/throttling/redis-throttler.storage';
 import { ConfigModule } from './config/config.module';
 import { PrismaModule } from './prisma/prisma.module';
 import { RequestIdMiddleware } from './shared/cross-cutting/request-id.middleware';
@@ -42,7 +45,11 @@ import { OperationsModule } from './modules/operations/operations.module';
     StorageModule,
     // Rate limits (api-specification.md §Rate Limits): public reads are
     // 120 req/min per IP; auth routes tighten to 10 per 10 min with @Throttle.
-    ThrottlerModule.forRoot([{ ttl: 60_000, limit: 120 }]),
+    ThrottlerModule.forRootAsync({
+      inject: [APP_CONFIG, MetricsService],
+      useFactory: (config: AppConfig, metrics: MetricsService) =>
+        createThrottlerOptions(config, metrics),
+    }),
     HealthModule,
     IdentityModule,
     ClinicContentModule,

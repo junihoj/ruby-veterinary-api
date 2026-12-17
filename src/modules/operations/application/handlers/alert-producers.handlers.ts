@@ -7,6 +7,7 @@ import { EmergencyDetected } from '../../../care-messaging/application/events/em
 import { HandoffRequested } from '../../../care-messaging/application/events/handoff-requested.event';
 import { PrivateDataDetected } from '../../../care-messaging/application/events/private-data-detected.event';
 import { PaymentFailed } from '../../../commerce/application/events/payment-failed.event';
+import { AiProviderUnavailable } from '../../../ai-assistant/application/events/ai-provider-unavailable.event';
 import { PaymentWebhookRejected } from '../../../commerce/application/events/payment-webhook-rejected.event';
 import { SubscriptionRenewalFailed } from '../../../commerce/application/events/subscription-renewal-failed.event';
 import { AlertRaised } from '../../../notifications/application/events/alert-raised.event';
@@ -271,5 +272,24 @@ export class AlertRaisedAlertHandler implements IEventHandler<AlertRaised> {
         },
       });
     }
+  }
+}
+
+@EventsHandler(AiProviderUnavailable)
+export class AiProviderUnavailableAlertHandler implements IEventHandler<AiProviderUnavailable> {
+  constructor(private readonly alerts: AlertService) {}
+
+  async handle(event: AiProviderUnavailable): Promise<void> {
+    const p = event.payload;
+    await this.alerts.raise({
+      type: 'ai_provider_unavailable',
+      severity: 'warning',
+      title: 'AI assistant provider unavailable',
+      summary: `The AI assistant failed and returned the safe fallback: ${p.reason}.`,
+      sourceType: 'ai_assistant',
+      sourceId: p.hourBucket,
+      dedupeKey: `ai_provider_unavailable:${p.hourBucket}`,
+      payload: { hourBucket: p.hourBucket, reason: p.reason },
+    });
   }
 }

@@ -1,3 +1,4 @@
+import { InvalidatePublicCache } from '../../../shared/cache/public-cache-invalidation';
 import {
   Body,
   Controller,
@@ -8,6 +9,7 @@ import {
   Param,
   Patch,
   Post,
+  Res,
 } from '@nestjs/common';
 import {
   ApiBadRequestResponse,
@@ -20,6 +22,8 @@ import {
   ApiTags,
   ApiUnauthorizedResponse,
 } from '@nestjs/swagger';
+import type { Response } from 'express';
+import { PublicReadService } from '../../../shared/cache/stale-read.service';
 import { Public, Requires } from '../../../shared/cross-cutting/decorators';
 import { CreateCategoryCommand } from '../application/commands/create-category.command';
 import { UpdateCategoryCommand } from '../application/commands/update-category.command';
@@ -33,16 +37,25 @@ import { ListCategoriesQuery } from '../application/queries/list-categories.quer
 
 @Controller('categories')
 @ApiTags('Publishing')
+@InvalidatePublicCache('public:publishing:')
 export class CategoriesController {
-  constructor(private readonly publishing: PublishingFacadePort) {}
+  constructor(
+    private readonly publishing: PublishingFacadePort,
+    private readonly publicRead: PublicReadService,
+  ) {}
 
   @Get()
   @Public()
   @Header('Cache-Control', 'public, max-age=60')
   @ApiOperation({ operationId: 'listCategories', summary: 'List categories' })
   @ApiOkResponse({ description: 'Categories in display order.' })
-  list(): Promise<CategoryDto[]> {
-    return this.publishing.listCategories(new ListCategoriesQuery());
+  list(@Res({ passthrough: true }) res: Response): Promise<CategoryDto[]> {
+    return this.publicRead.serve({
+      key: this.publicRead.key('publishing:categories'),
+      route: 'GET /categories',
+      response: res,
+      loader: () => this.publishing.listCategories(new ListCategoriesQuery()),
+    });
   }
 
   @Post()

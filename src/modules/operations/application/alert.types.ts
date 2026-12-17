@@ -14,7 +14,8 @@ export type AlertType =
   | 'low_stock'
   | 'notification_dead'
   | 'outbox_dead'
-  | 'subscription_renewal_failed';
+  | 'subscription_renewal_failed'
+  | 'ai_provider_unavailable';
 
 export interface AlertDto {
   id: string;

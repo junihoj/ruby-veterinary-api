@@ -1,5 +1,5 @@
 import { randomUUID } from 'node:crypto';
-import { Inject, Logger } from '@nestjs/common';
+import { Inject, Logger, Optional } from '@nestjs/common';
 import {
   CommandHandler,
   ICommandHandler,
@@ -7,6 +7,7 @@ import {
   IQueryHandler,
 } from '@nestjs/cqrs';
 import { APP_CONFIG, type AppConfig } from '../../../../config/config.types';
+import { MalwareScannerPort } from '../../../../shared/storage/malware-scanner.port';
 import { ObjectStoragePort } from '../../../../shared/storage/object-storage.port';
 import {
   confirmStoredMedia,
@@ -137,6 +138,7 @@ export class ConfirmProductMediaHandler implements ICommandHandler<ConfirmProduc
     @Inject(APP_CONFIG) private readonly config: AppConfig,
     private readonly media: ProductMediaRepository,
     private readonly storage: ObjectStoragePort,
+    @Optional() private readonly scanner?: MalwareScannerPort,
   ) {}
 
   async execute(command: ConfirmProductMediaCommand): Promise<ProductMediaDto> {
@@ -155,6 +157,7 @@ export class ConfirmProductMediaHandler implements ICommandHandler<ConfirmProduc
         maxPixels: 40_000_000,
         allowedMimeTypes: this.config.media.mimeTypes,
       },
+      this.scanner,
     );
     const renditions = await this.writeRenditions(
       existing.objectKey,

@@ -1,3 +1,4 @@
+import { InvalidatePublicCache } from '../../../shared/cache/public-cache-invalidation';
 import {
   Body,
   Controller,
@@ -25,6 +26,7 @@ import {
   ApiTags,
   ApiUnauthorizedResponse,
 } from '@nestjs/swagger';
+import { PublicReadService } from '../../../shared/cache/stale-read.service';
 import { toLimit } from '../../../shared/cross-cutting/pagination';
 import { envelope } from '../../../shared/cross-cutting/envelope';
 import type { Request, Response } from 'express';
@@ -56,8 +58,12 @@ import { ListArticlesQuery } from '../application/queries/list-articles.query';
 /** Public blog reads + staff article authoring (publishing.yaml M7). */
 @Controller('articles')
 @ApiTags('Publishing')
+@InvalidatePublicCache('public:publishing:')
 export class ArticlesController {
-  constructor(private readonly publishing: PublishingFacadePort) {}
+  constructor(
+    private readonly publishing: PublishingFacadePort,
+    private readonly publicRead: PublicReadService,
+  ) {}
 
   @Get()
   @Public()
@@ -84,6 +90,7 @@ export class ArticlesController {
     @Query('tag') tag?: string,
     @Query('limit') limit?: string,
     @Query('cursor') cursor?: string,
+    @Res({ passthrough: true }) res?: Response,
   ): Promise<{
     data: ArticleSummaryDto[];
     meta: {
@@ -91,12 +98,23 @@ export class ArticlesController {
     };
   }> {
     const pageLimit = toLimit(limit);
-    const result = await this.publishing.listArticles(
-      new ListArticlesQuery(pageLimit, cursor, {
-        ...(category ? { category } : {}),
-        ...(tag ? { tag } : {}),
+    const filters = {
+      ...(category ? { category } : {}),
+      ...(tag ? { tag } : {}),
+    };
+    const result = await this.publicRead.serve({
+      key: this.publicRead.key('publishing:articles', {
+        limit: pageLimit,
+        cursor: cursor ?? '',
+        ...filters,
       }),
-    );
+      route: 'GET /articles',
+      response: res as Response,
+      loader: () =>
+        this.publishing.listArticles(
+          new ListArticlesQuery(pageLimit, cursor, filters),
+        ),
+    });
     return {
       data: result.data,
       meta: {
@@ -117,10 +135,16 @@ export class ArticlesController {
     summary: 'Published historical→canonical article slug mappings',
   })
   @ApiOkResponse({ description: 'Deterministic redirect mappings.' })
-  listRedirects(): Promise<ArticleSlugRedirectDto[]> {
-    return this.publishing.listArticleRedirects(
-      new ListArticleRedirectsQuery(),
-    );
+  listRedirects(
+    @Res({ passthrough: true }) res: Response,
+  ): Promise<ArticleSlugRedirectDto[]> {
+    return this.publicRead.serve({
+      key: this.publicRead.key('publishing:article-redirects'),
+      route: 'GET /articles/redirects',
+      response: res,
+      loader: () =>
+        this.publishing.listArticleRedirects(new ListArticleRedirectsQuery()),
+    });
   }
 
   @Get(':slug')
@@ -149,8 +173,16 @@ export class ArticlesController {
     @Req() req: Request & { requestId?: string },
     @Res() res: Response,
   ): Promise<void> {
-    const result = await this.publishing.getArticle(new GetArticleQuery(slug));
-    res.setHeader('Cache-Control', 'public, max-age=60');
+    const result = await this.publicRead.serve({
+      key: this.publicRead.key('publishing:article', { slug }),
+      route: 'GET /articles/:slug',
+      response: res,
+      shouldCache: (value) => !isArticleRedirect(value),
+      loader: () => this.publishing.getArticle(new GetArticleQuery(slug)),
+    });
+    if (res.getHeader('X-Cache') !== 'stale') {
+      res.setHeader('Cache-Control', 'public, max-age=60');
+    }
     if (isArticleRedirect(result)) {
       res
         .status(301)

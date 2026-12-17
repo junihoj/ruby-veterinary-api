@@ -85,6 +85,9 @@ jobs:
       - name: Typecheck
         run: pnpm exec tsc --noEmit
 
+      - name: Dependency audit gate
+        run: pnpm audit:check
+
       - name: Lint
         run: pnpm exec eslint "src/**/*.ts" "test/**/*.ts"
 
@@ -108,3 +111,77 @@ jobs:
 
       - name: Spectral lint
         run: pnpm openapi:lint
+
+      - name: Secret scan
+        uses: gitleaks/gitleaks-action@v2
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+  perf-smoke:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: pgvector/pgvector:pg16
+        env:
+          POSTGRES_USER: ruby
+          POSTGRES_PASSWORD: ruby_dev
+          POSTGRES_DB: ruby_veterinary_dev
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U ruby -d ruby_veterinary_dev"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 20
+    env:
+      NODE_ENV: test
+      DATABASE_URL: postgresql://ruby:ruby_dev@localhost:5432/ruby_veterinary_dev
+      JWT_ACCESS_SECRET: ci-access-secret-not-for-production
+      JWT_REFRESH_SECRET: ci-refresh-secret-not-for-production
+      JOBS_ENABLED: "false"
+      OUTBOX_POLL_MS: "0"
+      THROTTLE_STORE: memory
+      PHARMACY_SLA_HOURS: "24"
+      LOW_STOCK_DEFAULT_THRESHOLD: "5"
+      OPS_DASHBOARD_CACHE_SECONDS: "30"
+      SWAGGER_ENABLED: "false"
+      EMAIL_TRANSPORT: json
+      EMAIL_FROM_ADDRESS: no-reply@ruby-veterinary.example.com
+      APP_PUBLIC_URL: http://localhost:3000
+      NEWSLETTER_TOKEN_SECRET: ci-newsletter-token-secret-not-for-production
+      NEWSLETTER_CONFIRM_REDIRECT_URL: http://localhost:3001/newsletter/confirmed
+      NEWSLETTER_UNSUBSCRIBE_REDIRECT_URL: http://localhost:3001/newsletter/unsubscribed
+      PAYMENT_PROVIDER: mock
+      OPENAI_API_KEY: ""
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 10
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: pnpm
+      - name: Install
+        run: pnpm install --frozen-lockfile
+      - name: Prisma client
+        run: pnpm prisma generate
+      - name: Migrate
+        run: pnpm prisma migrate deploy
+      - name: Seed
+        run: pnpm db:seed
+      - name: Build
+        run: pnpm build
+      - name: Start API
+        run: |
+          pnpm start:prod > api.log 2>&1 &
+          for attempt in $(seq 1 60); do
+            if curl -fsS http://localhost:3000/api/v1/health/live >/dev/null; then exit 0; fi
+            sleep 2
+          done
+          cat api.log
+          exit 1
+      - name: Perf smoke
+        run: |
+          pnpm perf:seed
+          pnpm perf:smoke

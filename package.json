@@ -30,7 +30,12 @@
     "openapi:lint": "spectral lint dist/openapi.json --ruleset .spectral.yaml --fail-severity error",
     "email:preview": "ts-node scripts/email-preview.ts",
     "staff:bootstrap": "ts-node scripts/staff-bootstrap.ts",
-    "ai:ingest": "ts-node scripts/ingest-rag-documents.ts"
+    "ai:ingest": "ts-node scripts/ingest-rag-documents.ts",
+    "audit:check": "ts-node scripts/audit-check.ts",
+    "ai:eval": "ts-node scripts/ai-eval.ts",
+    "perf:seed": "ts-node scripts/perf-fixtures.ts",
+    "perf:smoke": "ts-node scripts/perf-smoke.ts",
+    "perf:full": "k6 run perf/full.js"
   },
   "pnpm": {
     "onlyBuiltDependencies": [
@@ -64,6 +69,7 @@
     "csv-parse": "^7.0.3",
     "dotenv": "^18.0.7",
     "handlebars": "^4.7.10",
+    "helmet": "^9.0.0",
     "juice": "^11.0.1",
     "mammoth": "^1.13.0",
     "nodemailer": "^10.6.3",
@@ -71,6 +77,7 @@
     "pdf-parse": "^1.1.1",
     "pg": "^8.23.1",
     "pg-boss": "^12.40.0",
+    "redis": "^6.4.0",
     "reflect-metadata": "^0.2.2",
     "rxjs": "^7.8.1",
     "sharp": "^0.35.6",
