@@ -3,7 +3,10 @@ import type { IntegrationEventPublisher } from '../../../../shared/integration/i
 import type { JobsPort } from '../../../../shared/jobs/jobs.port';
 import type { IdentityFacadePort } from '../../../identity/application/facades/identity-facade-port';
 import { StockConflictError } from '../../infrastructure/errors';
-import type { PaymentGatewayPort } from '../../infrastructure/payment/payment-gateway.port';
+import {
+  PaymentGatewayUnavailableError,
+  type PaymentGatewayPort,
+} from '../../infrastructure/payment/payment-gateway.port';
 import type { OrderRepository } from '../../infrastructure/repositories/order.repository';
 import type { PaymentRepository } from '../../infrastructure/repositories/payment.repository';
 import type { SubscriptionRepository } from '../../infrastructure/repositories/subscription.repository';
@@ -228,5 +231,125 @@ describe('commerce/SubscriptionRenewalJob', () => {
       '00000000-0000-4000-8000-000000000001',
       'prescription_requires_review',
     );
+  });
+
+  it('compensates and schedules a retry with no success event when the stored charge throws', async () => {
+    const { job, mocks } = buildJob({
+      charge: jest.fn().mockRejectedValue(new PaymentGatewayUnavailableError()),
+    });
+    await job.scan();
+
+    expect(mocks.placeOrder).toHaveBeenCalledWith(
+      expect.objectContaining({
+        idempotencyKey: `sub:00000000-0000-4000-8000-000000000001:${DUE_AT.toISOString()}:1`,
+      }),
+    );
+    expect(mocks.charge).toHaveBeenCalledWith(
+      expect.objectContaining({
+        reference: 'sub_00000000-0000-4000-8000-000000000001_1767225600_1',
+      }),
+    );
+    // Compensation: cancel the pending order (which releases its reservation)
+    // and record the failed renewal attempt for dunning.
+    expect(mocks.cancelOrder).toHaveBeenCalledWith(
+      ORDER_ID,
+      'subscription_renewal_failed',
+      ['pending_payment'],
+    );
+    expect(mocks.confirmCapture).not.toHaveBeenCalled();
+    expect(mocks.markRenewalSucceeded).not.toHaveBeenCalled();
+    expect(mocks.recordRenewalSuccess).not.toHaveBeenCalled();
+    expect(mocks.markRenewalFailed).toHaveBeenCalledWith(
+      'renewal-1',
+      'payment_gateway_unavailable',
+    );
+    expect(mocks.recordRenewalFailure).toHaveBeenCalledWith(
+      '00000000-0000-4000-8000-000000000001',
+      expect.objectContaining({
+        failureReason: 'payment_gateway_unavailable',
+        nextRetryAt: expect.any(Date) as unknown,
+      }),
+    );
+    const events = (mocks.publish.mock.calls as unknown[][]).map(
+      (call) => call[0] as { eventName: string; payload?: unknown },
+    );
+    const names = events.map((event) => event.eventName);
+    expect(names).not.toContain('SubscriptionRenewed');
+    expect(names).not.toContain('PaymentCaptured');
+    const failed = events.find(
+      (event) => event.eventName === 'SubscriptionRenewalFailed',
+    );
+    // The failure event is the operations alert producer's source.
+    expect(failed).toBeDefined();
+    expect(failed?.payload).toMatchObject({
+      reason: 'payment_gateway_unavailable',
+    });
+  });
+
+  it('treats a bounded stored-charge timeout as unavailable without capturing or emitting success', async () => {
+    const { job, mocks } = buildJob({
+      charge: jest.fn(
+        () =>
+          new Promise((_, reject) => {
+            setTimeout(
+              () => reject(new PaymentGatewayUnavailableError('timeout')),
+              10,
+            );
+          }),
+      ),
+    });
+    await job.scan();
+
+    expect(mocks.cancelOrder).toHaveBeenCalledWith(
+      ORDER_ID,
+      'subscription_renewal_failed',
+      ['pending_payment'],
+    );
+    expect(mocks.confirmCapture).not.toHaveBeenCalled();
+    expect(mocks.markRenewalSucceeded).not.toHaveBeenCalled();
+    expect(mocks.recordRenewalSuccess).not.toHaveBeenCalled();
+    expect(mocks.markRenewalFailed).toHaveBeenCalledWith(
+      'renewal-1',
+      'payment_gateway_unavailable',
+    );
+    expect(mocks.recordRenewalFailure).toHaveBeenCalledWith(
+      '00000000-0000-4000-8000-000000000001',
+      expect.objectContaining({
+        failureReason: 'payment_gateway_unavailable',
+        nextRetryAt: expect.any(Date) as unknown,
+      }),
+    );
+    const names = (mocks.publish.mock.calls as unknown[][]).map(
+      (call) => (call[0] as { eventName: string }).eventName,
+    );
+    expect(names).not.toContain('SubscriptionRenewed');
+    expect(names).not.toContain('PaymentCaptured');
+    expect(names).toContain('SubscriptionRenewalFailed');
+  });
+
+  it('pauses dunning once provider-unavailable attempts are exhausted', async () => {
+    const { job, mocks } = buildJob({
+      currentAttempts: 2,
+      charge: jest.fn().mockRejectedValue(new PaymentGatewayUnavailableError()),
+    });
+    await job.scan();
+
+    expect(mocks.cancelOrder).toHaveBeenCalledWith(
+      ORDER_ID,
+      'subscription_renewal_failed',
+      ['pending_payment'],
+    );
+    expect(mocks.pauseWithReason).toHaveBeenCalledWith(
+      '00000000-0000-4000-8000-000000000001',
+      'payment_gateway_unavailable',
+    );
+    expect(mocks.recordRenewalFailure).toHaveBeenCalledWith(
+      '00000000-0000-4000-8000-000000000001',
+      expect.objectContaining({
+        failureReason: 'payment_gateway_unavailable',
+        nextRetryAt: null,
+      }),
+    );
+    expect(mocks.confirmCapture).not.toHaveBeenCalled();
   });
 });
