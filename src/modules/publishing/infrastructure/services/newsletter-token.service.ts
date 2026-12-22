@@ -58,11 +58,11 @@ export class NewsletterTokenService {
   }
 
   confirmUrl(token: string): string {
-    return `${this.config.email.appPublicUrl}/api/v1/newsletter/confirm?token=${encodeURIComponent(token)}`;
+    return `${this.config.newsletter.apiPublicUrl}/api/v1/newsletter/confirm?token=${encodeURIComponent(token)}`;
   }
 
   unsubscribeUrl(token: string): string {
-    return `${this.config.email.appPublicUrl}/api/v1/newsletter/unsubscribe?token=${encodeURIComponent(token)}`;
+    return `${this.config.newsletter.apiPublicUrl}/api/v1/newsletter/unsubscribe?token=${encodeURIComponent(token)}`;
   }
 
   verify(

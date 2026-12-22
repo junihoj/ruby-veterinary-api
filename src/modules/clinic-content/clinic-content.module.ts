@@ -13,6 +13,7 @@ import { ListServicesHandler } from './application/handlers/list-services.handle
 import { GetServiceHandler } from './application/handlers/get-service.handler';
 import { ListStaffHandler } from './application/handlers/list-staff.handler';
 import { GetStaffProfileByIdHandler } from './application/handlers/get-staff-profile-by-id.handler';
+import { GetStaffProfileBySlugHandler } from './application/handlers/get-staff-profile-by-slug.handler';
 import { GetStaffProfileByUserIdHandler } from './application/handlers/get-staff-profile-by-user-id.handler';
 import { ListStaffProfilesByIdsHandler } from './application/handlers/list-staff-profiles-by-ids.handler';
 import { ListDocumentsHandler } from './application/handlers/list-documents.handler';
@@ -45,6 +46,7 @@ import { ContentMediaCleanupJob } from './application/jobs/content-media-cleanup
     GetServiceHandler,
     ListStaffHandler,
     GetStaffProfileByIdHandler,
+    GetStaffProfileBySlugHandler,
     GetStaffProfileByUserIdHandler,
     ListStaffProfilesByIdsHandler,
     ListDocumentsHandler,

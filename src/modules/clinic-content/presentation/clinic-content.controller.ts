@@ -23,6 +23,7 @@ import { GetClinicContactQuery } from '../application/queries/get-clinic-contact
 import { GetClinicHoursQuery } from '../application/queries/get-clinic-hours.query';
 import { GetDocumentDownloadQuery } from '../application/queries/get-document-download.query';
 import { GetServiceQuery } from '../application/queries/get-service.query';
+import { GetStaffProfileBySlugQuery } from '../application/queries/get-staff-profile-by-slug.query';
 import { ListDocumentsQuery } from '../application/queries/list-documents.query';
 import { ListServicesQuery } from '../application/queries/list-services.query';
 import { ListStaffQuery } from '../application/queries/list-staff.query';
@@ -205,6 +206,30 @@ export class ClinicContentController {
         },
       },
     };
+  }
+
+  @Get('staff/:slug')
+  @HttpCode(HttpStatus.OK)
+  @Header('Cache-Control', 'public, max-age=60')
+  @ApiOperation({
+    operationId: 'getStaffProfile',
+    summary: 'Single published staff profile by slug',
+  })
+  @ApiOkResponse({ description: 'Staff profile' })
+  @ApiNotFoundResponse({ description: 'RESOURCE_NOT_FOUND' })
+  async staffProfile(
+    @Param('slug') slug: string,
+    @Res({ passthrough: true }) res: Response,
+  ): Promise<StaffProfileDto> {
+    return this.publicRead.serve({
+      key: this.publicRead.key('clinic:staff-profile', { slug }),
+      route: 'GET /staff/:slug',
+      response: res,
+      loader: () =>
+        this.clinicContent.getStaffProfileBySlug(
+          new GetStaffProfileBySlugQuery(slug),
+        ),
+    });
   }
 
   @Get('documents')

@@ -18,6 +18,7 @@ import { GetClinicHoursQuery } from '../queries/get-clinic-hours.query';
 import { GetDocumentDownloadQuery } from '../queries/get-document-download.query';
 import { GetServiceQuery } from '../queries/get-service.query';
 import { GetStaffProfileByIdQuery } from '../queries/get-staff-profile-by-id.query';
+import { GetStaffProfileBySlugQuery } from '../queries/get-staff-profile-by-slug.query';
 import { GetStaffProfileByUserIdQuery } from '../queries/get-staff-profile-by-user-id.query';
 import { ListDocumentsQuery } from '../queries/list-documents.query';
 import { ListServicesQuery } from '../queries/list-services.query';
@@ -68,6 +69,12 @@ export class ClinicContentFacade implements ClinicContentFacadePort {
 
   getStaffProfileById(id: string): Promise<StaffProfileDto | null> {
     return this.queries.execute(new GetStaffProfileByIdQuery(id));
+  }
+
+  getStaffProfileBySlug(
+    query: GetStaffProfileBySlugQuery,
+  ): Promise<StaffProfileDto> {
+    return this.queries.execute(query);
   }
 
   getStaffProfileByUserId(userId: string): Promise<StaffProfileDto | null> {

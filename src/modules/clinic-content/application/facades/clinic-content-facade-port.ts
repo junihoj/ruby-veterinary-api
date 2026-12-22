@@ -11,6 +11,7 @@ import { GetClinicContactQuery } from '../queries/get-clinic-contact.query';
 import { GetClinicHoursQuery } from '../queries/get-clinic-hours.query';
 import { GetDocumentDownloadQuery } from '../queries/get-document-download.query';
 import { GetServiceQuery } from '../queries/get-service.query';
+import { GetStaffProfileBySlugQuery } from '../queries/get-staff-profile-by-slug.query';
 import { ListDocumentsQuery } from '../queries/list-documents.query';
 import { ListServicesQuery } from '../queries/list-services.query';
 import { ListStaffQuery } from '../queries/list-staff.query';
@@ -52,6 +53,9 @@ export abstract class ClinicContentFacadePort {
    * because callers already parsed their prefixed identifiers.
    */
   abstract getStaffProfileById(id: string): Promise<StaffProfileDto | null>;
+  abstract getStaffProfileBySlug(
+    query: GetStaffProfileBySlugQuery,
+  ): Promise<StaffProfileDto>;
   abstract getStaffProfileByUserId(
     userId: string,
   ): Promise<StaffProfileDto | null>;

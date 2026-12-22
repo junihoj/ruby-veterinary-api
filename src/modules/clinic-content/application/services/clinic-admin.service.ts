@@ -257,8 +257,19 @@ export class ClinicAdminService {
     }
     const deleted = await this.staff.findByUserIdIncludingDeleted(userId);
     if (deleted) {
+      if (
+        input.slug !== undefined &&
+        input.slug !== deleted.slug &&
+        (await this.staff.slugExists(input.slug, deleted.id))
+      ) {
+        throw conflict(
+          'STAFF_SLUG_TAKEN',
+          'A staff profile with that slug exists.',
+        );
+      }
       const revived = await this.staff.update(deleted.id, {
         displayName: input.displayName,
+        ...(input.slug !== undefined ? { slug: input.slug } : {}),
         title: input.title,
         credentials: input.credentials ?? [],
         accreditations: input.accreditations ?? [],
@@ -271,9 +282,20 @@ export class ClinicAdminService {
       this.invalidate();
       return this.toAdminStaff(revived);
     }
+    const slug =
+      input.slug !== undefined
+        ? input.slug
+        : await this.uniqueStaffSlug(input.displayName);
+    if (input.slug !== undefined && (await this.staff.slugExists(input.slug))) {
+      throw conflict(
+        'STAFF_SLUG_TAKEN',
+        'A staff profile with that slug exists.',
+      );
+    }
     const row = await this.staff.create({
       userId,
       displayName: input.displayName,
+      slug,
       title: input.title,
       credentials: input.credentials ?? [],
       accreditations: input.accreditations ?? [],
@@ -291,10 +313,25 @@ export class ClinicAdminService {
     input: AdminUpdateStaffProfileDto,
   ): Promise<AdminStaffProfileDto> {
     const row = await this.staffOrThrow(id);
+    if (input.slug !== undefined && input.slug !== row.slug) {
+      if (row.published) {
+        throw conflict(
+          'STAFF_SLUG_LOCKED',
+          'Published staff profile slugs cannot be changed.',
+        );
+      }
+      if (await this.staff.slugExists(input.slug, row.id)) {
+        throw conflict(
+          'STAFF_SLUG_TAKEN',
+          'A staff profile with that slug exists.',
+        );
+      }
+    }
     const updated = await this.staff.update(row.id, {
       ...(input.displayName !== undefined
         ? { displayName: input.displayName }
         : {}),
+      ...(input.slug !== undefined ? { slug: input.slug } : {}),
       ...(input.title !== undefined ? { title: input.title } : {}),
       ...(input.credentials !== undefined
         ? { credentials: input.credentials }
@@ -991,10 +1028,22 @@ export class ClinicAdminService {
     };
   }
 
+  private async uniqueStaffSlug(displayName: string): Promise<string> {
+    const base = (slugify(displayName) || 'staff').slice(0, 110);
+    let candidate = base;
+    let suffix = 2;
+    while (await this.staff.slugExists(candidate)) {
+      candidate = `${base}-${suffix}`;
+      suffix += 1;
+    }
+    return candidate;
+  }
+
   private async toAdminStaff(row: {
     id: string;
     userId: string;
     displayName: string;
+    slug: string;
     title: string;
     credentials: string[];
     accreditations: string[];
@@ -1013,6 +1062,7 @@ export class ClinicAdminService {
     return {
       id: PrefixedId.format('staffProfile', row.id),
       userId: PrefixedId.format('user', row.userId),
+      slug: row.slug,
       displayName: row.displayName,
       title: row.title,
       credentials: row.credentials,
@@ -1106,11 +1156,14 @@ export class ClinicAdminService {
 
 function slugify(value: string): string {
   return value
+    .normalize('NFKD')
+    .replace(/[\u0300-\u036f]/g, '')
     .toLowerCase()
     .trim()
     .replace(/[^a-z0-9]+/g, '-')
     .replace(/^-+|-+$/g, '')
-    .slice(0, 120);
+    .slice(0, 120)
+    .replace(/-+$/g, '');
 }
 
 function midnight(): Date {

@@ -107,15 +107,32 @@ describe('Clinic Content (e2e)', () => {
     expect((res.body as ErrorEnvelope).error.code).toBe('RESOURCE_NOT_FOUND');
   });
 
-  it('GET /staff → 200 + cache header + prefixed ids', async () => {
+  it('GET /staff → 200 + cache header + prefixed ids + slugs', async () => {
     const res = await get('/staff').expect(200);
 
     expect(res.headers['cache-control']).toBe('public, max-age=60');
     const body = res.body as PagedEnvelope<StaffProfileDto>;
     expect(body.data.length).toBeGreaterThan(0);
     expect(body.data[0].id).toMatch(/^stf_[0-9a-f-]{36}$/);
+    expect(body.data[0].slug).toBeTruthy();
     expect(body.data[0].displayName).toBeTruthy();
     expect(body.data[0].title).toBeTruthy();
+  });
+
+  it('GET /staff/:slug → 200 public profile + unknown 404', async () => {
+    const list = await get('/staff').expect(200);
+    const slug = (list.body as PagedEnvelope<StaffProfileDto>).data[0].slug;
+
+    const res = await get(`/staff/${slug}`).expect(200);
+    expect(res.headers['cache-control']).toBe('public, max-age=60');
+    const body = res.body as Envelope<StaffProfileDto>;
+    expect(body.data.slug).toBe(slug);
+    expect(body.data.displayName).toBeTruthy();
+
+    const missing = await get('/staff/definitely-not-a-profile').expect(404);
+    expect((missing.body as ErrorEnvelope).error.code).toBe(
+      'RESOURCE_NOT_FOUND',
+    );
   });
 
   it('GET /documents → 200 + cache header + prefixed ids', async () => {

@@ -542,7 +542,12 @@ export class EnvVariables {
 
   @IsOptional()
   @IsString()
-  APP_PUBLIC_URL: string = 'http://localhost:3000';
+  APP_PUBLIC_URL: string = 'http://localhost:3001';
+
+  /** Public API origin used in signed links that hit Nest routes directly. */
+  @IsOptional()
+  @IsString()
+  API_PUBLIC_URL: string = 'http://localhost:3000';
 
   @IsOptional()
   @Matches(/^\d+$/, {
@@ -603,12 +608,12 @@ export class EnvVariables {
   @IsOptional()
   @IsString()
   NEWSLETTER_CONFIRM_REDIRECT_URL: string =
-    'http://localhost:3001/newsletter/confirmed';
+    'http://localhost:3001/newsletter/confirm';
 
   @IsOptional()
   @IsString()
   NEWSLETTER_UNSUBSCRIBE_REDIRECT_URL: string =
-    'http://localhost:3001/newsletter/unsubscribed';
+    'http://localhost:3001/newsletter/unsubscribe';
 
   @IsOptional()
   @IsString()
@@ -738,6 +743,7 @@ export interface NewsletterConfig {
   unsubscribeTtlHours: number;
   confirmRedirectUrl: string;
   unsubscribeRedirectUrl: string;
+  apiPublicUrl: string;
 }
 
 export interface TelegramConfig {
@@ -1045,6 +1051,7 @@ function assertEmailConfig(env: EnvVariables): void {
   }
 
   requireAbsoluteUrl('APP_PUBLIC_URL', env.APP_PUBLIC_URL);
+  requireAbsoluteUrl('API_PUBLIC_URL', env.API_PUBLIC_URL);
   requireAbsoluteUrl(
     'NEWSLETTER_CONFIRM_REDIRECT_URL',
     env.NEWSLETTER_CONFIRM_REDIRECT_URL,
@@ -1294,6 +1301,7 @@ export function buildAppConfig(env: EnvVariables): AppConfig {
       unsubscribeTtlHours: Number(env.NEWSLETTER_UNSUBSCRIBE_TTL_HOURS),
       confirmRedirectUrl: env.NEWSLETTER_CONFIRM_REDIRECT_URL,
       unsubscribeRedirectUrl: env.NEWSLETTER_UNSUBSCRIBE_REDIRECT_URL,
+      apiPublicUrl: env.API_PUBLIC_URL.replace(/\/+$/, ''),
     },
     ...(telegram ? { telegram } : {}),
     trustProxy: env.TRUST_PROXY === 'true',

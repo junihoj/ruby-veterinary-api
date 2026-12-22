@@ -22,9 +22,9 @@ process.env.EMAIL_DKIM_PRIVATE_KEY ??= '';
 process.env.NEWSLETTER_TOKEN_SECRET =
   process.env.NEWSLETTER_TOKEN_SECRET ?? 'e2e-newsletter-token-secret';
 process.env.NEWSLETTER_CONFIRM_REDIRECT_URL ??=
-  'http://localhost:3001/newsletter/confirmed';
+  'http://localhost:3001/newsletter/confirm';
 process.env.NEWSLETTER_UNSUBSCRIBE_REDIRECT_URL ??=
-  'http://localhost:3001/newsletter/unsubscribed';
+  'http://localhost:3001/newsletter/unsubscribe';
 // The commerce e2e helpers sign webhooks with this fixed development secret.
 process.env.PAYMENT_WEBHOOK_SECRET ??= 'dev-payment-webhook-secret-change-me';
 // M10 operations values are pinned so alert scans and dashboard cache timing

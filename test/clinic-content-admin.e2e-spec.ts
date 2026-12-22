@@ -267,6 +267,7 @@ describe('Clinic content administration (e2e)', () => {
       .expect(201);
     const profile = (create.body as Envelope<AdminStaffProfileDto>).data;
     createdProfileId = PrefixedId.tryAnyToUuid(profile.id);
+    expect(profile.slug).toMatch(/^manager-.+$/);
 
     const forbidden = await post(
       `/admin/staff-profiles/${profile.id}/publish`,
@@ -279,6 +280,20 @@ describe('Clinic content administration (e2e)', () => {
     await post(`/admin/staff-profiles/${profile.id}/publish`, managerToken)
       .send({})
       .expect(200);
+    const publicProfile = await get(
+      `/staff/${profile.slug}`,
+      managerToken,
+    ).expect(200);
+    expect((publicProfile.body as Envelope<{ slug: string }>).data.slug).toBe(
+      profile.slug,
+    );
+    const locked = await patch(
+      `/admin/staff-profiles/${profile.id}`,
+      managerToken,
+    )
+      .send({ slug: `changed-${runId}` })
+      .expect(409);
+    expect((locked.body as ErrorEnvelope).error.code).toBe('STAFF_SLUG_LOCKED');
     await del(`/admin/staff-profiles/${profile.id}`, managerToken).expect(204);
     createdProfileId = null;
   });

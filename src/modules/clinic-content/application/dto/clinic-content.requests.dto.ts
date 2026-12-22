@@ -124,6 +124,12 @@ export class AdminCreateStaffProfileDto {
   @MaxLength(200)
   displayName: string;
 
+  @IsOptional()
+  @IsString()
+  @MaxLength(120)
+  @Matches(/^[a-z0-9]+(?:-[a-z0-9]+)*$/)
+  slug?: string;
+
   @IsString()
   @MaxLength(200)
   title: string;
@@ -163,6 +169,12 @@ export class AdminUpdateStaffProfileDto {
   @IsString()
   @MaxLength(200)
   displayName?: string;
+
+  @IsOptional()
+  @IsString()
+  @MaxLength(120)
+  @Matches(/^[a-z0-9]+(?:-[a-z0-9]+)*$/)
+  slug?: string;
 
   @IsOptional()
   @IsString()

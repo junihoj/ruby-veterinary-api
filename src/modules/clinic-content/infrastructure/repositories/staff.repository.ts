@@ -6,6 +6,7 @@ export interface StaffProfileRow {
   id: string;
   userId: string;
   displayName: string;
+  slug: string;
   title: string;
   credentials: string[];
   accreditations: string[];
@@ -48,6 +49,20 @@ export class StaffRepository {
     return this.prisma.staffProfile.findFirst({
       where: { id, published: true, deletedAt: null },
     });
+  }
+
+  async findPublishedBySlug(slug: string): Promise<StaffProfileRow | null> {
+    return this.prisma.staffProfile.findFirst({
+      where: { slug, published: true, deletedAt: null },
+    });
+  }
+
+  async slugExists(slug: string, exceptId?: string): Promise<boolean> {
+    const row = await this.prisma.staffProfile.findFirst({
+      where: { slug, ...(exceptId ? { id: { not: exceptId } } : {}) },
+      select: { id: true },
+    });
+    return row !== null;
   }
 
   async findPublishedByUserId(userId: string): Promise<StaffProfileRow | null> {
@@ -111,6 +126,7 @@ export class StaffRepository {
   async create(data: {
     userId: string;
     displayName: string;
+    slug: string;
     title: string;
     credentials: string[];
     accreditations: string[];

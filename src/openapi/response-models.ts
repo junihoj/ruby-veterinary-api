@@ -14,7 +14,7 @@ export class PaginationMetaResponse {
   @ApiPropertyOptional()
   limit?: number;
 
-  @ApiPropertyOptional({ nullable: true })
+  @ApiPropertyOptional({ type: String, nullable: true })
   cursor?: string | null;
 
   @ApiPropertyOptional()
@@ -81,7 +81,7 @@ export class AuthUserResponse {
   @ApiProperty()
   email: string;
 
-  @ApiProperty({ nullable: true })
+  @ApiProperty({ type: String, nullable: true })
   displayName: string | null;
 
   @ApiProperty({ enum: ['client', 'staff'] })
@@ -211,7 +211,7 @@ export class AiFindingResponse {
   @ApiProperty()
   rule: string;
 
-  @ApiProperty({ nullable: true })
+  @ApiProperty({ type: String, nullable: true })
   excerpt: string | null;
 
   @ApiProperty()
@@ -744,10 +744,10 @@ export class ClinicStandardHoursResponse {
   @ApiProperty()
   weekday: number;
 
-  @ApiProperty({ nullable: true })
+  @ApiProperty({ type: String, nullable: true })
   opensAt: string | null;
 
-  @ApiProperty({ nullable: true })
+  @ApiProperty({ type: String, nullable: true })
   closesAt: string | null;
 
   @ApiProperty()
@@ -758,10 +758,10 @@ export class ClinicHolidayHoursResponse {
   @ApiProperty()
   date: string;
 
-  @ApiProperty({ nullable: true })
+  @ApiProperty({ type: String, nullable: true })
   opensAt: string | null;
 
-  @ApiProperty({ nullable: true })
+  @ApiProperty({ type: String, nullable: true })
   closesAt: string | null;
 
   @ApiProperty()
@@ -792,16 +792,16 @@ export class ClinicHourExceptionResponse {
   @ApiProperty()
   endsOn: string;
 
-  @ApiProperty({ nullable: true })
+  @ApiProperty({ type: String, nullable: true })
   opensAt: string | null;
 
-  @ApiProperty({ nullable: true })
+  @ApiProperty({ type: String, nullable: true })
   closesAt: string | null;
 
   @ApiProperty()
   closed: boolean;
 
-  @ApiProperty({ nullable: true })
+  @ApiProperty({ type: String, nullable: true })
   label: string | null;
 }
 
@@ -809,10 +809,10 @@ export class EffectiveClinicHoursResponse {
   @ApiProperty()
   date: string;
 
-  @ApiProperty({ nullable: true })
+  @ApiProperty({ type: String, nullable: true })
   opensAt: string | null;
 
-  @ApiProperty({ nullable: true })
+  @ApiProperty({ type: String, nullable: true })
   closesAt: string | null;
 
   @ApiProperty()
@@ -832,7 +832,7 @@ export class UpcomingClinicExceptionResponse {
   @ApiProperty()
   endsOn: string;
 
-  @ApiProperty({ nullable: true })
+  @ApiProperty({ type: String, nullable: true })
   label: string | null;
 }
 
@@ -854,13 +854,13 @@ export class MediaImageResponse {
   @ApiProperty()
   url: string;
 
-  @ApiProperty({ nullable: true })
+  @ApiProperty({ type: Number, nullable: true })
   widthPx: number | null;
 
-  @ApiProperty({ nullable: true })
+  @ApiProperty({ type: Number, nullable: true })
   heightPx: number | null;
 
-  @ApiProperty({ nullable: true })
+  @ApiProperty({ type: String, nullable: true })
   altText: string | null;
 
   @ApiProperty()
@@ -877,19 +877,19 @@ export class ArticleImageResponse {
   @ApiProperty()
   role: string;
 
-  @ApiProperty({ nullable: true })
+  @ApiProperty({ type: String, nullable: true })
   url: string | null;
 
-  @ApiProperty({ nullable: true })
+  @ApiProperty({ type: Number, nullable: true })
   widthPx: number | null;
 
-  @ApiProperty({ nullable: true })
+  @ApiProperty({ type: Number, nullable: true })
   heightPx: number | null;
 
-  @ApiProperty({ nullable: true })
+  @ApiProperty({ type: String, nullable: true })
   altText: string | null;
 
-  @ApiProperty({ nullable: true })
+  @ApiProperty({ type: String, nullable: true })
   caption: string | null;
 
   @ApiProperty()
@@ -932,16 +932,16 @@ export class ClinicAddressResponse {
   @ApiProperty()
   line1: string;
 
-  @ApiProperty({ nullable: true })
+  @ApiProperty({ type: String, nullable: true })
   line2: string | null;
 
   @ApiProperty()
   city: string;
 
-  @ApiProperty({ nullable: true })
+  @ApiProperty({ type: String, nullable: true })
   region: string | null;
 
-  @ApiProperty({ nullable: true })
+  @ApiProperty({ type: String, nullable: true })
   postalCode: string | null;
 
   @ApiProperty()
@@ -961,13 +961,13 @@ export class ClinicContactResponse {
   @ApiProperty()
   emergencyPhone: string;
 
-  @ApiProperty({ nullable: true })
+  @ApiProperty({ type: String, nullable: true })
   email: string | null;
 
-  @ApiProperty({ nullable: true })
+  @ApiProperty({ type: String, nullable: true })
   whatsappDisplay: string | null;
 
-  @ApiProperty({ nullable: true })
+  @ApiProperty({ type: String, nullable: true })
   mapUrl: string | null;
 
   @ApiPropertyOptional({ type: () => SocialLinksResponse })
@@ -987,10 +987,10 @@ export class ServiceSummaryResponse {
   @ApiProperty()
   summary: string;
 
-  @ApiProperty({ nullable: true })
+  @ApiProperty({ type: String, nullable: true })
   baselinePrice: string | null;
 
-  @ApiProperty({ nullable: true })
+  @ApiProperty({ type: String, nullable: true })
   currency: string | null;
 
   @ApiProperty()
@@ -1004,7 +1004,7 @@ export class ServiceSummaryResponse {
 }
 
 export class ServiceDetailResponse extends ServiceSummaryResponse {
-  @ApiProperty({ nullable: true })
+  @ApiProperty({ type: String, nullable: true })
   descriptionMd: string | null;
 
   @ApiProperty()
@@ -1014,6 +1014,9 @@ export class ServiceDetailResponse extends ServiceSummaryResponse {
 export class StaffProfileResponse {
   @ApiProperty()
   id: string;
+
+  @ApiProperty()
+  slug: string;
 
   @ApiProperty()
   displayName: string;
@@ -1027,10 +1030,10 @@ export class StaffProfileResponse {
   @ApiProperty({ type: [String] })
   accreditations: string[];
 
-  @ApiProperty({ nullable: true })
+  @ApiProperty({ type: String, nullable: true })
   bioMd: string | null;
 
-  @ApiProperty({ nullable: true })
+  @ApiProperty({ type: String, nullable: true })
   photoUrl: string | null;
 
   @ApiPropertyOptional({ type: () => MediaImageResponse })
@@ -1050,10 +1053,10 @@ export class ClinicDocumentSummaryResponse {
   @ApiProperty()
   slug: string;
 
-  @ApiProperty({ nullable: true })
+  @ApiProperty({ type: String, nullable: true })
   description: string | null;
 
-  @ApiProperty({ nullable: true })
+  @ApiProperty({ type: String, nullable: true })
   category: string | null;
 
   @ApiProperty()
@@ -1168,13 +1171,13 @@ export class ProductMediaResponse {
   @ApiProperty()
   url: string;
 
-  @ApiProperty({ nullable: true })
+  @ApiProperty({ type: Number, nullable: true })
   widthPx: number | null;
 
-  @ApiProperty({ nullable: true })
+  @ApiProperty({ type: Number, nullable: true })
   heightPx: number | null;
 
-  @ApiProperty({ nullable: true })
+  @ApiProperty({ type: String, nullable: true })
   altText: string | null;
 
   @ApiPropertyOptional()
@@ -1263,7 +1266,7 @@ export class ProductSummaryResponse {
   @ApiProperty({ nullable: true })
   fromPrice: string | null;
 
-  @ApiProperty({ nullable: true })
+  @ApiProperty({ type: String, nullable: true })
   currency: string | null;
 
   @ApiProperty({ nullable: true })
@@ -1329,7 +1332,7 @@ export class ProductSlotResponse {
   @ApiProperty()
   name: string;
 
-  @ApiProperty({ nullable: true })
+  @ApiProperty({ type: String, nullable: true })
   description: string | null;
 
   @ApiProperty()
@@ -1346,7 +1349,7 @@ export class ProductSlotResponse {
 }
 
 export class ProductDetailResponse extends ProductSummaryResponse {
-  @ApiProperty({ nullable: true })
+  @ApiProperty({ type: String, nullable: true })
   descriptionMd: string | null;
 
   @ApiProperty()
@@ -1443,7 +1446,7 @@ export class AdminProductSummaryResponse {
   @ApiProperty({ nullable: true })
   fromPrice: string | null;
 
-  @ApiProperty({ nullable: true })
+  @ApiProperty({ type: String, nullable: true })
   currency: string | null;
 
   @ApiProperty()
@@ -1463,7 +1466,7 @@ export class AdminProductDetailResponse extends ProductDetailResponse {
   @ApiProperty()
   catalogStatus: string;
 
-  @ApiProperty({ nullable: true })
+  @ApiProperty({ type: String, nullable: true })
   publishedAt: string | null;
 
   @ApiProperty({ nullable: true })
@@ -1534,7 +1537,7 @@ export class ProductCategoryTreeNodeResponse {
 }
 
 export class AdminProductCategoryResponse extends ProductCategoryTreeNodeResponse {
-  @ApiProperty({ nullable: true })
+  @ApiProperty({ type: String, nullable: true })
   description: string | null;
 
   @ApiProperty({ nullable: true })
@@ -2450,13 +2453,13 @@ export class ArticleAuthorResponse {
 }
 
 export class ArticleSeoResponse {
-  @ApiProperty({ nullable: true })
+  @ApiProperty({ type: String, nullable: true })
   metaTitle: string | null;
 
-  @ApiProperty({ nullable: true })
+  @ApiProperty({ type: String, nullable: true })
   metaDescription: string | null;
 
-  @ApiProperty({ nullable: true })
+  @ApiProperty({ type: String, nullable: true })
   canonicalPath: string | null;
 
   @ApiProperty()
@@ -2473,13 +2476,13 @@ export class ArticleSummaryResponse {
   @ApiProperty()
   title: string;
 
-  @ApiProperty({ nullable: true })
+  @ApiProperty({ type: String, nullable: true })
   excerpt: string | null;
 
-  @ApiProperty({ nullable: true })
+  @ApiProperty({ type: String, nullable: true })
   coverObjectKey: string | null;
 
-  @ApiProperty({ nullable: true })
+  @ApiProperty({ type: String, nullable: true })
   coverUrl: string | null;
 
   @ApiProperty()
@@ -2494,7 +2497,7 @@ export class ArticleSummaryResponse {
   @ApiPropertyOptional({ type: () => ArticleAuthorResponse })
   author: ArticleAuthorResponse | null;
 
-  @ApiProperty({ nullable: true })
+  @ApiProperty({ type: String, nullable: true })
   publishedAt: string | null;
 
   @ApiProperty()
@@ -2528,7 +2531,7 @@ export class CategoryResponse {
   @ApiProperty()
   slug: string;
 
-  @ApiProperty({ nullable: true })
+  @ApiProperty({ type: String, nullable: true })
   description: string | null;
 
   @ApiProperty()
@@ -2872,13 +2875,13 @@ export class AdminServiceResponse {
   @ApiProperty()
   summary: string;
 
-  @ApiProperty({ nullable: true })
+  @ApiProperty({ type: String, nullable: true })
   descriptionMd: string | null;
 
-  @ApiProperty({ nullable: true })
+  @ApiProperty({ type: String, nullable: true })
   baselinePrice: string | null;
 
-  @ApiProperty({ nullable: true })
+  @ApiProperty({ type: String, nullable: true })
   currency: string | null;
 
   @ApiProperty()
@@ -2911,6 +2914,9 @@ export class AdminStaffProfileResponse {
   userId: string;
 
   @ApiProperty()
+  slug: string;
+
+  @ApiProperty()
   displayName: string;
 
   @ApiProperty()
@@ -2922,7 +2928,7 @@ export class AdminStaffProfileResponse {
   @ApiProperty({ type: [String] })
   accreditations: string[];
 
-  @ApiProperty({ nullable: true })
+  @ApiProperty({ type: String, nullable: true })
   bioMd: string | null;
 
   @ApiProperty({ type: [String] })
@@ -2951,16 +2957,16 @@ export class AdminHourExceptionResponse {
   @ApiProperty()
   endsOn: string;
 
-  @ApiProperty({ nullable: true })
+  @ApiProperty({ type: String, nullable: true })
   opensAt: string | null;
 
-  @ApiProperty({ nullable: true })
+  @ApiProperty({ type: String, nullable: true })
   closesAt: string | null;
 
   @ApiProperty()
   closed: boolean;
 
-  @ApiProperty({ nullable: true })
+  @ApiProperty({ type: String, nullable: true })
   label: string | null;
 }
 
@@ -3007,10 +3013,10 @@ export class AdminDocumentResponse {
   @ApiProperty()
   slug: string;
 
-  @ApiProperty({ nullable: true })
+  @ApiProperty({ type: String, nullable: true })
   description: string | null;
 
-  @ApiProperty({ nullable: true })
+  @ApiProperty({ type: String, nullable: true })
   category: string | null;
 
   @ApiProperty()
@@ -3036,7 +3042,7 @@ export class StaffAccountResponse {
   @ApiProperty()
   email: string;
 
-  @ApiProperty({ nullable: true })
+  @ApiProperty({ type: String, nullable: true })
   displayName: string | null;
 
   @ApiProperty({ nullable: true })

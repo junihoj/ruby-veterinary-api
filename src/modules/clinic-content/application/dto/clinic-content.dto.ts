@@ -99,6 +99,7 @@ export interface ServiceDetailDto extends ServiceSummaryDto {
 
 export interface StaffProfileDto {
   id: string;
+  slug: string;
   displayName: string;
   title: string;
   credentials: string[];
@@ -145,6 +146,7 @@ export interface AdminServiceDto {
 export interface AdminStaffProfileDto {
   id: string;
   userId: string;
+  slug: string;
   displayName: string;
   title: string;
   credentials: string[];

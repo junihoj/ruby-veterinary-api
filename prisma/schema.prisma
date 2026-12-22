@@ -286,6 +286,7 @@ model StaffProfile {
   id             String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
   userId         String    @unique(map: "uq_staff_profiles_user") @map("user_id") @db.Uuid // cross-schema → identity.users.id
   displayName    String    @map("display_name") @db.Text
+  slug           String    @unique(map: "uq_staff_profiles_slug") @db.Text
   title          String    @db.Text // e.g. Dr., Veterinary Nurse
   credentials    String[]  @db.Text
   accreditations String[] @db.Text

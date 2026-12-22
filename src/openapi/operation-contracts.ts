@@ -160,6 +160,7 @@ export const OPERATION_CONTRACTS: Readonly<Record<string, OperationContract>> =
     listServices: { model: ServiceSummaryResponse, shape: 'paginated' },
     getService: { model: ServiceDetailResponse, shape: 'single' },
     listStaff: { model: StaffProfileResponse, shape: 'paginated' },
+    getStaffProfile: { model: StaffProfileResponse, shape: 'single' },
     listDocuments: {
       model: ClinicDocumentSummaryResponse,
       shape: 'paginated',

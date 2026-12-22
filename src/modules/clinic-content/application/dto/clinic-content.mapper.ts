@@ -9,6 +9,7 @@ export function toStaffProfileDto(
 ): StaffProfileDto {
   return {
     id: PrefixedId.format('staffProfile', row.id),
+    slug: row.slug,
     displayName: row.displayName,
     title: row.title,
     credentials: row.credentials,

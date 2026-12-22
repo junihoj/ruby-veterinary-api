@@ -249,6 +249,7 @@ async function main(): Promise<void> {
       {
         email: 'ada@ruby-veterinary.example.com',
         displayName: 'Dr. Ada Lovelace',
+        slug: 'dr-ada-lovelace',
         title: 'Veterinarian',
         credentials: ['BVetMed'],
         accreditations: ['RCVS'],
@@ -261,6 +262,7 @@ async function main(): Promise<void> {
       {
         email: 'james@ruby-veterinary.example.com',
         displayName: 'James Turing',
+        slug: 'james-turing',
         title: 'Veterinary Nurse',
         credentials: ['RVN'],
         accreditations: [],

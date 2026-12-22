@@ -39,7 +39,7 @@ describe('TemplateRenderer', () => {
     ).toContain('42.50');
     expect(
       templates.renderInline('{{url path}}', { path: '/account/orders' }),
-    ).toBe('http://localhost:3000/account/orders');
+    ).toBe('http://localhost:3001/account/orders');
     expect(templates.renderInline('{{clinic "name"}}', {})).toBe(
       'Ruby Veterinary Clinic',
     );
