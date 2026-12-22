@@ -21,6 +21,7 @@ import {
 } from '@nestjs/swagger';
 import type { Request, Response } from 'express';
 import { APP_CONFIG, type AppConfig } from '../../../config/config.types';
+import { resolveClientIp } from '../../../shared/cross-cutting/client-ip';
 import { Public } from '../../../shared/cross-cutting/decorators';
 import { ChatSessionAuthService } from '../application/services/chat-session-auth.service';
 import { ChatRateLimiter } from '../application/services/rate-limiter.service';
@@ -150,12 +151,10 @@ export class ChatController {
   }
 
   private clientIp(req: Request): string {
-    if (this.config.trustProxy) {
-      const forwarded = req.headers['x-forwarded-for'];
-      if (typeof forwarded === 'string' && forwarded.length > 0) {
-        return forwarded.split(',')[0].trim();
-      }
-    }
-    return req.ip || 'unknown';
+    return resolveClientIp({
+      trustProxy: this.config.trustProxy,
+      forwardedFor: req.headers['x-forwarded-for'],
+      remoteAddress: req.socket.remoteAddress ?? req.ip,
+    });
   }
 }

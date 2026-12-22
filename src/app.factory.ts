@@ -10,6 +10,7 @@ import { APP_CONFIG, AppConfig } from './config/config.types';
 import { buildOpenApiDocument } from './openapi/openapi-document';
 import { ApiExceptionFilter } from './shared/cross-cutting/api-exception.filter';
 import { EnvelopeInterceptor } from './shared/cross-cutting/envelope.interceptor';
+import { configureTrustProxy } from './shared/cross-cutting/trust-proxy';
 
 /**
  * Builds the fully-wired application (§9). Shared by main.ts, the OpenAPI
@@ -32,6 +33,13 @@ export async function createApp(): Promise<INestApplication> {
   app.setGlobalPrefix('api/v1');
 
   const config = app.get<AppConfig>(APP_CONFIG);
+
+  // Behind the trusted front proxy/BFF, trust exactly one hop so Express
+  // derives `req.ip` from the right-most X-Forwarded-For entry (the value the
+  // trusted proxy appended). This makes throttling, audit IP hashing and auth
+  // audit attribution key on the real client instead of the BFF container,
+  // while client-supplied left-most values are ignored.
+  configureTrustProxy(app, config.trustProxy);
 
   // M15 security hardening. CSP is left off so the Swagger UI at /docs can
   // load; cross-origin resource policy allows public media on the front end.

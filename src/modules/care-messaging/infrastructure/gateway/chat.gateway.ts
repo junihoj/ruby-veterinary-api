@@ -10,6 +10,7 @@ import {
 } from '@nestjs/websockets';
 import type { Server, Socket } from 'socket.io';
 import { APP_CONFIG, type AppConfig } from '../../../../config/config.types';
+import { resolveClientIp } from '../../../../shared/cross-cutting/client-ip';
 import { ChatSessionAuthService } from '../../application/services/chat-session-auth.service';
 import { ChatSessionRepository } from '../repositories/chat-session.repository';
 import { ReplayChatHandler } from '../../application/handlers/replay-chat.handler';
@@ -167,12 +168,10 @@ export class ChatGateway implements OnGatewayConnection, OnGatewayDisconnect {
   }
 
   private clientIp(client: Socket): string {
-    if (this.config.trustProxy) {
-      const forwarded = client.handshake.headers['x-forwarded-for'];
-      if (typeof forwarded === 'string' && forwarded.length > 0) {
-        return forwarded.split(',')[0].trim();
-      }
-    }
-    return client.handshake.address || 'unknown';
+    return resolveClientIp({
+      trustProxy: this.config.trustProxy,
+      forwardedFor: client.handshake.headers['x-forwarded-for'],
+      remoteAddress: client.handshake.address,
+    });
   }
 }

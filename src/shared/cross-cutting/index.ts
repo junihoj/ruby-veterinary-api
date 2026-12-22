@@ -1,3 +1,5 @@
+export * from './client-ip';
+export * from './trust-proxy';
 export * from './request-id';
 export * from './request-id.middleware';
 export * from './envelope';
