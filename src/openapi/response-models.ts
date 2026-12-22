@@ -228,13 +228,13 @@ export class AiDocumentSummaryResponse {
   @ApiProperty()
   category: string;
 
-  @ApiProperty({ nullable: true })
+  @ApiProperty({ type: String, nullable: true })
   source: string | null;
 
   @ApiProperty()
   status: string;
 
-  @ApiProperty({ nullable: true })
+  @ApiProperty({ type: String, nullable: true })
   effectiveDate: string | null;
 
   @ApiProperty()
@@ -257,7 +257,7 @@ export class AiDocumentPageResponse {
   @ApiProperty({ type: () => [AiDocumentSummaryResponse] })
   items: AiDocumentSummaryResponse[];
 
-  @ApiProperty({ nullable: true })
+  @ApiProperty({ type: String, nullable: true })
   cursor: string | null;
 
   @ApiProperty()
@@ -272,7 +272,7 @@ export class AppointmentRequestResponse {
   @ApiProperty()
   id: string;
 
-  @ApiProperty({ nullable: true })
+  @ApiProperty({ type: String, nullable: true })
   userId: string | null;
 
   @ApiProperty()
@@ -316,7 +316,7 @@ export class IntakeSubmissionResponse {
   @ApiProperty()
   id: string;
 
-  @ApiProperty({ nullable: true })
+  @ApiProperty({ type: String, nullable: true })
   userId: string | null;
 
   @ApiProperty()
@@ -369,10 +369,10 @@ export class HistoryUploadResponse {
   @ApiProperty()
   id: string;
 
-  @ApiProperty({ nullable: true })
+  @ApiProperty({ type: String, nullable: true })
   appointmentRequestId: string | null;
 
-  @ApiProperty({ nullable: true })
+  @ApiProperty({ type: String, nullable: true })
   intakeSubmissionId: string | null;
 
   @ApiPropertyOptional()
@@ -384,13 +384,13 @@ export class HistoryUploadResponse {
   @ApiProperty()
   byteSize: number;
 
-  @ApiProperty({ nullable: true })
+  @ApiProperty({ type: String, nullable: true })
   uploadedByUserId: string | null;
 
   @ApiProperty()
   status: string;
 
-  @ApiProperty({ nullable: true })
+  @ApiProperty({ type: String, nullable: true })
   rejectionReason: string | null;
 
   @ApiProperty()
@@ -439,7 +439,7 @@ export class IntakeStatusResponse {
 }
 
 export class SignUploadResultResponse {
-  @ApiProperty({ nullable: true })
+  @ApiProperty({ type: String, nullable: true })
   uploadId: string | null;
 
   @ApiProperty()
@@ -573,7 +573,7 @@ export class ClientResponse {
   @ApiProperty()
   id: string;
 
-  @ApiProperty({ nullable: true })
+  @ApiProperty({ type: String, nullable: true })
   userId: string | null;
 
   @ApiProperty()
@@ -701,7 +701,7 @@ export class MedicalHistoryRecordResponse {
   @ApiProperty()
   source: string;
 
-  @ApiProperty({ nullable: true })
+  @ApiProperty({ type: String, nullable: true })
   uploadedByUserId: string | null;
 
   @ApiPropertyOptional()
@@ -732,7 +732,7 @@ export class PrimaryVeterinarianLinkResponse {
   @ApiProperty()
   effectiveFrom: string;
 
-  @ApiProperty({ nullable: true })
+  @ApiProperty({ type: String, nullable: true })
   effectiveTo: string | null;
 }
 
@@ -1125,7 +1125,7 @@ export class ProductVariantResponse {
   @ApiProperty()
   price: string;
 
-  @ApiProperty({ nullable: true })
+  @ApiProperty({ type: String, nullable: true })
   compareAtPrice: string | null;
 
   @ApiProperty()
@@ -1143,7 +1143,7 @@ export class ProductVariantResponse {
   @ApiProperty()
   active: boolean;
 
-  @ApiProperty({ nullable: true })
+  @ApiProperty({ type: Number, nullable: true })
   weightGrams: number | null;
 
   @ApiPropertyOptional({ type: () => [ProductVariantOptionValueResponse] })
@@ -1263,16 +1263,16 @@ export class ProductSummaryResponse {
   @ApiProperty()
   purchasable: boolean;
 
-  @ApiProperty({ nullable: true })
+  @ApiProperty({ type: String, nullable: true })
   fromPrice: string | null;
 
   @ApiProperty({ type: String, nullable: true })
   currency: string | null;
 
-  @ApiProperty({ nullable: true })
+  @ApiProperty({ type: String, nullable: true })
   externalUrl: string | null;
 
-  @ApiProperty({ nullable: true })
+  @ApiProperty({ type: String, nullable: true })
   buttonText: string | null;
 
   @ApiProperty({ type: () => ProductCategoryRefResponse })
@@ -1295,7 +1295,7 @@ export class ProductMemberResponse {
   @ApiProperty()
   summary: string;
 
-  @ApiProperty({ nullable: true })
+  @ApiProperty({ type: String, nullable: true })
   fromPrice: string | null;
 
   @ApiProperty()
@@ -1315,13 +1315,13 @@ export class ProductSlotOptionResponse {
   @ApiProperty()
   slug: string;
 
-  @ApiProperty({ nullable: true })
+  @ApiProperty({ type: String, nullable: true })
   variantId: string | null;
 
   @ApiProperty()
   quantity: number;
 
-  @ApiProperty({ nullable: true })
+  @ApiProperty({ type: String, nullable: true })
   priceOverride: string | null;
 }
 
@@ -1355,7 +1355,7 @@ export class ProductDetailResponse extends ProductSummaryResponse {
   @ApiProperty()
   requiresPetClaim: boolean;
 
-  @ApiProperty({ nullable: true })
+  @ApiProperty({ type: String, nullable: true })
   pricingMode: string | null;
 
   @ApiProperty()
@@ -1443,7 +1443,7 @@ export class AdminProductSummaryResponse {
   @ApiProperty({ type: () => ProductCategoryRefResponse })
   category: ProductCategoryRefResponse;
 
-  @ApiProperty({ nullable: true })
+  @ApiProperty({ type: String, nullable: true })
   fromPrice: string | null;
 
   @ApiProperty({ type: String, nullable: true })
@@ -1469,10 +1469,10 @@ export class AdminProductDetailResponse extends ProductDetailResponse {
   @ApiProperty({ type: String, nullable: true })
   publishedAt: string | null;
 
-  @ApiProperty({ nullable: true })
+  @ApiProperty({ type: String, nullable: true })
   archivedAt: string | null;
 
-  @ApiProperty({ nullable: true })
+  @ApiProperty({ type: String, nullable: true })
   reviewRequestedAt: string | null;
 
   @ApiProperty({ type: () => [AdminDownloadFileResponse] })
@@ -1498,10 +1498,10 @@ export class StockMovementResponse {
   @ApiProperty()
   reasonCode: string;
 
-  @ApiProperty({ nullable: true })
+  @ApiProperty({ type: String, nullable: true })
   note: string | null;
 
-  @ApiProperty({ nullable: true })
+  @ApiProperty({ type: String, nullable: true })
   actorUserId: string | null;
 
   @ApiProperty()
@@ -1540,7 +1540,7 @@ export class AdminProductCategoryResponse extends ProductCategoryTreeNodeRespons
   @ApiProperty({ type: String, nullable: true })
   description: string | null;
 
-  @ApiProperty({ nullable: true })
+  @ApiProperty({ type: String, nullable: true })
   parentId: string | null;
 }
 
@@ -1629,7 +1629,7 @@ export class CartItemResponse {
   @ApiProperty()
   productId: string;
 
-  @ApiProperty({ nullable: true })
+  @ApiProperty({ type: String, nullable: true })
   variantId: string | null;
 
   @ApiProperty()
@@ -1638,7 +1638,7 @@ export class CartItemResponse {
   @ApiProperty()
   slug: string;
 
-  @ApiProperty({ nullable: true })
+  @ApiProperty({ type: String, nullable: true })
   variantName: string | null;
 
   @ApiProperty()
@@ -1659,7 +1659,7 @@ export class CartItemResponse {
   @ApiProperty()
   currency: string;
 
-  @ApiProperty({ nullable: true })
+  @ApiProperty({ type: String, nullable: true })
   petId: string | null;
 
   @ApiProperty()
@@ -1670,7 +1670,7 @@ export class CartItemResponse {
 }
 
 export class CartResponse {
-  @ApiProperty({ nullable: true })
+  @ApiProperty({ type: String, nullable: true })
   id: string | null;
 
   @ApiProperty()
@@ -1690,7 +1690,7 @@ export class CartResponse {
 }
 
 export class QuoteLineResponse {
-  @ApiProperty({ nullable: true })
+  @ApiProperty({ type: String, nullable: true })
   variantId: string | null;
 
   @ApiProperty()
@@ -1750,7 +1750,7 @@ export class OrderItemResponse {
   @ApiProperty()
   productId: string;
 
-  @ApiProperty({ nullable: true })
+  @ApiProperty({ type: String, nullable: true })
   variantId: string | null;
 
   @ApiProperty()
@@ -1765,7 +1765,7 @@ export class OrderItemResponse {
   @ApiProperty()
   lineTotal: string;
 
-  @ApiProperty({ nullable: true })
+  @ApiProperty({ type: String, nullable: true })
   petId: string | null;
 
   @ApiProperty({ type: () => [CartItemComponentResponse] })
@@ -1782,10 +1782,10 @@ export class OrderDownloadGrantResponse {
   @ApiProperty()
   downloadsUsed: number;
 
-  @ApiProperty({ nullable: true })
+  @ApiProperty({ type: Number, nullable: true })
   maxDownloads: number | null;
 
-  @ApiProperty({ nullable: true })
+  @ApiProperty({ type: String, nullable: true })
   expiresAt: string | null;
 
   @ApiProperty()
@@ -1802,40 +1802,40 @@ export class FulfilmentResponse {
   @ApiProperty()
   status: string;
 
-  @ApiProperty({ nullable: true })
+  @ApiProperty({ type: String, nullable: true })
   carrier: string | null;
 
-  @ApiProperty({ nullable: true })
+  @ApiProperty({ type: String, nullable: true })
   trackingNumber: string | null;
 
-  @ApiProperty({ nullable: true })
+  @ApiProperty({ type: String, nullable: true })
   trackingUrl: string | null;
 
-  @ApiProperty({ nullable: true })
+  @ApiProperty({ type: String, nullable: true })
   pickupCode: string | null;
 
-  @ApiProperty({ nullable: true })
+  @ApiProperty({ type: String, nullable: true })
   collectedBy: string | null;
 
   @ApiProperty()
   pickupVerified: boolean;
 
-  @ApiProperty({ nullable: true })
+  @ApiProperty({ type: String, nullable: true })
   estimatedReadyAt: string | null;
 
-  @ApiProperty({ nullable: true })
+  @ApiProperty({ type: String, nullable: true })
   packedAt: string | null;
 
-  @ApiProperty({ nullable: true })
+  @ApiProperty({ type: String, nullable: true })
   shippedAt: string | null;
 
-  @ApiProperty({ nullable: true })
+  @ApiProperty({ type: String, nullable: true })
   readyAt: string | null;
 
-  @ApiProperty({ nullable: true })
+  @ApiProperty({ type: String, nullable: true })
   pickedUpAt: string | null;
 
-  @ApiProperty({ nullable: true })
+  @ApiProperty({ type: String, nullable: true })
   completedAt: string | null;
 }
 
@@ -1855,22 +1855,22 @@ export class PaymentResponse {
   @ApiProperty()
   currency: string;
 
-  @ApiProperty({ nullable: true })
+  @ApiProperty({ type: String, nullable: true })
   gatewayPaymentRef: string | null;
 
-  @ApiProperty({ nullable: true })
+  @ApiProperty({ type: String, nullable: true })
   checkoutUrl: string | null;
 
   @ApiProperty()
   refundedAmount: string;
 
-  @ApiProperty({ nullable: true })
+  @ApiProperty({ type: String, nullable: true })
   failureCode: string | null;
 
-  @ApiProperty({ nullable: true })
+  @ApiProperty({ type: String, nullable: true })
   failureReason: string | null;
 
-  @ApiProperty({ nullable: true })
+  @ApiProperty({ type: String, nullable: true })
   capturedAt: string | null;
 }
 
@@ -1905,16 +1905,16 @@ export class OrderResponse {
   })
   shippingAddress: ShippingAddressResponse | null;
 
-  @ApiProperty({ nullable: true })
+  @ApiProperty({ type: String, nullable: true })
   prescriptionStatus: string | null;
 
-  @ApiProperty({ nullable: true })
+  @ApiProperty({ type: String, nullable: true })
   paymentUrl: string | null;
 
   @ApiProperty()
   hasRxLines: boolean;
 
-  @ApiProperty({ nullable: true })
+  @ApiProperty({ type: String, nullable: true })
   reservationExpiresAt: string | null;
 
   @ApiProperty()
@@ -1972,10 +1972,10 @@ export class OrderRefundResponse {
   @ApiProperty()
   status: string;
 
-  @ApiProperty({ nullable: true })
+  @ApiProperty({ type: String, nullable: true })
   providerRef: string | null;
 
-  @ApiProperty({ nullable: true })
+  @ApiProperty({ type: String, nullable: true })
   failureReason: string | null;
 
   @ApiProperty()
@@ -1984,7 +1984,7 @@ export class OrderRefundResponse {
   @ApiProperty()
   createdAt: string;
 
-  @ApiProperty({ nullable: true })
+  @ApiProperty({ type: String, nullable: true })
   processedAt: string | null;
 }
 
@@ -2010,10 +2010,10 @@ export class AdminOrderSummaryResponse {
   @ApiProperty()
   fulfilmentMethod: string;
 
-  @ApiProperty({ nullable: true })
+  @ApiProperty({ type: String, nullable: true })
   paymentStatus: string | null;
 
-  @ApiProperty({ nullable: true })
+  @ApiProperty({ type: String, nullable: true })
   fulfilmentStatus: string | null;
 
   @ApiProperty()
@@ -2042,7 +2042,7 @@ export class FulfilmentEventResponse {
   @ApiProperty()
   toStatus: string;
 
-  @ApiProperty({ nullable: true })
+  @ApiProperty({ type: String, nullable: true })
   actorUserId: string | null;
 
   @ApiProperty({ nullable: true, type: Object })
@@ -2068,19 +2068,19 @@ export class AdminOrderDetailResponse extends AdminOrderSummaryResponse {
   })
   shippingAddress: ShippingAddressResponse | null;
 
-  @ApiProperty({ nullable: true })
+  @ApiProperty({ type: String, nullable: true })
   prescriptionStatus: string | null;
 
-  @ApiProperty({ nullable: true })
+  @ApiProperty({ type: String, nullable: true })
   reservationExpiresAt: string | null;
 
-  @ApiProperty({ nullable: true })
+  @ApiProperty({ type: String, nullable: true })
   paidAt: string | null;
 
-  @ApiProperty({ nullable: true })
+  @ApiProperty({ type: String, nullable: true })
   cancelledAt: string | null;
 
-  @ApiProperty({ nullable: true })
+  @ApiProperty({ type: String, nullable: true })
   cancelReason: string | null;
 
   @ApiProperty({ type: () => [OrderItemResponse] })
@@ -2140,13 +2140,13 @@ export class FulfilmentQueueItemResponse {
   @ApiProperty()
   status: string;
 
-  @ApiProperty({ nullable: true })
+  @ApiProperty({ type: String, nullable: true })
   trackingNumber: string | null;
 
-  @ApiProperty({ nullable: true })
+  @ApiProperty({ type: String, nullable: true })
   trackingUrl: string | null;
 
-  @ApiProperty({ nullable: true })
+  @ApiProperty({ type: String, nullable: true })
   collectedBy: string | null;
 
   @ApiProperty()
@@ -2180,13 +2180,13 @@ export class DownloadFileGrantResponse {
   @ApiProperty()
   downloadsUsed: number;
 
-  @ApiProperty({ nullable: true })
+  @ApiProperty({ type: Number, nullable: true })
   maxDownloads: number | null;
 
-  @ApiProperty({ nullable: true })
+  @ApiProperty({ type: Number, nullable: true })
   remainingDownloads: number | null;
 
-  @ApiProperty({ nullable: true })
+  @ApiProperty({ type: String, nullable: true })
   expiresAt: string | null;
 
   @ApiProperty()
@@ -2223,7 +2223,7 @@ export class SubscriptionResponse {
   @ApiProperty()
   variantName: string;
 
-  @ApiProperty({ nullable: true })
+  @ApiProperty({ type: String, nullable: true })
   petId: string | null;
 
   @ApiProperty()
@@ -2235,7 +2235,7 @@ export class SubscriptionResponse {
   @ApiProperty()
   nextOrderAt: string;
 
-  @ApiProperty({ nullable: true })
+  @ApiProperty({ type: String, nullable: true })
   cancelReason: string | null;
 
   @ApiProperty()
@@ -2244,19 +2244,19 @@ export class SubscriptionResponse {
   @ApiProperty()
   renewalAttempts: number;
 
-  @ApiProperty({ nullable: true })
+  @ApiProperty({ type: String, nullable: true })
   nextRetryAt: string | null;
 
-  @ApiProperty({ nullable: true })
+  @ApiProperty({ type: String, nullable: true })
   lastFailureReason: string | null;
 
-  @ApiProperty({ nullable: true })
+  @ApiProperty({ type: String, nullable: true })
   activatedAt: string | null;
 
-  @ApiProperty({ nullable: true })
+  @ApiProperty({ type: String, nullable: true })
   pausedAt: string | null;
 
-  @ApiProperty({ nullable: true })
+  @ApiProperty({ type: String, nullable: true })
   cancelledAt: string | null;
 
   @ApiProperty()
@@ -2306,10 +2306,10 @@ export class PrescriptionDecisionResponse {
   @ApiProperty({ enum: ['approve', 'reject', 'query'] })
   decision: 'approve' | 'reject' | 'query';
 
-  @ApiProperty({ nullable: true })
+  @ApiProperty({ type: String, nullable: true })
   reasonCode: string | null;
 
-  @ApiProperty({ nullable: true })
+  @ApiProperty({ type: String, nullable: true })
   reasonText: string | null;
 
   @ApiProperty()
@@ -2341,16 +2341,16 @@ export class PrescriptionRequestResponse {
   @ApiProperty({ enum: ['pending', 'approved', 'rejected', 'queried'] })
   status: string;
 
-  @ApiProperty({ nullable: true })
+  @ApiProperty({ type: String, nullable: true })
   ownerNote: string | null;
 
   @ApiProperty()
   requestedAt: string;
 
-  @ApiProperty({ nullable: true })
+  @ApiProperty({ type: String, nullable: true })
   decidedAt: string | null;
 
-  @ApiProperty({ nullable: true })
+  @ApiProperty({ type: String, nullable: true })
   decidedBy: string | null;
 
   @ApiProperty()
@@ -2580,13 +2580,13 @@ export class NewsletterAdminSubscriberResponse {
   @ApiProperty()
   status: string;
 
-  @ApiProperty({ nullable: true })
+  @ApiProperty({ type: String, nullable: true })
   source: string | null;
 
   @ApiProperty()
   consentedAt: string;
 
-  @ApiProperty({ nullable: true })
+  @ApiProperty({ type: String, nullable: true })
   confirmedAt: string | null;
 
   @ApiProperty()
@@ -2640,25 +2640,25 @@ export class NotificationDeliveryResponse {
   @ApiProperty()
   nextAttemptAt: string;
 
-  @ApiProperty({ nullable: true })
+  @ApiProperty({ type: String, nullable: true })
   providerMessageId: string | null;
 
-  @ApiProperty({ nullable: true })
+  @ApiProperty({ type: String, nullable: true })
   lastError: string | null;
 
-  @ApiProperty({ nullable: true })
+  @ApiProperty({ type: String, nullable: true })
   correlationType: string | null;
 
-  @ApiProperty({ nullable: true })
+  @ApiProperty({ type: String, nullable: true })
   correlationId: string | null;
 
-  @ApiProperty({ nullable: true })
+  @ApiProperty({ type: String, nullable: true })
   eventId: string | null;
 
   @ApiProperty()
   createdAt: string;
 
-  @ApiProperty({ nullable: true })
+  @ApiProperty({ type: String, nullable: true })
   sentAt: string | null;
 }
 
@@ -2670,7 +2670,7 @@ export class AuditLogEntryResponse {
   @ApiProperty()
   id: string;
 
-  @ApiProperty({ nullable: true })
+  @ApiProperty({ type: String, nullable: true })
   actorUserId: string | null;
 
   @ApiPropertyOptional({ type: [String] })
@@ -2682,7 +2682,7 @@ export class AuditLogEntryResponse {
   @ApiProperty()
   entityType: string;
 
-  @ApiProperty({ nullable: true })
+  @ApiProperty({ type: String, nullable: true })
   entityId: string | null;
 
   @ApiPropertyOptional({ nullable: true })
@@ -2943,7 +2943,7 @@ export class AdminStaffProfileResponse {
   @ApiPropertyOptional({ type: () => MediaImageResponse })
   photo: MediaImageResponse | null;
 
-  @ApiProperty({ nullable: true })
+  @ApiProperty({ type: String, nullable: true })
   photoStatus: string | null;
 }
 
@@ -3045,7 +3045,7 @@ export class StaffAccountResponse {
   @ApiProperty({ type: String, nullable: true })
   displayName: string | null;
 
-  @ApiProperty({ nullable: true })
+  @ApiProperty({ type: String, nullable: true })
   phone: string | null;
 
   @ApiProperty()
@@ -3054,13 +3054,13 @@ export class StaffAccountResponse {
   @ApiProperty({ type: [String] })
   roles: string[];
 
-  @ApiProperty({ nullable: true })
+  @ApiProperty({ type: String, nullable: true })
   lastLoginAt: string | null;
 
   @ApiProperty()
   createdAt: string;
 
-  @ApiProperty({ nullable: true })
+  @ApiProperty({ type: String, nullable: true })
   staffProfileId: string | null;
 }
 
