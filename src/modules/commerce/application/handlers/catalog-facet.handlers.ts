@@ -13,7 +13,10 @@ import {
   SetProductFacetsCommand,
   UpdateCatalogFacetCommand,
 } from '../commands/catalog.commands';
-import { ListAdminCatalogFacetsQuery } from '../queries/catalog.queries';
+import {
+  ListAdminCatalogFacetsQuery,
+  ListPublicCatalogFacetsQuery,
+} from '../queries/catalog.queries';
 import {
   CatalogFacetDto,
   ProductDetailDto,
@@ -51,6 +54,16 @@ export class ListAdminCatalogFacetsHandler implements IQueryHandler<ListAdminCat
     return rows
       .filter((row) => !query.facetType || row.facetType === query.facetType)
       .map(toFacetDto);
+  }
+}
+
+@QueryHandler(ListPublicCatalogFacetsQuery)
+export class ListPublicCatalogFacetsHandler implements IQueryHandler<ListPublicCatalogFacetsQuery> {
+  constructor(private readonly facets: CatalogFacetRepository) {}
+
+  async execute(): Promise<CatalogFacetDto[]> {
+    const rows = await this.facets.listActive();
+    return rows.map(toFacetDto);
   }
 }
 

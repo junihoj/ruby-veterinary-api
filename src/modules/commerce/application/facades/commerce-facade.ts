@@ -90,6 +90,7 @@ import {
   ListAdminProductCategoriesQuery,
   ListAdminProductsQuery,
   ListProductCategoriesQuery,
+  ListPublicCatalogFacetsQuery,
   ListVariantStockMovementsQuery,
 } from '../queries/catalog.queries';
 import { CheckoutQuoteQuery } from '../queries/checkout-quote.query';
@@ -331,6 +332,11 @@ export class CommerceFacade implements CommerceFacadePort {
     return this.commands.execute(command);
   }
   getMediaUrl(query: GetMediaUrlQuery): Promise<MediaUrlDto> {
+    return this.queries.execute(query);
+  }
+  listPublicCatalogFacets(
+    query: ListPublicCatalogFacetsQuery,
+  ): Promise<CatalogFacetDto[]> {
     return this.queries.execute(query);
   }
   listAdminCatalogFacets(

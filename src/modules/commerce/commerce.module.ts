@@ -52,6 +52,7 @@ import {
   CreateCatalogFacetHandler,
   DeleteCatalogFacetHandler,
   ListAdminCatalogFacetsHandler,
+  ListPublicCatalogFacetsHandler,
   SetProductFacetsHandler,
   UpdateCatalogFacetHandler,
 } from './application/handlers/catalog-facet.handlers';
@@ -126,6 +127,7 @@ import {
   ProductCategoriesController,
 } from './presentation/admin-product-categories.controller';
 import { AdminCatalogFacetsController } from './presentation/admin-catalog-facets.controller';
+import { CatalogFacetsController } from './presentation/catalog-facets.controller';
 import { AdminCatalogStructuresController } from './presentation/admin-catalog-structures.controller';
 import {
   AdminProductMediaController,
@@ -160,6 +162,7 @@ import { SubscriptionsController } from './presentation/subscriptions.controller
   ],
   controllers: [
     CatalogController,
+    CatalogFacetsController,
     CartController,
     CheckoutController,
     OrdersController,
@@ -264,6 +267,7 @@ import { SubscriptionsController } from './presentation/subscriptions.controller
     UpdateProductMediaHandler,
     RemoveProductMediaHandler,
     GetMediaUrlHandler,
+    ListPublicCatalogFacetsHandler,
     ListAdminCatalogFacetsHandler,
     CreateCatalogFacetHandler,
     UpdateCatalogFacetHandler,

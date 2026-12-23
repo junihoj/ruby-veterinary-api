@@ -17,6 +17,13 @@ export class CatalogFacetRepository {
     });
   }
 
+  async listActive() {
+    return this.prisma.catalogFacet.findMany({
+      where: { active: true },
+      orderBy: [{ facetType: 'asc' }, { sortOrder: 'asc' }, { value: 'asc' }],
+    });
+  }
+
   async findById(id: string) {
     return this.prisma.catalogFacet.findUnique({ where: { id } });
   }

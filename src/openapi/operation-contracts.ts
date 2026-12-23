@@ -279,6 +279,10 @@ export const OPERATION_CONTRACTS: Readonly<Record<string, OperationContract>> =
       shape: 'single',
     },
     adminDeleteProductCategory: { shape: 'none' },
+    listCatalogFacets: {
+      model: CatalogFacetResponse,
+      shape: 'array',
+    },
     listAdminCatalogFacets: {
       model: CatalogFacetResponse,
       shape: 'array',

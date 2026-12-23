@@ -29,6 +29,8 @@ export class ListAdminCatalogFacetsQuery {
   constructor(public readonly facetType?: string) {}
 }
 
+export class ListPublicCatalogFacetsQuery {}
+
 export class ListVariantStockMovementsQuery {
   constructor(
     public readonly variantId: string,

@@ -9,6 +9,7 @@ import type { AuthTokensDto } from '../src/modules/identity/application/dto/auth
 import type {
   CartDto,
   CartItemDto,
+  CatalogFacetDto,
   ProductDetailDto,
   ProductSummaryDto,
 } from '../src/modules/commerce/application/dto/commerce.responses.dto';
@@ -187,6 +188,58 @@ describe('Commerce catalog, admin & cart (e2e)', () => {
       const res = await get('/products?lifeStage=puppy_kitten').expect(200);
       const body = res.body as PagedEnvelope<ProductSummaryDto>;
       expect(body.data.map((p) => p.slug)).toEqual(['puppy-training-guide']);
+    });
+
+    it('GET /catalog-facets → active definitions ordered + cache header', async () => {
+      const res = await get('/catalog-facets').expect(200);
+      expect(res.headers['cache-control']).toBe('public, max-age=60');
+
+      const facets = (res.body as Envelope<CatalogFacetDto[]>).data;
+      expect(facets.length).toBeGreaterThan(0);
+      expect(facets.every((facet) => facet.active === true)).toBe(true);
+      expect(facets.every((facet) => facet.id.startsWith('caf_'))).toBe(true);
+
+      const sorted = [...facets].sort((a, b) => {
+        if (a.facetType !== b.facetType)
+          return a.facetType < b.facetType ? -1 : 1;
+        if (a.sortOrder !== b.sortOrder) return a.sortOrder - b.sortOrder;
+        if (a.value === b.value) return 0;
+        return a.value < b.value ? -1 : 1;
+      });
+      expect(facets.map((facet) => facet.id)).toEqual(
+        sorted.map((facet) => facet.id),
+      );
+    });
+
+    it('GET /catalog-facets → excludes inactive facets', async () => {
+      const createFacet = async (label: string, active: boolean) => {
+        const res = await post('/admin/catalog-facets', adminToken)
+          .send({
+            facetType: 'pet_type',
+            value: `${label}${runId}`,
+            slug: `${label.toLowerCase()}-${runId}`,
+            sortOrder: 998,
+            active,
+          })
+          .expect(201);
+        return (res.body as Envelope<CatalogFacetDto>).data;
+      };
+
+      const inactive = await createFacet('Inactive', false);
+      const active = await createFacet('Active', true);
+      try {
+        const res = await get('/catalog-facets').expect(200);
+        const ids = (res.body as Envelope<CatalogFacetDto[]>).data.map(
+          (facet) => facet.id,
+        );
+        expect(ids).not.toContain(inactive.id);
+        expect(ids).toContain(active.id);
+      } finally {
+        await del(`/admin/catalog-facets/${inactive.id}`, adminToken).expect(
+          204,
+        );
+        await del(`/admin/catalog-facets/${active.id}`, adminToken).expect(204);
+      }
     });
 
     it('GET /products?category=joint-care → the category slug filter', async () => {

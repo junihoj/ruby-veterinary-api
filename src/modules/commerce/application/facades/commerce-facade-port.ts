@@ -88,6 +88,7 @@ import {
   ListAdminProductCategoriesQuery,
   ListAdminProductsQuery,
   ListProductCategoriesQuery,
+  ListPublicCatalogFacetsQuery,
   ListVariantStockMovementsQuery,
 } from '../queries/catalog.queries';
 import { CheckoutQuoteQuery } from '../queries/checkout-quote.query';
@@ -273,6 +274,9 @@ export abstract class CommerceFacadePort {
     command: RemoveProductMediaCommand,
   ): Promise<void>;
   abstract getMediaUrl(query: GetMediaUrlQuery): Promise<MediaUrlDto>;
+  abstract listPublicCatalogFacets(
+    query: ListPublicCatalogFacetsQuery,
+  ): Promise<CatalogFacetDto[]>;
   abstract listAdminCatalogFacets(
     query: ListAdminCatalogFacetsQuery,
   ): Promise<CatalogFacetDto[]>;
