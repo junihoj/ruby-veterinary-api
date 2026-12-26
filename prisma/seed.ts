@@ -1,5 +1,10 @@
 import 'dotenv/config';
-import { CreateBucketCommand, PutObjectCommand, S3Client } from '@aws-sdk/client-s3';
+import {
+  CreateBucketCommand,
+  PutBucketCorsCommand,
+  PutObjectCommand,
+  S3Client,
+} from '@aws-sdk/client-s3';
 import { PrismaPg } from '@prisma/adapter-pg';
 import * as argon2 from 'argon2';
 import { PrismaClient } from '../src/generated/prisma/client';
@@ -1205,6 +1210,34 @@ async function main(): Promise<void> {
         await s3.send(new CreateBucketCommand({ Bucket: 'ruby-veterinary' }));
       } catch {
         // Already exists — fine.
+      }
+      // SeaweedFS 3.99 applies the global -s3.allowedOrigins only to
+      // service-level routes. Browser preflights and object responses need a
+      // bucket CORS rule, so mirror the API's explicit origin allowlist here
+      // to support signed direct-to-storage browser uploads and media.
+      const allowedOrigins = (
+        process.env.CORS_ORIGINS ?? 'http://localhost:3001,http://localhost:3000'
+      )
+        .split(',')
+        .map((origin) => origin.trim())
+        .filter((origin) => origin.length > 0);
+      if (allowedOrigins.length > 0) {
+        await s3.send(
+          new PutBucketCorsCommand({
+            Bucket: 'ruby-veterinary',
+            CORSConfiguration: {
+              CORSRules: [
+                {
+                  AllowedOrigins: allowedOrigins,
+                  AllowedMethods: ['GET', 'PUT', 'HEAD', 'POST', 'DELETE'],
+                  AllowedHeaders: ['*'],
+                  ExposeHeaders: ['ETag'],
+                  MaxAgeSeconds: 3600,
+                },
+              ],
+            },
+          }),
+        );
       }
     } else {
       console.warn(
