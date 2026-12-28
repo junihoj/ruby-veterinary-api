@@ -1394,6 +1394,153 @@ async function main(): Promise<void> {
       `clients: seeded 1 phone-only client, ${carePets.length} pets, primary-vet link to Dr Ada`,
     );
 
+    // --- shared inbox waiting-handoff fixture (Phase 5 E2E) ---
+    // One dedicated web-chat conversation owned by the seed. Re-seeding resets
+    // only this fixture's messages, handoff rows, chat sessions and provider
+    // threads back to a claimable waiting handoff without touching any other
+    // messaging data. No external provider thread is created.
+    const inboxFixtureIdentity = 'e2e-inbox-fixture';
+    const inboxFixtureContactName = 'Harriet Inbox Fixture';
+    const inboxFixtureConversation = await prisma.conversation.upsert({
+      where: {
+        channel_contactIdentity: {
+          channel: 'web_chat',
+          contactIdentity: inboxFixtureIdentity,
+        },
+      },
+      create: {
+        channel: 'web_chat',
+        contactIdentity: inboxFixtureIdentity,
+        contactName: inboxFixtureContactName,
+        direction: 'inbound',
+        status: 'awaiting_handover',
+        emergencyFlag: false,
+        lastMessageSeq: 0,
+        lastInboundAt: new Date(),
+      },
+      update: {
+        contactName: inboxFixtureContactName,
+        direction: 'inbound',
+        status: 'awaiting_handover',
+        emergencyFlag: false,
+        lastMessageSeq: 0,
+        lastOutboundAt: null,
+        clientId: null,
+        userId: null,
+      },
+      select: { id: true },
+    });
+
+    await prisma.$transaction([
+      prisma.inboxMessage.deleteMany({
+        where: { conversationId: inboxFixtureConversation.id },
+      }),
+      prisma.handoffSession.deleteMany({
+        where: { conversationId: inboxFixtureConversation.id },
+      }),
+      prisma.chatSession.deleteMany({
+        where: { conversationId: inboxFixtureConversation.id },
+      }),
+      prisma.providerThread.deleteMany({
+        where: { conversationId: inboxFixtureConversation.id },
+      }),
+      prisma.conversationMenuState.deleteMany({
+        where: { conversationId: inboxFixtureConversation.id },
+      }),
+    ]);
+
+    const fixtureNow = Date.now();
+    const fixtureHandoffAt = new Date(fixtureNow - 60_000);
+    const fixtureSession = await prisma.chatSession.create({
+      data: {
+        tokenHash: 'seed:e2e-inbox-fixture:handoff-session',
+        clientType: 'web',
+        conversationId: inboxFixtureConversation.id,
+        lastSeq: 3,
+        status: 'handoff',
+        lastActivityAt: fixtureHandoffAt,
+        handoffStartedAt: fixtureHandoffAt,
+        expiresAt: new Date(fixtureNow + 24 * 60 * 60 * 1000),
+      },
+      select: { id: true },
+    });
+
+    await prisma.handoffSession.create({
+      data: {
+        conversationId: inboxFixtureConversation.id,
+        provider: 'telegram',
+        requestedReason: 'owner_request',
+        requestedAt: fixtureHandoffAt,
+        status: 'requested',
+      },
+    });
+
+    const fixtureMessages = [
+      {
+        conversationSeq: 1,
+        frameType: 'token',
+        direction: 'inbound',
+        senderType: 'visitor',
+        bodyText:
+          'Hello, I would like to speak to someone about my dog Biscuit.',
+        dedupeKey: 'seed:e2e-inbox-fixture:1',
+        createdAt: new Date(fixtureNow - 180_000),
+      },
+      {
+        conversationSeq: 2,
+        frameType: 'handoff',
+        direction: 'outbound',
+        senderType: 'system',
+        bodyText: JSON.stringify({ state: 'requested' }),
+        dedupeKey: 'seed:e2e-inbox-fixture:2',
+        createdAt: new Date(fixtureNow - 120_000),
+      },
+      {
+        conversationSeq: 3,
+        frameType: 'token',
+        direction: 'outbound',
+        senderType: 'bot',
+        bodyText:
+          'Thanks - a team member will join this chat shortly. For urgent help please call the clinic.',
+        dedupeKey: 'seed:e2e-inbox-fixture:3',
+        createdAt: fixtureHandoffAt,
+      },
+    ];
+
+    for (const message of fixtureMessages) {
+      await prisma.inboxMessage.create({
+        data: {
+          conversationId: inboxFixtureConversation.id,
+          sessionId: fixtureSession.id,
+          seq: BigInt(message.conversationSeq),
+          conversationSeq: BigInt(message.conversationSeq),
+          frameType: message.frameType,
+          visibility: 'client',
+          direction: message.direction,
+          senderType: message.senderType,
+          bodyText: message.bodyText,
+          clientType: 'web',
+          status: 'sent',
+          dedupeKey: message.dedupeKey,
+          createdAt: message.createdAt,
+        },
+      });
+    }
+
+    await prisma.conversation.update({
+      where: { id: inboxFixtureConversation.id },
+      data: {
+        status: 'awaiting_handover',
+        lastMessageSeq: 3,
+        lastInboundAt: fixtureMessages[0].createdAt,
+        lastOutboundAt: fixtureMessages[2].createdAt,
+        updatedAt: fixtureMessages[2].createdAt,
+      },
+    });
+    console.log(
+      'inbox fixture: seeded 1 waiting web-chat conversation with 3 baseline messages and active handoff session',
+    );
+
     console.log('seed complete');
   } finally {
     await prisma.$disconnect();
