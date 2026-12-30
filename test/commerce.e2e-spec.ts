@@ -197,7 +197,7 @@ describe('Commerce catalog, admin & cart (e2e)', () => {
       const facets = (res.body as Envelope<CatalogFacetDto[]>).data;
       expect(facets.length).toBeGreaterThan(0);
       expect(facets.every((facet) => facet.active === true)).toBe(true);
-      expect(facets.every((facet) => facet.id.startsWith('caf_'))).toBe(true);
+      expect(facets.every((facet) => facet.id.startsWith('fct_'))).toBe(true);
 
       const sorted = [...facets].sort((a, b) => {
         if (a.facetType !== b.facetType)
