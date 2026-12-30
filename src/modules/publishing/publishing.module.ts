@@ -5,7 +5,9 @@ import { ClinicContentModule } from '../clinic-content/clinic-content.module';
 import { IdentityModule } from '../identity/identity.module';
 import { NotificationsModule } from '../notifications/notifications.module';
 import { ArticlePresenter } from './application/dto/article.presenter';
+import { ArchiveArticleHandler } from './application/handlers/archive-article.handler';
 import { PublishingAccountDeletionHandler } from './application/handlers/account-deletion.handler';
+import { RestoreArticleHandler } from './application/handlers/restore-article.handler';
 import { DeleteArticleHandler } from './application/handlers/delete-article.handler';
 import { DeleteCategoryHandler } from './application/handlers/delete-category.handler';
 import { DeleteTagHandler } from './application/handlers/delete-tag.handler';
@@ -54,6 +56,8 @@ const HANDLERS = [
   UpdateArticleHandler,
   PublishArticleHandler,
   UnpublishArticleHandler,
+  ArchiveArticleHandler,
+  RestoreArticleHandler,
   ListArticlesHandler,
   GetArticleHandler,
   ListAdminArticlesHandler,

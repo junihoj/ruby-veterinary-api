@@ -31,9 +31,6 @@ const OptionalDefined = () =>
 
 const SLUG_RE = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 
-export const ARTICLE_STATUSES = ['draft', 'published', 'archived'] as const;
-export type ArticleStatusInput = (typeof ARTICLE_STATUSES)[number];
-
 export class ArticleSeoDto {
   @IsOptional()
   @IsString()
@@ -54,6 +51,9 @@ export class ArticleSeoDto {
   @IsBoolean()
   noIndex?: boolean;
 }
+
+export const ARTICLE_STATUSES = ['draft', 'published', 'archived'] as const;
+export type ArticleStatusInput = (typeof ARTICLE_STATUSES)[number];
 
 export class CreateArticleDto {
   @IsString()
@@ -157,10 +157,6 @@ export class UpdateArticleDto {
   @ArrayMaxSize(10)
   @IsString({ each: true })
   relatedArticleIds?: string[];
-
-  @OptionalDefined()
-  @IsIn(ARTICLE_STATUSES)
-  status?: ArticleStatusInput;
 
   @OptionalDefined()
   @IsObject()

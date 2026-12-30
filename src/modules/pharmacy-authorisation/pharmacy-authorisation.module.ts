@@ -12,6 +12,7 @@ import {
   IsOrderApprovedHandler,
 } from './application/handlers/order-prescription-state.handler';
 import { GetPrescriptionRequestHandler } from './application/handlers/get-prescription-request.handler';
+import { ListPrescriptionAuditHandler } from './application/handlers/list-prescription-audit.handler';
 import { ListPrescriptionQueueHandler } from './application/handlers/list-prescription-queue.handler';
 import { QueryPrescriptionHandler } from './application/handlers/query-prescription.handler';
 import { RejectPrescriptionHandler } from './application/handlers/reject-prescription.handler';
@@ -31,6 +32,7 @@ export const pharmacyHandlers = [
   SubmitPrescriptionHoldHandler,
   ListPrescriptionQueueHandler,
   GetPrescriptionRequestHandler,
+  ListPrescriptionAuditHandler,
   ApprovePrescriptionHandler,
   RejectPrescriptionHandler,
   QueryPrescriptionHandler,

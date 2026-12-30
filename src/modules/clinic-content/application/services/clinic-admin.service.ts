@@ -657,7 +657,7 @@ export class ClinicAdminService {
       objectKey: input.objectKey,
       mimeType: input.mimeType,
       byteSize: input.byteSize,
-      published: input.published,
+      published: false,
     });
     this.invalidate();
     return toAdminDocument(row, []);
@@ -674,10 +674,25 @@ export class ClinicAdminService {
         ? { description: input.description }
         : {}),
       ...(input.category !== undefined ? { category: input.category } : {}),
-      ...(input.published !== undefined ? { published: input.published } : {}),
     });
     this.invalidate();
     return toAdminDocument(updated, []);
+  }
+
+  async publishDocument(id: string): Promise<AdminDocumentDto> {
+    const row = await this.documentOrThrow(id);
+    if (row.published) return this.getDocument(row.id);
+    await this.documents.update(row.id, { published: true });
+    this.invalidate();
+    return this.getDocument(row.id);
+  }
+
+  async unpublishDocument(id: string): Promise<AdminDocumentDto> {
+    const row = await this.documentOrThrow(id);
+    if (!row.published) return this.getDocument(row.id);
+    await this.documents.update(row.id, { published: false });
+    this.invalidate();
+    return this.getDocument(row.id);
   }
 
   async replaceDocument(

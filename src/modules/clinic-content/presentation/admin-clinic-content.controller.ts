@@ -460,6 +460,30 @@ export class AdminClinicContentController {
     return this.admin.updateDocument(id, body);
   }
 
+  @Post('documents/:id/publish')
+  @HttpCode(HttpStatus.OK)
+  @Requires({ permissions: ['content:publish'] })
+  @Audited('content.document.publish', 'Document')
+  @ApiOperation({
+    operationId: 'adminPublishDocument',
+    summary: 'Publish a document (idempotent)',
+  })
+  publishDocument(@Param('id') id: string): Promise<AdminDocumentDto> {
+    return this.admin.publishDocument(id);
+  }
+
+  @Post('documents/:id/unpublish')
+  @HttpCode(HttpStatus.OK)
+  @Requires({ permissions: ['content:publish'] })
+  @Audited('content.document.unpublish', 'Document')
+  @ApiOperation({
+    operationId: 'adminUnpublishDocument',
+    summary: 'Unpublish a document (idempotent)',
+  })
+  unpublishDocument(@Param('id') id: string): Promise<AdminDocumentDto> {
+    return this.admin.unpublishDocument(id);
+  }
+
   @Post('documents/:id/replace')
   @HttpCode(HttpStatus.OK)
   @Requires({ permissions: ['content:write'] })

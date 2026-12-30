@@ -20,6 +20,8 @@ import type {
 import {
   CATALOG_MANAGER_EMAIL,
   CATALOG_MANAGER_PASSWORD,
+  VETERINARIAN_EMAIL,
+  VETERINARIAN_PASSWORD,
 } from '../prisma/seed-credentials';
 
 interface Envelope<T> {
@@ -408,36 +410,67 @@ describe('Publishing content path (e2e)', () => {
       ).toBe(true);
     });
 
-    it('PATCH status published works and archived hides the article', async () => {
-      const publish = await patch(`/articles/${secondArticleId}`, staffToken)
+    it('rejects status in PATCH; publish, archive, and restore own the state machine', async () => {
+      const rejected = await patch(`/articles/${secondArticleId}`, staffToken)
         .send({ status: 'published' })
-        .expect(200);
+        .expect(400);
+      expect((rejected.body as ErrorEnvelope).error.code).toBe(
+        'VALIDATION_FAILED',
+      );
+
+      const publish = await post(
+        `/articles/${secondArticleId}/publish`,
+        staffToken,
+      ).expect(200);
       const published = (publish.body as Envelope<ArticleDetailDto>).data;
       expect(published.status).toBe('published');
       expect(published.publishedAt).not.toBeNull();
-
+      expect(published.slug).toBe(secondArticleSlug);
       await get(`/articles/${secondArticleSlug}`).expect(200);
 
-      const archive = await patch(`/articles/${secondArticleId}`, staffToken)
-        .send({ status: 'archived' })
-        .expect(200);
+      const archive = await post(
+        `/articles/${secondArticleId}/archive`,
+        staffToken,
+      ).expect(200);
       expect((archive.body as Envelope<ArticleDetailDto>).data.status).toBe(
         'archived',
       );
       await get(`/articles/${secondArticleSlug}`).expect(404);
       await get(`/admin/articles/${secondArticleId}`, staffToken).expect(200);
-    });
 
-    it('re-publishing an archived article retains the first publishedAt', async () => {
-      await patch(`/articles/${secondArticleId}`, staffToken)
-        .send({ status: 'published' })
-        .expect(200);
-      const archived = await patch(`/articles/${secondArticleId}`, staffToken)
-        .send({ status: 'archived' })
-        .expect(200);
-      const previous = (archived.body as Envelope<ArticleDetailDto>).data
-        .publishedAt;
+      // Archived is terminal for publish/unpublish until restored.
+      const publishArchived = await post(
+        `/articles/${secondArticleId}/publish`,
+        staffToken,
+      ).expect(409);
+      expect((publishArchived.body as ErrorEnvelope).error.code).toBe(
+        'STATE_CONFLICT',
+      );
+      await post(`/articles/${secondArticleId}/unpublish`, staffToken).expect(
+        409,
+      );
 
+      // Archive is idempotent.
+      await post(`/articles/${secondArticleId}/archive`, staffToken).expect(
+        200,
+      );
+
+      // Restore returns to draft and never auto-publishes.
+      const restore = await post(
+        `/articles/${secondArticleId}/restore`,
+        staffToken,
+      ).expect(200);
+      expect((restore.body as Envelope<ArticleDetailDto>).data.status).toBe(
+        'draft',
+      );
+      await get(`/articles/${secondArticleSlug}`).expect(404);
+
+      // Restoring a draft is an idempotent no-op; restoring a published article is 409.
+      await post(`/articles/${secondArticleId}/restore`, staffToken).expect(
+        200,
+      );
+
+      const previous = published.publishedAt;
       const republished = await post(
         `/articles/${secondArticleId}/publish`,
         staffToken,
@@ -445,6 +478,33 @@ describe('Publishing content path (e2e)', () => {
       expect(
         (republished.body as Envelope<ArticleDetailDto>).data.publishedAt,
       ).toBe(previous);
+
+      const restorePublished = await post(
+        `/articles/${secondArticleId}/restore`,
+        staffToken,
+      ).expect(409);
+      expect((restorePublished.body as ErrorEnvelope).error.code).toBe(
+        'STATE_CONFLICT',
+      );
+    });
+
+    it('content:write alone cannot archive or restore (content:publish required)', async () => {
+      // staffToken is the practice manager; vets have content:write only.
+      const vetLogin = await server()
+        .post('/api/v1/auth/login')
+        .send({
+          email: VETERINARIAN_EMAIL,
+          password: VETERINARIAN_PASSWORD,
+        })
+        .expect(200);
+      const vetToken = (vetLogin.body as Envelope<AuthTokensDto>).data.tokens
+        .accessToken;
+      const forbidden = await post(
+        `/articles/${secondArticleId}/archive`,
+        vetToken,
+      ).expect(403);
+      expect((forbidden.body as ErrorEnvelope).error.code).toBe('STAFF_ONLY');
+      await post(`/articles/${secondArticleId}/restore`, vetToken).expect(403);
     });
   });
 

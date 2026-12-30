@@ -33,8 +33,7 @@ export class AdminCreateProductHandler implements ICommandHandler<AdminCreatePro
       productType === 'external' ? (command.input.externalUrl ?? null) : null;
     assertShapeInvariants(productType, externalUrl, pricingMode);
 
-    // Creates a draft (published defaults to false) — variant seeding for the
-    // new product is out-of-band until an admin variants surface exists.
+    // Creates a draft (published is owned by the publish transition).
     const row = await this.products.createProduct({
       categoryId,
       name: command.input.name,
@@ -49,7 +48,8 @@ export class AdminCreateProductHandler implements ICommandHandler<AdminCreatePro
         productType === 'external' ? (command.input.buttonText ?? null) : null,
       requiresPrescription: command.input.requiresPrescription ?? false,
       requiresPetClaim: command.input.requiresPetClaim ?? false,
-      published: command.input.published ?? false,
+      published: false,
+      catalogStatus: 'draft',
       featured: command.input.featured ?? false,
       descriptionMd: command.input.descriptionMd ?? null,
     });

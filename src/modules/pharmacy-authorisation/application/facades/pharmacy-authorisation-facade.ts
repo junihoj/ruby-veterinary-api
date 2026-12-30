@@ -8,12 +8,14 @@ import { RespondToPrescriptionCommand } from '../commands/respond-to-prescriptio
 import { SubmitPrescriptionHoldCommand } from '../commands/submit-prescription-hold.command';
 import {
   PagedResult,
+  PrescriptionAuditEntryDto,
   PrescriptionOwnerResponseDto,
   PrescriptionQueueItemDto,
   PrescriptionRequestDto,
   PrescriptionRequestDetailDto,
 } from '../dto/pharmacy.responses.dto';
 import { GetPrescriptionRequestQuery } from '../queries/get-prescription-request.query';
+import { ListPrescriptionAuditQuery } from '../queries/list-prescription-audit.query';
 import {
   GetOrderPrescriptionStatusQuery,
   IsOrderApprovedQuery,
@@ -56,6 +58,11 @@ export class PharmacyAuthorisationFacade extends PharmacyFacadePort {
   getRequest(
     query: GetPrescriptionRequestQuery,
   ): Promise<PrescriptionRequestDetailDto> {
+    return this.queries.execute(query);
+  }
+  listAudit(
+    query: ListPrescriptionAuditQuery,
+  ): Promise<PagedResult<PrescriptionAuditEntryDto>> {
     return this.queries.execute(query);
   }
   approve(

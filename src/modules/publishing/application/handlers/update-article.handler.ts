@@ -1,7 +1,6 @@
 import { CommandHandler, ICommandHandler } from '@nestjs/cqrs';
 import { Prisma } from '../../../../generated/prisma/client';
 import { PrefixedId } from '../../../../shared/kernel/domain/prefixed-id';
-import { IntegrationEventPublisher } from '../../../../shared/integration/integration-event-publisher';
 import { UnitOfWork } from '../../../../shared/kernel/unit-of-work';
 import { ClinicContentFacadePort } from '../../../clinic-content/application/facades/clinic-content-facade-port';
 import {
@@ -15,13 +14,16 @@ import {
 import { UpdateArticleCommand } from '../commands/update-article.command';
 import { ArticlePresenter } from '../dto/article.presenter';
 import { ArticleDetailDto } from '../dto/publishing.responses.dto';
-import { ArticlePublished } from '../events/article-published.event';
-import { ArticleUnpublished } from '../events/article-unpublished.event';
 import { notFound } from '../errors';
 import { ArticleRepository } from '../../infrastructure/repositories/article.repository';
 import { CategoryRepository } from '../../infrastructure/repositories/category.repository';
 import { TagRepository } from '../../infrastructure/repositories/tag.repository';
 
+/**
+ * PATCH /articles/{id} - content/metadata edits only. Publication state is
+ * owned by the dedicated publish/unpublish/archive/restore commands so a
+ * content:write grant can never move an article through publish gates.
+ */
 @CommandHandler(UpdateArticleCommand)
 export class UpdateArticleHandler implements ICommandHandler<UpdateArticleCommand> {
   constructor(
@@ -30,7 +32,6 @@ export class UpdateArticleHandler implements ICommandHandler<UpdateArticleComman
     private readonly tags: TagRepository,
     private readonly clinicContent: ClinicContentFacadePort,
     private readonly presenter: ArticlePresenter,
-    private readonly events: IntegrationEventPublisher,
     private readonly uow: UnitOfWork,
   ) {}
 
@@ -103,51 +104,11 @@ export class UpdateArticleHandler implements ICommandHandler<UpdateArticleComman
         : { create: toSeoValues(input.seo) };
     }
 
-    let publish = false;
-    let unpublish: 'draft' | 'archived' | null = null;
-    if (input.status !== undefined) {
-      if (input.status === 'published') {
-        if (article.status !== 'published') {
-          publish = true;
-        }
-        data.status = 'published';
-        if (article.publishedAt === null) data.publishedAt = new Date();
-      } else {
-        if (article.status === 'published') unpublish = input.status;
-        data.status = input.status;
-      }
-    }
-
     const row = await this.uow.run(async (tx) => {
       if (input.slug !== undefined && input.slug !== article.slug) {
         await this.articles.updateSlug(id, article.slug, input.slug, tx);
       }
-      const updated = await this.articles.updateArticle(id, data, tx);
-      if (publish) {
-        await this.events.publish(
-          new ArticlePublished({
-            articleId: PrefixedId.format('article', updated.id),
-            authorId: updated.authorProfileId
-              ? PrefixedId.format('staffProfile', updated.authorProfileId)
-              : null,
-            categoryId: updated.categoryId
-              ? PrefixedId.format('category', updated.categoryId)
-              : null,
-            categorySlug: updated.category?.slug ?? null,
-            slug: updated.slug,
-          }),
-          tx,
-        );
-      } else if (unpublish) {
-        await this.events.publish(
-          new ArticleUnpublished({
-            articleId: PrefixedId.format('article', updated.id),
-            reason: unpublish,
-          }),
-          tx,
-        );
-      }
-      return updated;
+      return this.articles.updateArticle(id, data, tx);
     });
 
     return this.presenter.presentRow(row);

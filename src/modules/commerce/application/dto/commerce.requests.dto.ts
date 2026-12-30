@@ -190,10 +190,6 @@ export class CheckoutRequestDto {
 
   @IsOptional()
   @IsBoolean()
-  published?: boolean;
-
-  @IsOptional()
-  @IsBoolean()
   featured?: boolean;
 
   @IsOptional()
@@ -261,10 +257,6 @@ export class AdminUpdateProductDto {
   @IsOptional()
   @IsBoolean()
   requiresPetClaim?: boolean;
-
-  @IsOptional()
-  @IsBoolean()
-  published?: boolean;
 
   @IsOptional()
   @IsBoolean()

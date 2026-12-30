@@ -6,12 +6,14 @@ import type { RespondToPrescriptionCommand } from '../commands/respond-to-prescr
 import type { SubmitPrescriptionHoldCommand } from '../commands/submit-prescription-hold.command';
 import type {
   PagedResult,
+  PrescriptionAuditEntryDto,
   PrescriptionOwnerResponseDto,
   PrescriptionQueueItemDto,
   PrescriptionRequestDto,
   PrescriptionRequestDetailDto,
 } from '../dto/pharmacy.responses.dto';
 import type { GetPrescriptionRequestQuery } from '../queries/get-prescription-request.query';
+import type { ListPrescriptionAuditQuery } from '../queries/list-prescription-audit.query';
 import type { ListPrescriptionQueueQuery } from '../queries/list-prescription-queue.query';
 
 export interface PharmacyDashboardCounts {
@@ -51,6 +53,9 @@ export abstract class PharmacyFacadePort {
   abstract getRequest(
     query: GetPrescriptionRequestQuery,
   ): Promise<PrescriptionRequestDetailDto>;
+  abstract listAudit(
+    query: ListPrescriptionAuditQuery,
+  ): Promise<PagedResult<PrescriptionAuditEntryDto>>;
   abstract approve(
     command: ApprovePrescriptionCommand,
   ): Promise<PrescriptionRequestDto>;

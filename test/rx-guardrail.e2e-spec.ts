@@ -574,6 +574,69 @@ describe('Pharmacy guardrail — prescription flow (e2e, M5 critical path)', () 
       expect(snapshots).toBeGreaterThanOrEqual(1);
     });
 
+    it('serves the audit trail newest-first, paginated, without appending a row', async () => {
+      const before = await prisma.rxAuditLog.count({
+        where: { prescriptionRequestId: request1Id },
+      });
+      const page1 = await get(
+        `/prescriptions/rx_${request1Id}/audit?limit=1`,
+        vetToken,
+      ).expect(200);
+      const page1Body = page1.body as PagedEnvelope<{
+        id: string;
+        prescriptionRequestId: string;
+        actorUserId: string;
+        action: string;
+        details: unknown;
+        requestId: string | null;
+        createdAt: string;
+      }>;
+      expect(page1Body.data).toHaveLength(1);
+      expect(page1Body.meta.pagination.hasMore).toBe(true);
+      expect(page1Body.meta.pagination.cursor).toMatch(/^rxa_/);
+      const newest = page1Body.data[0];
+      expect(newest.id).toMatch(/^rxa_/);
+      expect(newest.prescriptionRequestId).toBe(`rx_${request1Id}`);
+      expect(newest.actorUserId).toBe(`usr_${vetUserId}`);
+      expect(newest.action).toBe('decision_recorded');
+      expect(typeof newest.createdAt).toBe('string');
+
+      const cursor = page1Body.meta.pagination.cursor as string;
+      const page2 = await get(
+        `/prescriptions/rx_${request1Id}/audit?limit=100&cursor=${cursor}`,
+        vetToken,
+      ).expect(200);
+      const page2Body = page2.body as PagedEnvelope<{
+        id: string;
+        action: string;
+        createdAt: string;
+      }>;
+      expect(page2Body.data.length).toBeGreaterThan(0);
+      expect(new Date(newest.createdAt).getTime()).toBeGreaterThanOrEqual(
+        new Date(page2Body.data[0].createdAt).getTime(),
+      );
+      const actions = [
+        newest.action,
+        ...page2Body.data.map((entry) => entry.action),
+      ];
+      expect(actions).toContain('viewed');
+      expect(actions).toContain('decision_recorded');
+
+      const after = await prisma.rxAuditLog.count({
+        where: { prescriptionRequestId: request1Id },
+      });
+      expect(after).toBe(before);
+
+      const unknown = await get(
+        '/prescriptions/rx_00000000-0000-4000-8000-000000000000/audit',
+        vetToken,
+      ).expect(404);
+      expect((unknown.body as ErrorEnvelope).error.code).toBe(
+        'RESOURCE_NOT_FOUND',
+      );
+      await get(`/prescriptions/rx_${request1Id}/audit`, tokenA).expect(403);
+    });
+
     it('the database refuses UPDATE and DELETE on the append-only tables', async () => {
       // The append-only tables carry trigger guards (ADR-0012): UPDATE and
       // DELETE are refused by the database, not by application code.

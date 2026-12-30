@@ -6,7 +6,7 @@ import { UnpublishArticleCommand } from '../commands/unpublish-article.command';
 import { ArticlePresenter } from '../dto/article.presenter';
 import { ArticleDetailDto } from '../dto/publishing.responses.dto';
 import { ArticleUnpublished } from '../events/article-unpublished.event';
-import { notFound } from '../errors';
+import { conflict, notFound } from '../errors';
 import { ArticleRepository } from '../../infrastructure/repositories/article.repository';
 
 @CommandHandler(UnpublishArticleCommand)
@@ -24,7 +24,13 @@ export class UnpublishArticleHandler implements ICommandHandler<UnpublishArticle
     const article = await this.articles.findAdminById(id);
     if (!article) throw notFound('Article not found.');
 
-    // Idempotent: an article that is already not published is a no-op.
+    if (article.status === 'archived') {
+      throw conflict(
+        'STATE_CONFLICT',
+        'Restore an archived article before changing its publication state.',
+      );
+    }
+    // Idempotent: a draft is already not published.
     if (article.status !== 'published') {
       return this.presenter.presentRow(article);
     }

@@ -1,6 +1,7 @@
 import { PrefixedId } from '../../../../shared/kernel/domain/prefixed-id';
 import type { PrescriptionRequest } from '../../../../generated/prisma/client';
 import type {
+  PrescriptionAuditEntryDto,
   PrescriptionDecisionDto,
   PrescriptionOwnerResponseDto,
   PrescriptionRequestDto,
@@ -63,6 +64,29 @@ export function toPrescriptionDecisionDto(row: {
     reasonText: row.reasonText,
     decidedBy: PrefixedId.format('user', row.decidedBy),
     decidedAt: row.decidedAt.toISOString(),
+  };
+}
+
+export function toPrescriptionAuditEntryDto(row: {
+  id: string;
+  prescriptionRequestId: string;
+  actorUserId: string;
+  action: string;
+  detailJson: unknown;
+  requestId: string | null;
+  createdAt: Date;
+}): PrescriptionAuditEntryDto {
+  return {
+    id: PrefixedId.format('prescriptionAudit', row.id),
+    prescriptionRequestId: PrefixedId.format(
+      'prescriptionRequest',
+      row.prescriptionRequestId,
+    ),
+    actorUserId: PrefixedId.format('user', row.actorUserId),
+    action: row.action,
+    details: row.detailJson ?? null,
+    requestId: row.requestId,
+    createdAt: row.createdAt.toISOString(),
   };
 }
 

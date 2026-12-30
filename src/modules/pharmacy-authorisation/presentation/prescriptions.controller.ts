@@ -42,6 +42,7 @@ import {
   PrescriptionResponseDto,
 } from '../application/dto/pharmacy.requests.dto';
 import {
+  PrescriptionAuditEntryDto,
   PrescriptionOwnerResponseDto,
   PrescriptionQueueItemDto,
   PrescriptionRequestDto,
@@ -49,6 +50,7 @@ import {
 } from '../application/dto/pharmacy.responses.dto';
 import { PharmacyFacadePort } from '../application/facades/pharmacy-facade-port';
 import { GetPrescriptionRequestQuery } from '../application/queries/get-prescription-request.query';
+import { ListPrescriptionAuditQuery } from '../application/queries/list-prescription-audit.query';
 import { ListPrescriptionQueueQuery } from '../application/queries/list-prescription-queue.query';
 
 /** Express request carrying the RequestIdMiddleware correlation header. */
@@ -98,6 +100,56 @@ export class PrescriptionsController {
       status === 'pending' || status === 'queried' ? status : null;
     const result = await this.pharmacy.listQueue(
       new ListPrescriptionQueueQuery(filtered, pageLimit, cursor ?? null),
+    );
+    return {
+      data: result.data,
+      meta: {
+        pagination: {
+          limit: pageLimit,
+          cursor: result.nextCursor,
+          hasMore: result.hasMore,
+        },
+      },
+    };
+  }
+
+  @Get(':id/audit')
+  @ApiOperation({
+    operationId: 'listPrescriptionAudit',
+    summary: 'Read-only audit trail (newest first; never appends a view)',
+  })
+  @ApiQuery({
+    name: 'limit',
+    required: false,
+    description: '1-100, default 20',
+  })
+  @ApiQuery({
+    name: 'cursor',
+    required: false,
+    description: 'rxa_ page cursor',
+  })
+  @ApiOkResponse({ description: 'Audit trail page.' })
+  @ApiBadRequestResponse({ description: 'VALIDATION_FAILED.' })
+  @ApiUnauthorizedResponse({
+    description: 'INVALID_CREDENTIALS or TOKEN_EXPIRED.',
+  })
+  @ApiForbiddenResponse({ description: 'STAFF_ONLY - missing rx:review.' })
+  @ApiNotFoundResponse({
+    description: 'RESOURCE_NOT_FOUND - unknown request.',
+  })
+  async listAudit(
+    @Param('id') id: string,
+    @Query('limit') limit?: string,
+    @Query('cursor') cursor?: string,
+  ): Promise<{
+    data: PrescriptionAuditEntryDto[];
+    meta: {
+      pagination: { limit: number; cursor: string | null; hasMore: boolean };
+    };
+  }> {
+    const pageLimit = toLimit(limit);
+    const result = await this.pharmacy.listAudit(
+      new ListPrescriptionAuditQuery(id, pageLimit, cursor ?? null),
     );
     return {
       data: result.data,

@@ -2398,6 +2398,32 @@ export class PrescriptionOwnerResponseResponse {
   createdAt: string;
 }
 
+export class PrescriptionAuditEntryResponse {
+  @ApiProperty()
+  id: string;
+
+  @ApiProperty()
+  prescriptionRequestId: string;
+
+  @ApiProperty()
+  actorUserId: string;
+
+  @ApiProperty({
+    description:
+      'Known actions: viewed, decision_recorded, queue_claimed, exported, client_responded.',
+  })
+  action: string;
+
+  @ApiPropertyOptional({ type: Object, nullable: true })
+  details: unknown;
+
+  @ApiProperty({ type: String, nullable: true })
+  requestId: string | null;
+
+  @ApiProperty()
+  createdAt: string;
+}
+
 export class PrescriptionRequestDetailResponse extends PrescriptionRequestResponse {
   @ApiProperty({ type: () => PrescriptionPetRefResponse })
   pet: PrescriptionPetRefResponse;

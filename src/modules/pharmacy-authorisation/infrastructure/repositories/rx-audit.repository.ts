@@ -25,4 +25,21 @@ export class RxAuditRepository {
       },
     });
   }
+
+  /**
+   * Read-only keyset page of one request's audit trail, newest first with a
+   * stable id tiebreaker (ix_rx_audit_log_request covers the filter/order).
+   */
+  async listByRequest(
+    prescriptionRequestId: string,
+    limit: number,
+    cursor?: string,
+  ) {
+    return this.prisma.rxAuditLog.findMany({
+      where: { prescriptionRequestId },
+      orderBy: [{ createdAt: 'desc' }, { id: 'desc' }],
+      take: limit + 1,
+      ...(cursor ? { cursor: { id: cursor }, skip: 1 } : {}),
+    });
+  }
 }

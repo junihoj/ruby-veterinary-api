@@ -170,6 +170,18 @@ describe('Clinic content administration (e2e)', () => {
     const service = (create.body as Envelope<AdminServiceDto>).data;
     expect(service.published).toBe(false);
 
+    const publishField = await post('/admin/services', managerToken)
+      .send({
+        name: `M13 service published ${runId}`,
+        summary: 'Should reject published',
+        category: 'consultation',
+        published: true,
+      })
+      .expect(400);
+    expect((publishField.body as ErrorEnvelope).error.code).toBe(
+      'VALIDATION_FAILED',
+    );
+
     await patch(`/admin/services/${service.id}`, vetToken)
       .send({ summary: 'Updated by a clinician' })
       .expect(200);
@@ -263,11 +275,23 @@ describe('Clinic content administration (e2e)', () => {
         displayName: `Manager ${runId}`,
         title: 'Practice Manager',
         specialisms: ['Operations'],
+        published: true,
+      })
+      .expect(400);
+    expect((create.body as ErrorEnvelope).error.code).toBe('VALIDATION_FAILED');
+
+    const created = await post('/admin/staff-profiles', managerToken)
+      .send({
+        userId: managerId,
+        displayName: `Manager ${runId}`,
+        title: 'Practice Manager',
+        specialisms: ['Operations'],
       })
       .expect(201);
-    const profile = (create.body as Envelope<AdminStaffProfileDto>).data;
+    const profile = (created.body as Envelope<AdminStaffProfileDto>).data;
     createdProfileId = PrefixedId.tryAnyToUuid(profile.id);
     expect(profile.slug).toMatch(/^manager-.+$/);
+    expect(profile.published).toBe(false);
 
     const forbidden = await post(
       `/admin/staff-profiles/${profile.id}/publish`,
@@ -376,17 +400,63 @@ describe('Clinic content administration (e2e)', () => {
       mimeType: 'application/pdf',
       byteSize: 12,
     });
+    const rejected = await post('/admin/documents', managerToken)
+      .send({
+        title: `M13 care guide published ${runId}`,
+        objectKey: first.objectKey,
+        mimeType: 'application/pdf',
+        byteSize: 12,
+        published: true,
+      })
+      .expect(400);
+    expect((rejected.body as ErrorEnvelope).error.code).toBe(
+      'VALIDATION_FAILED',
+    );
+
     const create = await post('/admin/documents', managerToken)
       .send({
         title: `M13 care guide ${runId}`,
         slug,
-        published: true,
         objectKey: first.objectKey,
         mimeType: 'application/pdf',
         byteSize: 12,
       })
       .expect(201);
     const document = (create.body as Envelope<AdminDocumentDto>).data;
+    expect(document.published).toBe(false);
+
+    const forbiddenPublish = await post(
+      `/admin/documents/${document.id}/publish`,
+      vetToken,
+    )
+      .send({})
+      .expect(403);
+    expect((forbiddenPublish.body as ErrorEnvelope).error.code).toBe(
+      'STAFF_ONLY',
+    );
+
+    const published = await post(
+      `/admin/documents/${document.id}/publish`,
+      managerToken,
+    )
+      .send({})
+      .expect(200);
+    expect((published.body as Envelope<AdminDocumentDto>).data.published).toBe(
+      true,
+    );
+    await post(`/admin/documents/${document.id}/publish`, managerToken)
+      .send({})
+      .expect(200);
+
+    const patchPublished = await patch(
+      `/admin/documents/${document.id}`,
+      managerToken,
+    )
+      .send({ published: false })
+      .expect(400);
+    expect((patchPublished.body as ErrorEnvelope).error.code).toBe(
+      'VALIDATION_FAILED',
+    );
 
     const second = await upload('/admin/documents/presign', managerToken, {
       fileName: 'care-guide-v2.pdf',
@@ -403,9 +473,31 @@ describe('Clinic content administration (e2e)', () => {
         byteSize: 12,
       })
       .expect(200);
+    const replacedDoc = (replaced.body as Envelope<AdminDocumentDto>).data;
+    expect(replacedDoc.versions.length).toBe(1);
+    expect(replacedDoc.published).toBe(true);
+
+    const unpublished = await post(
+      `/admin/documents/${document.id}/unpublish`,
+      managerToken,
+    )
+      .send({})
+      .expect(200);
     expect(
-      (replaced.body as Envelope<AdminDocumentDto>).data.versions.length,
-    ).toBe(1);
+      (unpublished.body as Envelope<AdminDocumentDto>).data.published,
+    ).toBe(false);
+    await post(`/admin/documents/${document.id}/unpublish`, managerToken)
+      .send({})
+      .expect(200);
+    const missing = await post(
+      '/admin/documents/doc_00000000-0000-4000-8000-000000000000/unpublish',
+      managerToken,
+    )
+      .send({})
+      .expect(404);
+    expect((missing.body as ErrorEnvelope).error.code).toBe(
+      'RESOURCE_NOT_FOUND',
+    );
 
     await del(`/admin/documents/${document.id}`, managerToken).expect(204);
   });

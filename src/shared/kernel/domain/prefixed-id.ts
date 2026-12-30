@@ -54,6 +54,7 @@ export const ENTITY_PREFIXES = {
   prescriptionRequest: 'rx',
   prescriptionDecision: 'rxd',
   prescriptionResponse: 'rxr',
+  prescriptionAudit: 'rxa',
   notification: 'ntf',
   notificationDelivery: 'dlv',
   auditLog: 'aud',

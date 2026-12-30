@@ -57,10 +57,6 @@ export class AdminCreateServiceDto {
   requiresAppointment?: boolean;
 
   @IsOptional()
-  @IsBoolean()
-  published?: boolean;
-
-  @IsOptional()
   @IsInt()
   @Min(0)
   sortOrder?: number;
@@ -155,10 +151,6 @@ export class AdminCreateStaffProfileDto {
   specialisms?: string[];
 
   @IsOptional()
-  @IsBoolean()
-  published?: boolean;
-
-  @IsOptional()
   @IsInt()
   @Min(0)
   sortOrder?: number;
@@ -200,10 +192,6 @@ export class AdminUpdateStaffProfileDto {
   @IsArray()
   @IsString({ each: true })
   specialisms?: string[];
-
-  @IsOptional()
-  @IsBoolean()
-  published?: boolean;
 
   @IsOptional()
   @IsInt()
@@ -424,9 +412,6 @@ export class AdminCreateDocumentDto {
   @MaxLength(80)
   category?: string;
 
-  @IsBoolean()
-  published: boolean;
-
   @IsString()
   objectKey: string;
 
@@ -453,10 +438,6 @@ export class AdminUpdateDocumentDto {
   @IsString()
   @MaxLength(80)
   category?: string | null;
-
-  @IsOptional()
-  @IsBoolean()
-  published?: boolean;
 }
 
 export class AdminReplaceDocumentDto {

@@ -182,6 +182,61 @@ describe('Catalog onboarding (M12 e2e)', () => {
     expect((cycle.body as ErrorEnvelope).error.code).toBe('CATEGORY_CYCLE');
   });
 
+  it('rejects published in create/update and keeps status transitions permission-gated', async () => {
+    const category = await createCategory(`hardening-cat${runId}`);
+    const createRejected = await post('/admin/products', staffToken)
+      .send({
+        name: `Hardening rejected ${runId}`,
+        slug: `hardening-rejected-${runId}`,
+        categoryId: category.id,
+        productType: 'simple',
+        published: true,
+      })
+      .expect(400);
+    expect((createRejected.body as ErrorEnvelope).error.code).toBe(
+      'VALIDATION_FAILED',
+    );
+
+    const product = await createProduct({
+      name: `Hardening ${runId}`,
+      categoryId: category.id,
+      productType: 'simple',
+      slug: `hardening-${runId}`,
+    });
+    expect(product.published).toBe(false);
+    const detail = await get(
+      `/admin/products/${product.id}`,
+      staffToken,
+    ).expect(200);
+    expect(
+      (detail.body as Envelope<AdminProductDetailDto>).data.catalogStatus,
+    ).toBe('draft');
+
+    const updateRejected = await patch(
+      `/admin/products/${product.id}`,
+      staffToken,
+    )
+      .send({ published: true })
+      .expect(400);
+    expect((updateRejected.body as ErrorEnvelope).error.code).toBe(
+      'VALIDATION_FAILED',
+    );
+
+    const vetForbidden = await post(
+      `/admin/products/${product.id}/publish`,
+      vetToken,
+    )
+      .send({})
+      .expect(403);
+    expect((vetForbidden.body as ErrorEnvelope).error.code).toBe('STAFF_ONLY');
+    await post(`/admin/products/${product.id}/archive`, vetToken)
+      .send({})
+      .expect(403);
+    await post(`/admin/products/${product.id}/restore`, vetToken)
+      .send({})
+      .expect(403);
+  });
+
   it('creates, media-enables, publishes, and sells a simple product', async () => {
     const category = await createCategory(`simple-cat${runId}`);
     const product = await createProduct({

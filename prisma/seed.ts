@@ -1394,6 +1394,117 @@ async function main(): Promise<void> {
       `clients: seeded 1 phone-only client, ${carePets.length} pets, primary-vet link to Dr Ada`,
     );
 
+    // --- pharmacy prescription review fixture (Phase 6 E2E) ---
+    // A deterministic awaiting-prescription order with one pending request.
+    // Re-seeding never mutates pharmacy.prescription_decisions or
+    // pharmacy.rx_audit_log (append-only triggers): if the fixture request was
+    // already decided it creates a fresh pending request on the same order.
+    if (ada && carePets.length > 0) {
+      const rxFixtureOwner = await prisma.user.upsert({
+        where: { email: 'e2e-rx-fixture@ruby-veterinary.example.com' },
+        update: { displayName: 'Rx Fixture Owner', kind: 'client', status: 'active' },
+        create: {
+          email: 'e2e-rx-fixture@ruby-veterinary.example.com',
+          displayName: 'Rx Fixture Owner',
+          kind: 'client',
+          status: 'active',
+          emailVerifiedAt: new Date('2026-01-01T00:00:00.000Z'),
+        },
+        select: { id: true },
+      });
+      const rxProduct = await prisma.product.findUnique({
+        where: { slug: 'antibiotic-oral-suspension' },
+        select: { id: true },
+      });
+      const rxVariant = await prisma.productVariant.findUnique({
+        where: { sku: 'SKU-ABX-100' },
+        select: { id: true, price: true, currency: true },
+      });
+      if (rxProduct && rxVariant) {
+        const fixtureKey = 'seed:e2e-rx-fixture:order';
+        const existingOrder = await prisma.order.findUnique({
+          where: { idempotencyKey: fixtureKey },
+          select: { id: true },
+        });
+        const orderFields = {
+          status: 'awaiting_prescription',
+          hasRxLines: true,
+          reservationExpiresAt: null,
+          paidAt: null,
+          cancelledAt: null,
+          cancelReason: null,
+          placedAt: new Date(),
+        };
+        const fixtureOrder = existingOrder
+          ? await prisma.order.update({
+              where: { id: existingOrder.id },
+              data: orderFields,
+              select: { id: true },
+            })
+          : await prisma.order.create({
+              data: {
+                idempotencyKey: fixtureKey,
+                userId: rxFixtureOwner.id,
+                clientId: careClient.id,
+                subtotal: rxVariant.price,
+                taxTotal: 0,
+                shippingTotal: 0,
+                grandTotal: rxVariant.price,
+                currency: rxVariant.currency,
+                fulfilmentMethod: 'pickup',
+                ...orderFields,
+              },
+              select: { id: true },
+            });
+        const existingItem = await prisma.orderItem.findFirst({
+          where: { orderId: fixtureOrder.id, variantId: rxVariant.id },
+          select: { id: true },
+        });
+        const fixtureItem =
+          existingItem ??
+          (await prisma.orderItem.create({
+            data: {
+              orderId: fixtureOrder.id,
+              productId: rxProduct.id,
+              variantId: rxVariant.id,
+              quantity: 1,
+              unitPrice: rxVariant.price,
+              lineTotal: rxVariant.price,
+              petId: carePets[0].id,
+            },
+            select: { id: true },
+          }));
+        const pendingFixture = await prisma.prescriptionRequest.findFirst({
+          where: { orderId: fixtureOrder.id, status: 'pending' },
+          orderBy: [{ createdAt: 'desc' }, { id: 'desc' }],
+          select: { id: true },
+        });
+        const fixtureRequest =
+          pendingFixture ??
+          (await prisma.prescriptionRequest.create({
+            data: {
+              orderId: fixtureOrder.id,
+              orderItemIds: [fixtureItem.id],
+              userId: rxFixtureOwner.id,
+              petId: carePets[0].id,
+              veterinarianUserId: ada.id,
+              ownerNote: 'Phase 6 E2E prescription fixture',
+              status: 'pending',
+            },
+            select: { id: true },
+          }));
+        await prisma.orderItem.update({
+          where: { id: fixtureItem.id },
+          data: { prescriptionRequestId: fixtureRequest.id },
+        });
+        console.log(
+          `prescription fixture: order ${fixtureOrder.id}, pending request ${fixtureRequest.id}${
+            pendingFixture ? ' (reused)' : ' (created)'
+          }`,
+        );
+      }
+    }
+
     // --- shared inbox waiting-handoff fixture (Phase 5 E2E) ---
     // One dedicated web-chat conversation owned by the seed. Re-seeding resets
     // only this fixture's messages, handoff rows, chat sessions and provider

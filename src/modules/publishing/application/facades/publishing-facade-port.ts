@@ -1,4 +1,6 @@
+import { ArchiveArticleCommand } from '../commands/archive-article.command';
 import { DeleteArticleCommand } from '../commands/delete-article.command';
+import { RestoreArticleCommand } from '../commands/restore-article.command';
 import { DeleteCategoryCommand } from '../commands/delete-category.command';
 import { DeleteTagCommand } from '../commands/delete-tag.command';
 import { ConfirmNewsletterCommand } from '../commands/confirm-newsletter.command';
@@ -65,6 +67,12 @@ export abstract class PublishingFacadePort {
   ): Promise<ArticleDetailDto>;
   abstract unpublishArticle(
     command: UnpublishArticleCommand,
+  ): Promise<ArticleDetailDto>;
+  abstract archiveArticle(
+    command: ArchiveArticleCommand,
+  ): Promise<ArticleDetailDto>;
+  abstract restoreArticle(
+    command: RestoreArticleCommand,
   ): Promise<ArticleDetailDto>;
   abstract listArticles(
     query: ListArticlesQuery,

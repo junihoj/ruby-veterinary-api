@@ -662,6 +662,7 @@ export class ProductRepository {
     requiresPrescription: boolean;
     requiresPetClaim: boolean;
     published: boolean;
+    catalogStatus: string;
     featured: boolean;
     descriptionMd: string | null;
   }) {

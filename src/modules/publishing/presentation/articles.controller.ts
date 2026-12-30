@@ -16,6 +16,7 @@ import {
 import {
   ApiBadRequestResponse,
   ApiBearerAuth,
+  ApiConflictResponse,
   ApiCreatedResponse,
   ApiForbiddenResponse,
   ApiNotFoundResponse,
@@ -36,7 +37,9 @@ import {
   Requires,
 } from '../../../shared/cross-cutting/decorators';
 import type { AuthUser } from '../../../shared/cross-cutting/decorators';
+import { ArchiveArticleCommand } from '../application/commands/archive-article.command';
 import { CreateArticleCommand } from '../application/commands/create-article.command';
+import { RestoreArticleCommand } from '../application/commands/restore-article.command';
 import { UpdateArticleCommand } from '../application/commands/update-article.command';
 import { PublishArticleCommand } from '../application/commands/publish-article.command';
 import { UnpublishArticleCommand } from '../application/commands/unpublish-article.command';
@@ -280,10 +283,55 @@ export class ArticlesController {
     description: 'INVALID_CREDENTIALS or TOKEN_EXPIRED.',
   })
   @ApiForbiddenResponse({
-    description: 'STAFF_ONLY — missing content:publish.',
+    description: 'STAFF_ONLY - missing content:publish.',
   })
-  @ApiNotFoundResponse({ description: 'RESOURCE_NOT_FOUND — unknown article.' })
+  @ApiNotFoundResponse({ description: 'RESOURCE_NOT_FOUND - unknown article.' })
   unpublish(@Param('id') id: string): Promise<ArticleDetailDto> {
     return this.publishing.unpublishArticle(new UnpublishArticleCommand(id));
+  }
+
+  @Post(':id/archive')
+  @HttpCode(HttpStatus.OK)
+  @Header('Cache-Control', 'no-store')
+  @ApiBearerAuth()
+  @Requires({ permissions: ['content:publish'] })
+  @ApiOperation({
+    operationId: 'archiveArticle',
+    summary: 'Archive an article (idempotent); leaves public reads',
+  })
+  @ApiOkResponse({ description: 'Archived (idempotent).' })
+  @ApiUnauthorizedResponse({
+    description: 'INVALID_CREDENTIALS or TOKEN_EXPIRED.',
+  })
+  @ApiForbiddenResponse({
+    description: 'STAFF_ONLY - missing content:publish.',
+  })
+  @ApiNotFoundResponse({ description: 'RESOURCE_NOT_FOUND - unknown article.' })
+  archive(@Param('id') id: string): Promise<ArticleDetailDto> {
+    return this.publishing.archiveArticle(new ArchiveArticleCommand(id));
+  }
+
+  @Post(':id/restore')
+  @HttpCode(HttpStatus.OK)
+  @Header('Cache-Control', 'no-store')
+  @ApiBearerAuth()
+  @Requires({ permissions: ['content:publish'] })
+  @ApiOperation({
+    operationId: 'restoreArticle',
+    summary: 'Restore an archived article to draft (never auto-publishes)',
+  })
+  @ApiOkResponse({ description: 'Restored to draft (idempotent on draft).' })
+  @ApiConflictResponse({
+    description: 'STATE_CONFLICT - a published article cannot be restored.',
+  })
+  @ApiUnauthorizedResponse({
+    description: 'INVALID_CREDENTIALS or TOKEN_EXPIRED.',
+  })
+  @ApiForbiddenResponse({
+    description: 'STAFF_ONLY - missing content:publish.',
+  })
+  @ApiNotFoundResponse({ description: 'RESOURCE_NOT_FOUND - unknown article.' })
+  restore(@Param('id') id: string): Promise<ArticleDetailDto> {
+    return this.publishing.restoreArticle(new RestoreArticleCommand(id));
   }
 }

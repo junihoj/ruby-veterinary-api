@@ -203,7 +203,7 @@ export class AdminProductsController {
     operationId: 'adminCreateProduct',
     summary: 'Create a draft product of one of seven shapes',
   })
-  @ApiCreatedResponse({ description: 'Created (draft unless published).' })
+  @ApiCreatedResponse({ description: 'Created as a draft.' })
   @ApiUnauthorizedResponse({
     description: 'INVALID_CREDENTIALS or TOKEN_EXPIRED.',
   })

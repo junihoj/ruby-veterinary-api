@@ -56,6 +56,19 @@ export interface PrescriptionOwnerResponseDto {
   createdAt: string;
 }
 
+/** One append-only pharmacy.rx_audit_log row (newest first in list reads). */
+export interface PrescriptionAuditEntryDto {
+  id: string;
+  prescriptionRequestId: string;
+  actorUserId: string;
+  /** Raw action code: viewed | decision_recorded | queue_claimed | exported | client_responded. */
+  action: string;
+  /** Free-form JSON detail snapshot (`detail_json`), null when absent. */
+  details: unknown;
+  requestId: string | null;
+  createdAt: string;
+}
+
 /** Shared page shape (commerce/care PagedResult twin). */
 export interface PagedResult<T> {
   data: T[];

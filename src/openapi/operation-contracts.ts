@@ -77,6 +77,7 @@ import {
   OwnerPetSummaryResponse,
   PaymentWebhookAckResponse,
   PetResponse,
+  PrescriptionAuditEntryResponse,
   PrescriptionOwnerResponseResponse,
   PrescriptionQueueItemResponse,
   PrescriptionRequestDetailResponse,
@@ -419,6 +420,10 @@ export const OPERATION_CONTRACTS: Readonly<Record<string, OperationContract>> =
       model: PrescriptionRequestDetailResponse,
       shape: 'single',
     },
+    listPrescriptionAudit: {
+      model: PrescriptionAuditEntryResponse,
+      shape: 'paginated',
+    },
     approvePrescription: {
       model: PrescriptionRequestResponse,
       shape: 'single',
@@ -478,6 +483,8 @@ export const OPERATION_CONTRACTS: Readonly<Record<string, OperationContract>> =
     updateArticle: { model: ArticleDetailResponse, shape: 'single' },
     publishArticle: { model: ArticleDetailResponse, shape: 'single' },
     unpublishArticle: { model: ArticleDetailResponse, shape: 'single' },
+    archiveArticle: { model: ArticleDetailResponse, shape: 'single' },
+    restoreArticle: { model: ArticleDetailResponse, shape: 'single' },
     listAdminArticleImages: {
       model: ArticleImageResponse,
       shape: 'array',
@@ -645,6 +652,14 @@ export const OPERATION_CONTRACTS: Readonly<Record<string, OperationContract>> =
       shape: 'single',
     },
     adminUpdateDocument: {
+      model: AdminDocumentResponse,
+      shape: 'single',
+    },
+    adminPublishDocument: {
+      model: AdminDocumentResponse,
+      shape: 'single',
+    },
+    adminUnpublishDocument: {
       model: AdminDocumentResponse,
       shape: 'single',
     },

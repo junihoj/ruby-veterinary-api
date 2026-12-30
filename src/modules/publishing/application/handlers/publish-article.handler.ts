@@ -6,7 +6,7 @@ import { PublishArticleCommand } from '../commands/publish-article.command';
 import { ArticlePresenter } from '../dto/article.presenter';
 import { ArticleDetailDto } from '../dto/publishing.responses.dto';
 import { ArticlePublished } from '../events/article-published.event';
-import { notFound } from '../errors';
+import { conflict, notFound } from '../errors';
 import { ArticleRepository } from '../../infrastructure/repositories/article.repository';
 import { ArticleMediaService } from '../services/article-media.service';
 
@@ -29,6 +29,12 @@ export class PublishArticleHandler implements ICommandHandler<PublishArticleComm
     // Idempotent: repeated publish is a successful no-op with no event.
     if (article.status === 'published') {
       return this.presenter.presentRow(article);
+    }
+    if (article.status === 'archived') {
+      throw conflict(
+        'STATE_CONFLICT',
+        'Restore an archived article before publishing it.',
+      );
     }
 
     await this.media.assertPublishable(id);
