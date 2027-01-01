@@ -1,3 +1,4 @@
+import { PrefixedId } from '../../../shared/kernel/domain/prefixed-id';
 import type {
   AdminProductCategoryDto,
   ProductCategoryTreeNodeDto,
@@ -15,11 +16,13 @@ export function buildAdminCategoryTree(
     byId.set(row.id, {
       parentId: row.parentId,
       node: {
-        id: row.id,
+        id: PrefixedId.format('productCategory', row.id),
         name: row.name,
         slug: row.slug,
         description: row.description,
-        parentId: row.parentId,
+        parentId: row.parentId
+          ? PrefixedId.format('productCategory', row.parentId)
+          : null,
         sortOrder: row.sortOrder,
         productCount: row.productCount,
         children: [],
@@ -49,7 +52,7 @@ export function buildPublicCategoryTree(
     byId.set(row.id, {
       parentId: row.parentId,
       node: {
-        id: row.id,
+        id: PrefixedId.format('productCategory', row.id),
         name: row.name,
         slug: row.slug,
         sortOrder: row.sortOrder,

@@ -51,7 +51,9 @@ export async function createApp(): Promise<INestApplication> {
   );
 
   // Strict CORS allowlist (production rejects wildcard/empty origins at boot).
-  app.enableCors({ origin: config.corsOrigins });
+  // Credentials are required for the documented direct-browser chat session
+  // cookie + Socket.IO exception to the BFF-only rule.
+  app.enableCors({ origin: config.corsOrigins, credentials: true });
 
   // Explicit request-size limits; oversized bodies map to 413 PAYLOAD_TOO_LARGE.
   app.useBodyParser('json', { limit: config.requestBodyLimitBytes });

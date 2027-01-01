@@ -51,6 +51,18 @@ describe('Milestone 15 - resilience, security, and performance hooks (e2e)', () 
     expect(allowed.headers['access-control-allow-origin']).toBe(
       'http://localhost:3001',
     );
+    expect(allowed.headers['access-control-allow-credentials']).toBe('true');
+
+    const preflight = await server()
+      .options('/api/v1/chat/session')
+      .set('Origin', 'http://localhost:3001')
+      .set('Access-Control-Request-Method', 'POST')
+      .set('Access-Control-Request-Headers', 'content-type')
+      .expect(204);
+    expect(preflight.headers['access-control-allow-origin']).toBe(
+      'http://localhost:3001',
+    );
+    expect(preflight.headers['access-control-allow-credentials']).toBe('true');
 
     const blocked = await server()
       .get('/api/v1/health/live')

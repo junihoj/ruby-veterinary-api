@@ -11,6 +11,7 @@ import type {
   AdminProductDetailDto,
   OrderDto,
   PublishProductDto,
+  ProductCategoryTreeNodeDto,
   ProductDetailDto,
   ProductMediaDto,
   ProductVariantDto,
@@ -171,7 +172,27 @@ describe('Catalog onboarding (M12 e2e)', () => {
   it('creates category hierarchy and rejects cycles', async () => {
     const root = await createCategory(`root${runId}`);
     const child = await createCategory(`child${runId}`, root.id);
+    expect(root.id).toMatch(/^pcat_[0-9a-f-]{36}$/);
+    expect(child.id).toMatch(/^pcat_[0-9a-f-]{36}$/);
     expect(child.parentId).toBe(root.id);
+
+    const adminList = await get('/admin/product-categories', staffToken).expect(
+      200,
+    );
+    const adminCategories = (
+      adminList.body as Envelope<AdminProductCategoryDto[]>
+    ).data;
+    expect(adminCategories.some((category) => category.id === root.id)).toBe(
+      true,
+    );
+    const publicList = await get('/product-categories').expect(200);
+    const publicCategories = (
+      publicList.body as Envelope<ProductCategoryTreeNodeDto[]>
+    ).data;
+    expect(publicCategories.length).toBeGreaterThan(0);
+    for (const category of publicCategories) {
+      expect(category.id).toMatch(/^pcat_[0-9a-f-]{36}$/);
+    }
 
     const cycle = await patch(
       `/admin/product-categories/${root.id}`,
@@ -204,6 +225,7 @@ describe('Catalog onboarding (M12 e2e)', () => {
       slug: `hardening-${runId}`,
     });
     expect(product.published).toBe(false);
+    expect(product.category.id).toBe(category.id);
     const detail = await get(
       `/admin/products/${product.id}`,
       staffToken,
