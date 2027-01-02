@@ -8,7 +8,7 @@ import {
 import { extractContextBlock } from '../retrieval/prompt-builder';
 import { termsMatch } from '../retrieval/lexical-rerank';
 import { fallbackTokens } from './fallback-embedding.adapter';
-import { estimateTokens } from './openai-llm.adapter';
+import { estimateTokens } from './token-estimate';
 
 /**
  * Offline grounding model used when OPENAI_API_KEY is absent (dev + e2e).

@@ -28,8 +28,12 @@ interface EvalResult {
 
 async function main(): Promise<void> {
   // Default to deterministic offline adapters for reproducible regression runs;
-  // set AI_EVAL_REAL=true to evaluate the configured real provider.
-  if (process.env.AI_EVAL_REAL !== 'true') process.env.OPENAI_API_KEY = '';
+  // set AI_EVAL_REAL=true to evaluate the configured real providers.
+  if (process.env.AI_EVAL_REAL !== 'true') {
+    process.env.OPENAI_API_KEY = '';
+    process.env.LLM_EMBEDDING_PROVIDER = 'offline';
+    process.env.LLM_EMBEDDING_MODEL_API_KEY = '';
+  }
   process.env.JOBS_ENABLED = 'false';
   process.env.OUTBOX_POLL_MS = '0';
   process.env.CHAT_SWEEPER_TICK_MS = process.env.CHAT_SWEEPER_TICK_MS ?? '0';
@@ -108,8 +112,15 @@ async function main(): Promise<void> {
       ? quality.filter((r) => r.passed).length / quality.length
       : 1;
     const qualityThreshold = 0.7;
-    const provider = process.env.OPENAI_API_KEY
-      ? `openai:${process.env.LLM_CHAT_MODEL ?? 'configured'}`
+    const embeddingProvider =
+      process.env.LLM_EMBEDDING_PROVIDER ?? 'huggingface';
+    const realEmbeddings =
+      embeddingProvider === 'tei' ||
+      (embeddingProvider === 'huggingface' &&
+        Boolean(process.env.LLM_EMBEDDING_MODEL_API_KEY));
+    const realProviders = process.env.OPENAI_API_KEY && realEmbeddings;
+    const provider = realProviders
+      ? `chat:${process.env.LLM_CHAT_MODEL ?? 'configured'}, embeddings:${embeddingProvider}:${process.env.LLM_EMBEDDING_MODEL ?? 'configured'}`
       : 'offline-fallback (not production quality evidence)';
     const report = {
       evaluatedAt: new Date().toISOString(),

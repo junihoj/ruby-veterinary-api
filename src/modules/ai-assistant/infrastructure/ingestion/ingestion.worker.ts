@@ -10,7 +10,11 @@ import {
   AiDocumentRepository,
   type JobRow,
 } from '../repositories/ai-document.repository';
-import { estimateTokens } from '../adapters/openai-llm.adapter';
+import { estimateTokens } from '../adapters/token-estimate';
+
+// Keep each provider request small enough to stay inside LLM_TIMEOUT_MS on
+// CPU-hosted TEI while still amortizing hosted API latency.
+const EMBEDDING_BATCH_SIZE = 8;
 
 /**
  * In-process, DB-backed ingestion worker (ADR-0015 rule 7: no Redis). Claims
@@ -66,9 +70,14 @@ export class IngestionWorker implements OnModuleInit, OnModuleDestroy {
       ) {
         const chunks = await this.repository.findChunksNeedingEmbedding(
           job.document_id,
+          this.embeddings.modelId,
         );
-        for (let offset = 0; offset < chunks.length; offset += 32) {
-          const batch = chunks.slice(offset, offset + 32);
+        for (
+          let offset = 0;
+          offset < chunks.length;
+          offset += EMBEDDING_BATCH_SIZE
+        ) {
+          const batch = chunks.slice(offset, offset + EMBEDDING_BATCH_SIZE);
           const { vectors } = await this.embeddings.embed(
             batch.map((chunk) => chunk.content),
           );
@@ -77,6 +86,7 @@ export class IngestionWorker implements OnModuleInit, OnModuleDestroy {
               batch[index].id,
               vectors[index],
               estimateTokens(batch[index].content),
+              this.embeddings.modelId,
             );
           }
         }

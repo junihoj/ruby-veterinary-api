@@ -6,6 +6,7 @@ import { DiscoveryService } from '@nestjs/core';
 const EVENTS_HANDLER_METADATA = '__eventsHandler__';
 import { IntegrationEvent } from './integration-event';
 import { EventConsumptionService } from './event-consumption.service';
+import { INTEGRATION_EVENTS_WITHOUT_LOCAL_CONSUMERS } from './event-registry';
 
 interface EventHandlerInstance {
   handle(event: IntegrationEvent<unknown>): Promise<void> | void;
@@ -29,7 +30,9 @@ export class EventDeliveryService {
   async deliver(event: IntegrationEvent<unknown>): Promise<number> {
     const handlers = this.handlersFor(event);
     if (handlers.length === 0) {
-      this.logger.warn(`No integration-event handler for ${event.eventName}`);
+      if (!INTEGRATION_EVENTS_WITHOUT_LOCAL_CONSUMERS.has(event.eventName)) {
+        this.logger.warn(`No integration-event handler for ${event.eventName}`);
+      }
       return 0;
     }
 

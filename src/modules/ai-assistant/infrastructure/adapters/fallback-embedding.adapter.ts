@@ -1,12 +1,14 @@
 import { createHash } from 'node:crypto';
 import { Injectable } from '@nestjs/common';
 import {
+  EMBEDDING_DIMENSIONS,
   EmbeddingBatch,
   EmbeddingPort,
+  OFFLINE_EMBEDDING_MODEL_ID,
 } from '../../application/ports/embedding-port';
-import { estimateTokens } from './openai-llm.adapter';
+import { estimateTokens } from './token-estimate';
 
-export const EMBEDDING_DIMENSIONS = 1536;
+export { EMBEDDING_DIMENSIONS } from '../../application/ports/embedding-port';
 
 const STOPWORDS = new Set([
   'a',
@@ -90,12 +92,14 @@ function stem(token: string): string {
 }
 
 /**
- * Deterministic, offline embedding used when OPENAI_API_KEY is absent
- * (dev + e2e). Hashed bag-of-words: identical text → cosine 1; shared
- * vocabulary → meaningful similarity. Production must use OpenAI.
+ * Deterministic, offline embedding used in explicit offline mode (dev + e2e).
+ * Hashed bag-of-words: identical text → cosine 1; shared vocabulary →
+ * meaningful similarity. Its distinct modelId prevents retrieval from mixing
+ * it with provider embeddings. Production must use Hugging Face.
  */
 @Injectable()
 export class FallbackEmbeddingAdapter extends EmbeddingPort {
+  readonly modelId = OFFLINE_EMBEDDING_MODEL_ID;
   readonly lexicalFallback = true;
 
   embed(texts: string[]): Promise<EmbeddingBatch> {

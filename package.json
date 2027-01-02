@@ -31,6 +31,7 @@
     "email:preview": "ts-node scripts/email-preview.ts",
     "staff:bootstrap": "ts-node scripts/staff-bootstrap.ts",
     "ai:ingest": "ts-node scripts/ingest-rag-documents.ts",
+    "ai:reindex": "ts-node scripts/reindex-rag-documents.ts",
     "audit:check": "ts-node scripts/audit-check.ts",
     "ai:eval": "ts-node scripts/ai-eval.ts",
     "perf:seed": "ts-node scripts/perf-fixtures.ts",

@@ -57,6 +57,7 @@ export class AnswerHandler {
       const candidates = await this.retriever.retrieve(
         vectors[0],
         this.embeddings.lexicalFallback ? Math.max(topK * 10, 50) : topK,
+        this.embeddings.modelId,
       );
       const ranked = this.embeddings.lexicalFallback
         ? lexicalRerank(question, candidates).slice(0, topK)

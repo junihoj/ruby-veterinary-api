@@ -6,6 +6,7 @@ import {
   LlmMessage,
   LlmPort,
 } from '../../application/ports/llm-port';
+import { estimateTokens } from './token-estimate';
 
 /** OpenAI chat-completions adapter (ADR-0017). Streams deltas to the caller and
  * reports usage for the daily token cap. */
@@ -23,6 +24,7 @@ export class OpenAiLlmAdapter extends LlmPort {
     }
     this.client ??= new OpenAI({
       apiKey: this.config.ai.openAiApiKey,
+      baseURL: 'https://api.groq.com/openai/v1',
       timeout: this.config.ai.llmTimeoutMs,
     });
     return this.client;
@@ -65,8 +67,4 @@ export class OpenAiLlmAdapter extends LlmPort {
     }
     return { text, promptTokens, completionTokens };
   }
-}
-
-export function estimateTokens(text: string): number {
-  return Math.max(1, Math.ceil(text.length / 4));
 }

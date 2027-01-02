@@ -185,7 +185,9 @@ export class AiDocumentRepository {
           `INSERT INTO ai_kb.chunks (document_id, chunk_index, content, metadata)
            VALUES ($1, $2, $3, $4::jsonb)
            ON CONFLICT (document_id, chunk_index)
-           DO UPDATE SET content = EXCLUDED.content, embedding = NULL`,
+           DO UPDATE SET content = EXCLUDED.content,
+                         embedding = NULL,
+                         embedding_model = NULL`,
           [
             documentId,
             index,
@@ -209,12 +211,16 @@ export class AiDocumentRepository {
     ]);
   }
 
-  async findChunksNeedingEmbedding(documentId: string): Promise<ChunkRow[]> {
+  async findChunksNeedingEmbedding(
+    documentId: string,
+    modelId: string,
+  ): Promise<ChunkRow[]> {
     const { rows } = await this.pool().query<ChunkRow>(
       `SELECT id, content FROM ai_kb.chunks
-        WHERE document_id = $1 AND embedding IS NULL
+        WHERE document_id = $1
+          AND (embedding IS NULL OR embedding_model IS DISTINCT FROM $2)
         ORDER BY chunk_index`,
-      [documentId],
+      [documentId, modelId],
     );
     return rows;
   }
@@ -223,10 +229,15 @@ export class AiDocumentRepository {
     chunkId: string,
     vector: number[],
     tokenCount: number,
+    modelId: string,
   ): Promise<void> {
     await this.pool().query(
-      `UPDATE ai_kb.chunks SET embedding = $2::vector, token_count = $3 WHERE id = $1`,
-      [chunkId, toVectorLiteral(vector), tokenCount],
+      `UPDATE ai_kb.chunks
+          SET embedding = $2::vector,
+              embedding_model = $4,
+              token_count = $3
+        WHERE id = $1`,
+      [chunkId, toVectorLiteral(vector), tokenCount, modelId],
     );
   }
 
@@ -314,16 +325,22 @@ export class AiDocumentRepository {
     );
   }
 
-  async retrieve(embedding: number[], topK: number): Promise<RetrievalRow[]> {
+  async retrieve(
+    embedding: number[],
+    topK: number,
+    modelId: string,
+  ): Promise<RetrievalRow[]> {
     const { rows } = await this.pool().query<RetrievalRow>(
       `SELECT c.content, c.metadata, d.title, d.category, d.effective_date,
               1 - (c.embedding <=> $1::vector) AS score
          FROM ai_kb.chunks c
          JOIN ai_kb.documents d ON d.id = c.document_id
-        WHERE d.status = 'active' AND c.embedding IS NOT NULL
+        WHERE d.status = 'active'
+          AND c.embedding IS NOT NULL
+          AND c.embedding_model = $3
         ORDER BY c.embedding <=> $1::vector
         LIMIT $2`,
-      [toVectorLiteral(embedding), topK],
+      [toVectorLiteral(embedding), topK, modelId],
     );
     return rows;
   }

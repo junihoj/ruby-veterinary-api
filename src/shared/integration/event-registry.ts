@@ -104,6 +104,14 @@ export const INTEGRATION_EVENT_TYPES: Readonly<
   AiProviderUnavailable: AiProviderUnavailable,
 };
 
+/**
+ * Events that are persisted for the outbox/audit trail but intentionally have
+ * no in-process subscriber. Delivery acknowledges them without the "missing
+ * handler" warning used to catch accidental wiring gaps.
+ */
+export const INTEGRATION_EVENTS_WITHOUT_LOCAL_CONSUMERS: ReadonlySet<string> =
+  new Set(['ChatSessionStarted', 'ChatMessageReceived']);
+
 export function reconstructIntegrationEvent(
   eventName: string,
   payload: unknown,

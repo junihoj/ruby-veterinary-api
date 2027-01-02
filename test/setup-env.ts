@@ -15,6 +15,8 @@ process.env.JOBS_ENABLED = 'false';
 process.env.EMAIL_TRANSPORT = 'json';
 // AI e2e exercises the deterministic offline adapters, never a real provider.
 process.env.OPENAI_API_KEY = '';
+process.env.LLM_EMBEDDING_PROVIDER = 'offline';
+process.env.LLM_EMBEDDING_MODEL_API_KEY = '';
 // DKIM is a deployment concern; keep test boots independent of local `.env`.
 process.env.EMAIL_DKIM_DOMAIN ??= '';
 process.env.EMAIL_DKIM_SELECTOR ??= '';

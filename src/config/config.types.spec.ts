@@ -17,6 +17,7 @@ function productionEnv(): EnvVariables {
   env.PAYSTACK_PUBLIC_KEY = 'pk_test_production';
   env.CLINIC_CURRENCY = 'NGN';
   env.OPENAI_API_KEY = 'sk-test-openai';
+  env.LLM_EMBEDDING_MODEL_API_KEY = 'hf_test_embedding_key';
   return env;
 }
 
@@ -114,6 +115,43 @@ describe('M9 email/newsletter config', () => {
 });
 
 describe('M15 resilience/security config', () => {
+  it('requires a Hugging Face embedding key in production when AI is required', () => {
+    const keyless = productionEnv();
+    keyless.LLM_EMBEDDING_MODEL_API_KEY = '';
+    expect(() => buildAppConfig(keyless)).toThrow(
+      /LLM_EMBEDDING_MODEL_API_KEY is required/,
+    );
+
+    const offline = productionEnv();
+    offline.LLM_EMBEDDING_PROVIDER = 'offline';
+    expect(() => buildAppConfig(offline)).toThrow(
+      /LLM_EMBEDDING_PROVIDER must be "huggingface"/,
+    );
+  });
+
+  it('validates the embedding base URL and defaults to MiniLM', () => {
+    const env = new EnvVariables();
+    expect(buildAppConfig(env).ai).toMatchObject({
+      embeddingProvider: 'huggingface',
+      embeddingBaseUrl: 'https://router.huggingface.co/v1',
+      embeddingModel: 'sentence-transformers/all-MiniLM-L6-v2',
+    });
+
+    const local = new EnvVariables();
+    local.LLM_EMBEDDING_PROVIDER = 'tei';
+    local.LLM_EMBEDDING_BASE_URL = 'http://localhost:8080/v1';
+    local.LLM_EMBEDDING_MODEL_API_KEY = '';
+    expect(buildAppConfig(local).ai).toMatchObject({
+      embeddingProvider: 'tei',
+      embeddingBaseUrl: 'http://localhost:8080/v1',
+    });
+
+    env.LLM_EMBEDDING_BASE_URL = 'not-a-url';
+    expect(() => buildAppConfig(env)).toThrow(
+      /LLM_EMBEDDING_BASE_URL must be an absolute/,
+    );
+  });
+
   it('requires OPENAI_API_KEY in production unless AI_REQUIRED=false', () => {
     const env = productionEnv();
     env.OPENAI_API_KEY = '';

@@ -5,6 +5,7 @@ import { App } from 'supertest/types';
 import { createApp } from '../src/app.factory';
 import { PrismaService } from '../src/prisma/prisma.service';
 import { AiAssistantPort } from '../src/modules/ai-assistant/application/ports/ai-assistant-port';
+import { EmbeddingPort } from '../src/modules/ai-assistant/application/ports/embedding-port';
 import { AiDocumentRepository } from '../src/modules/ai-assistant/infrastructure/repositories/ai-document.repository';
 import { IngestionWorker } from '../src/modules/ai-assistant/infrastructure/ingestion/ingestion.worker';
 import {
@@ -183,9 +184,13 @@ describe('AI knowledge base — ingest, approve, retrieve (e2e, M6a)', () => {
   async function drainIngestion(documentId: string): Promise<void> {
     const worker = app.get(IngestionWorker);
     const repository = app.get(AiDocumentRepository);
+    const embeddings = app.get(EmbeddingPort);
     for (let attempt = 0; attempt < 10; attempt += 1) {
       await worker.processOnce();
-      const pending = await repository.findChunksNeedingEmbedding(documentId);
+      const pending = await repository.findChunksNeedingEmbedding(
+        documentId,
+        embeddings.modelId,
+      );
       if (pending.length === 0) return;
     }
     throw new Error('Ingestion worker did not embed all chunks.');

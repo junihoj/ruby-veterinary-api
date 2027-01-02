@@ -297,8 +297,20 @@ export class EnvVariables {
   LLM_CHAT_MODEL: string = 'gpt-4o-mini';
 
   @IsOptional()
+  @IsIn(['huggingface', 'tei', 'offline'])
+  LLM_EMBEDDING_PROVIDER: string = 'huggingface';
+
+  @IsOptional()
   @IsString()
-  LLM_EMBEDDING_MODEL: string = 'text-embedding-3-small';
+  LLM_EMBEDDING_BASE_URL: string = 'https://router.huggingface.co/v1';
+
+  @IsOptional()
+  @IsString()
+  LLM_EMBEDDING_MODEL: string = 'sentence-transformers/all-MiniLM-L6-v2';
+
+  @IsOptional()
+  @IsString()
+  LLM_EMBEDDING_MODEL_API_KEY: string = '';
 
   @IsOptional()
   @Matches(/^\d+$/, { message: 'LLM_TIMEOUT_MS must be an integer.' })
@@ -671,7 +683,10 @@ export interface AiConfig {
   openAiApiKey?: string;
   llmProvider: string;
   chatModel: string;
+  embeddingProvider: 'huggingface' | 'tei' | 'offline';
+  embeddingBaseUrl: string;
   embeddingModel: string;
+  embeddingModelApiKey: string;
   llmTimeoutMs: number;
   ragTopK: number;
   ragMinScore: number;
@@ -1117,6 +1132,46 @@ function assertCommerceConfig(env: EnvVariables): void {
   }
 }
 
+function assertEmbeddingConfig(env: EnvVariables): void {
+  if (
+    env.LLM_EMBEDDING_PROVIDER !== 'huggingface' &&
+    env.LLM_EMBEDDING_PROVIDER !== 'tei' &&
+    env.LLM_EMBEDDING_PROVIDER !== 'offline'
+  ) {
+    throw new Error(
+      'LLM_EMBEDDING_PROVIDER must be "huggingface", "tei", or "offline".',
+    );
+  }
+  if (env.LLM_EMBEDDING_PROVIDER !== 'offline') {
+    let parsed: URL;
+    try {
+      parsed = new URL(env.LLM_EMBEDDING_BASE_URL);
+    } catch {
+      throw new Error(
+        'LLM_EMBEDDING_BASE_URL must be an absolute http:// or https:// URL.',
+      );
+    }
+    if (parsed.protocol !== 'http:' && parsed.protocol !== 'https:') {
+      throw new Error('LLM_EMBEDDING_BASE_URL must use http:// or https://.');
+    }
+  }
+  if (env.NODE_ENV === 'production' && env.AI_REQUIRED === 'true') {
+    if (env.LLM_EMBEDDING_PROVIDER !== 'huggingface') {
+      throw new Error(
+        'LLM_EMBEDDING_PROVIDER must be "huggingface" in production when AI_REQUIRED=true.',
+      );
+    }
+    if (
+      !env.LLM_EMBEDDING_MODEL_API_KEY ||
+      env.LLM_EMBEDDING_MODEL_API_KEY.trim().length === 0
+    ) {
+      throw new Error(
+        'LLM_EMBEDDING_MODEL_API_KEY is required in production when AI_REQUIRED=true.',
+      );
+    }
+  }
+}
+
 /**
  * Single production safety gate (M15). Development and test remain permissive
  * enough for local tooling and suites; production fails closed on every
@@ -1159,6 +1214,7 @@ export function assertProductionConfig(env: EnvVariables): void {
       );
     }
   }
+  assertEmbeddingConfig(env);
   assertEmailConfig(env);
   assertCommerceConfig(env);
   assertIdentityConfig(env);
@@ -1249,7 +1305,11 @@ export function buildAppConfig(env: EnvVariables): AppConfig {
       ...(env.OPENAI_API_KEY ? { openAiApiKey: env.OPENAI_API_KEY } : {}),
       llmProvider: env.LLM_PROVIDER,
       chatModel: env.LLM_CHAT_MODEL,
+      embeddingProvider: env.LLM_EMBEDDING_PROVIDER as
+        'huggingface' | 'tei' | 'offline',
+      embeddingBaseUrl: env.LLM_EMBEDDING_BASE_URL.replace(/\/+$/, ''),
       embeddingModel: env.LLM_EMBEDDING_MODEL,
+      embeddingModelApiKey: env.LLM_EMBEDDING_MODEL_API_KEY,
       llmTimeoutMs: Number(env.LLM_TIMEOUT_MS),
       ragTopK: Number(env.RAG_TOP_K),
       ragMinScore: Number(env.RAG_MIN_SCORE),

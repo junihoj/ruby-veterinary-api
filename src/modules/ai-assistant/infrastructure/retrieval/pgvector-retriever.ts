@@ -11,8 +11,9 @@ export class PgvectorRetriever {
   async retrieve(
     embedding: number[],
     topK: number,
+    modelId: string,
   ): Promise<RetrievedContext[]> {
-    const rows = await this.documents.retrieve(embedding, topK);
+    const rows = await this.documents.retrieve(embedding, topK, modelId);
     return rows.map((row) => ({
       content: row.content,
       title: row.title,

@@ -24,6 +24,7 @@ import type {
 import { EmailPort } from '../src/modules/notifications/infrastructure/email/email.port';
 import { NotificationsService } from '../src/modules/notifications/application/services/notifications.service';
 import { LlmPort } from '../src/modules/ai-assistant/application/ports/llm-port';
+import { EmbeddingPort } from '../src/modules/ai-assistant/application/ports/embedding-port';
 import { AiAssistantPort } from '../src/modules/ai-assistant/application/ports/ai-assistant-port';
 import { AiDocumentRepository } from '../src/modules/ai-assistant/infrastructure/repositories/ai-document.repository';
 import { IngestionWorker } from '../src/modules/ai-assistant/infrastructure/ingestion/ingestion.worker';
@@ -1257,17 +1258,27 @@ describe('Provider-failure drills (e2e, M15 15.2.2)', () => {
 
       const worker = app.get(IngestionWorker);
       const repository = app.get(AiDocumentRepository);
+      const embeddings = app.get(EmbeddingPort);
       for (let attempt = 0; attempt < 20; attempt += 1) {
         await worker.processOnce();
         if (
-          (await repository.findChunksNeedingEmbedding(document.id)).length ===
-          0
+          (
+            await repository.findChunksNeedingEmbedding(
+              document.id,
+              embeddings.modelId,
+            )
+          ).length === 0
         ) {
           break;
         }
       }
       expect(
-        (await repository.findChunksNeedingEmbedding(document.id)).length,
+        (
+          await repository.findChunksNeedingEmbedding(
+            document.id,
+            embeddings.modelId,
+          )
+        ).length,
       ).toBe(0);
 
       // Sanity: without a fault this question is grounded and cites our doc.

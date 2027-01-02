@@ -1,4 +1,4 @@
-import { Module } from '@nestjs/common';
+import { Logger, Module } from '@nestjs/common';
 import { APP_CONFIG, type AppConfig } from '../../config/config.types';
 import { AiAssistantFacade } from './application/facades/ai-assistant.facade';
 import { AnswerHandler } from './application/handlers/answer.handler';
@@ -17,8 +17,8 @@ import { EmbeddingPort } from './application/ports/embedding-port';
 import { LlmPort } from './application/ports/llm-port';
 import { FallbackEmbeddingAdapter } from './infrastructure/adapters/fallback-embedding.adapter';
 import { FallbackLlmAdapter } from './infrastructure/adapters/fallback-llm.adapter';
+import { HuggingFaceEmbeddingAdapter } from './infrastructure/adapters/huggingface-embedding.adapter';
 import { InProcessAiAssistantAdapter } from './infrastructure/adapters/in-process-ai-assistant.adapter';
-import { OpenAiEmbeddingAdapter } from './infrastructure/adapters/openai-embedding.adapter';
 import { OpenAiLlmAdapter } from './infrastructure/adapters/openai-llm.adapter';
 import { AiKbDatabase } from './infrastructure/db/ai-kb.database';
 import { IngestionWorker } from './infrastructure/ingestion/ingestion.worker';
@@ -39,7 +39,7 @@ import { AiDocumentsController } from './presentation/ai-documents.controller';
     PgvectorRetriever,
     IngestionWorker,
     OpenAiLlmAdapter,
-    OpenAiEmbeddingAdapter,
+    HuggingFaceEmbeddingAdapter,
     FallbackLlmAdapter,
     FallbackEmbeddingAdapter,
     {
@@ -53,12 +53,26 @@ import { AiDocumentsController } from './presentation/ai-documents.controller';
     },
     {
       provide: EmbeddingPort,
-      inject: [APP_CONFIG, OpenAiEmbeddingAdapter, FallbackEmbeddingAdapter],
+      inject: [
+        APP_CONFIG,
+        HuggingFaceEmbeddingAdapter,
+        FallbackEmbeddingAdapter,
+      ],
       useFactory: (
         config: AppConfig,
-        openai: OpenAiEmbeddingAdapter,
+        huggingFace: HuggingFaceEmbeddingAdapter,
         fallback: FallbackEmbeddingAdapter,
-      ): EmbeddingPort => (config.ai.openAiApiKey ? openai : fallback),
+      ): EmbeddingPort => {
+        if (config.ai.embeddingProvider === 'offline') return fallback;
+        if (config.ai.embeddingProvider === 'tei') return huggingFace;
+        if (config.ai.embeddingModelApiKey.trim().length > 0)
+          return huggingFace;
+        new Logger('AiAssistantModule').warn(
+          'LLM_EMBEDDING_MODEL_API_KEY is empty; using offline embeddings. ' +
+            'Reindex after configuring Hugging Face embeddings.',
+        );
+        return fallback;
+      },
     },
     AnswerHandler,
     IngestDocumentHandler,
